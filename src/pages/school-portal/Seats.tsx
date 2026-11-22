@@ -13,7 +13,8 @@ const STATUS: Record<string, { label: string; tone: "green" | "amber" | "grey" |
   off: { label: "Switched off", tone: "red" },
 };
 
-/* Seats and code: buy seats at ₦2,600 per student, share the code, and see who used it. */
+/* Seats and code: buy seats at the school price, see the saving against what one
+   student pays alone, share the code, and see who used it. */
 export default function Seats() {
   const { refresh } = usePortal();
   const [params, setParams] = useSearchParams();
@@ -50,6 +51,10 @@ export default function Seats() {
 
   const n = Number(seats) || 0;
   const price = data?.seatPrice ?? 2600;
+  // What one student pays alone on the Local plan. The backend sends the live price.
+  const individual = data?.individualPrice ?? 3700;
+  const saving = Math.max(0, individual - price);
+  const savingPct = individual > 0 ? Math.round((saving / individual) * 100) : 0;
 
   const onBuy = async (e: FormEvent) => {
     e.preventDefault();
@@ -139,16 +144,54 @@ export default function Seats() {
 
       <div className="flex flex-col gap-5">
         <Card>
-          <CardTitle hint={`${naira(price)} per student, for ${data?.seatDays ?? 30} days of full access. Pay by card or bank transfer through Paystack.`}>Buy seats</CardTitle>
+          <CardTitle hint={`Each seat gives one student ${data?.seatDays ?? 30} days of full access. Pay by card or bank transfer through Paystack.`}>Buy seats</CardTitle>
           <form onSubmit={onBuy} noValidate className="flex flex-col gap-4">
             <Field label="How many students?">
               <input className={inputClass} inputMode="numeric" value={seats} onChange={(e) => setSeats(e.target.value.replace(/\D/g, "").slice(0, 3))} />
             </Field>
-            <div className="flex items-center justify-between rounded-lg bg-[#F5F8FF] px-4 py-3">
-              <span className="text-[14px] text-[#475467]">
-                {n || 0} × {naira(price)}
-              </span>
-              <span className="text-[20px] font-bold text-[#002650]">{naira(n * price)}</span>
+            {saving > 0 && (
+              <div className="rounded-lg border border-[#E4E9F0] px-4 py-3 text-[14px]">
+                <p className="text-[13px] font-semibold text-[#667085]">Price per student</p>
+                <dl className="mt-2 flex flex-col gap-1.5">
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-[#475467]">Individual (Local plan)</dt>
+                    <dd className="text-[#475467] line-through decoration-[#98A2B3]">{naira(individual)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-[#475467]">Through your school</dt>
+                    <dd className="font-semibold text-[#101828]">{naira(price)}</dd>
+                  </div>
+                  <div className="flex justify-between gap-3">
+                    <dt className="font-semibold text-[#067647]">You save</dt>
+                    <dd className="font-semibold text-[#067647]">
+                      {naira(saving)} ({savingPct}%)
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+            )}
+            <div className="rounded-lg bg-[#F5F8FF] px-4 py-3 text-[14px]">
+              <p className="text-[13px] font-semibold text-[#667085]">
+                For {n || 0} {n === 1 ? "student" : "students"}
+              </p>
+              <dl className="mt-2 flex flex-col gap-1.5">
+                {saving > 0 && (
+                  <div className="flex justify-between gap-3">
+                    <dt className="text-[#475467]">Individual price</dt>
+                    <dd className="text-[#475467] line-through decoration-[#98A2B3]">{naira(n * individual)}</dd>
+                  </div>
+                )}
+                <div className="flex items-baseline justify-between gap-3">
+                  <dt className="text-[#475467]">Your school pays</dt>
+                  <dd className="text-[20px] font-bold text-[#002650]">{naira(n * price)}</dd>
+                </div>
+                {saving > 0 && (
+                  <div className="flex justify-between gap-3">
+                    <dt className="font-semibold text-[#067647]">Total saving</dt>
+                    <dd className="font-semibold text-[#067647]">{naira(n * saving)}</dd>
+                  </div>
+                )}
+              </dl>
             </div>
             <Btn type="submit" busy={busy} disabled={!n}>
               Pay {naira(n * price)}
@@ -160,11 +203,14 @@ export default function Seats() {
             <CardTitle>Payments</CardTitle>
             <ul className="divide-y divide-[#F2F4F7] text-[14px]">
               {data.purchases.map((p) => (
-                <li key={p.id} className="flex justify-between py-2">
+                <li key={p.id} className="flex justify-between gap-3 py-2">
                   <span>
                     {p.seats} seats · {shortDate(p.paidAt)}
                   </span>
-                  <span className="font-semibold">{naira(p.amount)}</span>
+                  <span className="text-right">
+                    <span className="block font-semibold">{naira(p.amount)}</span>
+                    {p.seats * individual - p.amount > 0 && <span className="block text-[12px] text-[#067647]">Saved {naira(p.seats * individual - p.amount)}</span>}
+                  </span>
                 </li>
               ))}
             </ul>

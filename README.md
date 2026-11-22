@@ -1,50 +1,34 @@
-# React + TypeScript + Vite
+# Frontend update, 22 November 2026 (deploy after the backend)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This replaces frontend-update-2026-11-21.zip. It includes yesterday's changes plus the survey links and the side menu.
 
-Currently, two official plugins are available:
+## What changes
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+School portal
+- The sections are now in a side menu on computers and tablets. Phones keep the menu button.
+- Run the survey: a Start survey button opens a pop-up with "Link open for" (1 hour by default) and "Number of students" (20 by default).
+  - Copy link makes the link and copies it.
+  - Start survey makes the link and opens the survey in a new tab on the same device.
+  - The pop-up then shows the link and a QR code students can scan.
+- A list of survey links shows how many students are done, with Copy link, Open survey and End now.
+- Seats and code: price breakdown and saving (from yesterday).
 
-## Expanding the ESLint configuration
+Survey page (new, no sign in): aligntraits.com/survey/s/<code>
+- Name, email and class (optional), then the 14 questions with Back and Next, then "All done" and Next student.
+- Nothing is kept on the device after Next student, so it can be passed from student to student.
 
-If you are developing a production application, we recommend updating the configuration to enable type aware lint rules:
+## Files in this zip
 
-- Configure the top-level `parserOptions` property like this:
+- package.json and package-lock.json (adds qrcode 1.5.4 for the QR code)
+- src/App.tsx
+- src/pages/SurveySession.tsx (new)
+- src/pages/school-portal/PortalLayout.tsx
+- src/pages/school-portal/Survey.tsx
+- src/pages/school-portal/Seats.tsx
+- src/services/roles.ts
 
-```js
-export default tseslint.config({
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
-```
+## How to deploy
 
-- Replace `tseslint.configs.recommended` to `tseslint.configs.recommendedTypeChecked` or `tseslint.configs.strictTypeChecked`
-- Optionally add `...tseslint.configs.stylisticTypeChecked`
-- Install [eslint-plugin-react](https://github.com/jsx-eslint/eslint-plugin-react) and update the config:
-
-```js
-// eslint.config.js
-import react from 'eslint-plugin-react'
-
-export default tseslint.config({
-  // Set the react version
-  settings: { react: { version: '18.3' } },
-  plugins: {
-    // Add the react plugin
-    react,
-  },
-  rules: {
-    // other rules...
-    // Enable its recommended rules
-    ...react.configs.recommended.rules,
-    ...react.configs['jsx-runtime'].rules,
-  },
-})
-```
+1. Deploy the backend zip first.
+2. Copy these files over the same paths in the frontend repository, keeping the folders.
+3. Commit and push. Vercel installs the new package and rebuilds the site.

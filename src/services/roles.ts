@@ -238,9 +238,40 @@ export const portalInvite = (emails: string[]) =>
 export const portalAssisted = (body: { firstname: string; lastname: string; email: string; classLevel?: string }) =>
   data<{ id: string; firstname: string; lastname: string; email: string }>(api.post("/school-portal/assisted", body));
 export const portalCodes = () =>
-  data<{ seatPrice: number; seatDays: number; seats: number; seatsUsed: number; codes: PortalCode[]; purchases: { id: string; seats: number; amount: number; paidAt: string; reference: string }[] }>(
+  data<{ seatPrice: number; individualPrice?: number; seatDays: number; seats: number; seatsUsed: number; codes: PortalCode[]; purchases: { id: string; seats: number; amount: number; paidAt: string; reference: string }[] }>(
     api.get("/school-portal/codes")
   );
+/* Survey links: run the career survey on any device without signing in. */
+export type SurveySession = {
+  id: string;
+  link: string;
+  maxStudents: number;
+  done: number;
+  placesLeft: number;
+  createdAt: string;
+  endsAt: string;
+  status: "open" | "full" | "ended" | "expired";
+  minutesLeft: number;
+};
+export const SURVEY_SESSION_MINUTES = [
+  { value: 30, label: "30 minutes" },
+  { value: 60, label: "1 hour" },
+  { value: 120, label: "2 hours" },
+  { value: 180, label: "3 hours" },
+  { value: 240, label: "4 hours" },
+];
+export const portalSurveySessions = () => data<SurveySession[]>(api.get("/school-portal/survey-sessions"));
+export const portalStartSurveySession = (body: { minutes: number; maxStudents: number }) =>
+  data<SurveySession>(api.post("/school-portal/survey-sessions", body));
+export const portalEndSurveySession = (id: string) => data<SurveySession>(api.post(`/school-portal/survey-sessions/${id}/end`));
+export type PublicSurveySession = { schoolName: string; status: string; open: boolean; message: string; endsAt: string; classLevels: string[] };
+export const readSurveySession = (token: string) => data<PublicSurveySession>(api.get(`/survey-sessions/${encodeURIComponent(token)}`));
+export const checkSurveySession = (token: string, body: { firstname: string; lastname: string; email: string }) =>
+  data<{ email: string }>(api.post(`/survey-sessions/${encodeURIComponent(token)}/check`, body));
+export const submitSurveySession = (
+  token: string,
+  body: { firstname: string; lastname: string; email: string; classLevel?: string; answers: { question: string; answer: string }[] }
+) => data<{ firstname: string; email: string; emailSent: boolean }>(api.post(`/survey-sessions/${encodeURIComponent(token)}/submit`, body));
 export const portalCheckout = (seats: number) => data<{ authorizationUrl: string; reference: string }>(api.post("/school-portal/checkout", { seats }));
 export const portalVerifyPayment = (reference: string) => api.post("/school-portal/verify-payment", { reference }).then((r) => r.data as { message: string });
 
@@ -313,5 +344,5 @@ export const naira = (n: number | null | undefined, currency?: string | null) =>
   n === null || n === undefined ? "Not listed" : `${currency && currency !== "NGN" ? `${currency} ` : "₦"}${Math.round(n).toLocaleString("en-NG")}`;
 export const shortDate = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "Africa/Lagos" }) : "";
-export const SOURCE_LABELS: Record<string, string> = { self: "Chose the school", code: "Used the school code", invite: "Invited by email", assisted: "Added by counsellor" };
+export const SOURCE_LABELS: Record<string, string> = { self: "Chose the school", code: "Used the school code", invite: "Invited by email", assisted: "Added by counsellor", session: "Survey link" };
 export const CLASS_LEVELS = ["SS1", "SS2", "SS3", "Finished"];

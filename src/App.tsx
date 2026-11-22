@@ -61,6 +61,7 @@ const PortalChannel = lazy(() => import("./pages/school-portal/SchoolChannel"));
 const PortalEvents = lazy(() => import("./pages/school-portal/PortalEvents"));
 const PortalAccount = lazy(() => import("./pages/school-portal/PortalAccount"));
 const PrintReport = lazy(() => import("./pages/school-portal/PrintReport"));
+const SurveySession = lazy(() => import("./pages/SurveySession"));
 const WorkshopsList = lazy(() => import("./pages/dashboard/workshops/WorkshopsList"));
 const WorkshopCoursePage = lazy(() => import("./pages/dashboard/workshops/WorkshopCoursePage"));
 const AmbassadorPage2 = lazy(() => import("./pages/dashboard/Ambassador"));
@@ -133,6 +134,8 @@ const router = createBrowserRouter([
   { path: "/career-recommedation", element: <Recommendation /> },
   { path: "/questionaire", element: <Questionaire /> },
   { path: "/invite/:token", element: <AcceptInvite /> },
+  // Survey link from a counsellor: no sign in needed.
+  { path: "/survey/s/:token", element: <SurveySession /> },
   { path: "/report/:token", element: <ParentReport /> },
   {
     path: "/school-portal",
