@@ -525,7 +525,7 @@ function MatchCard({ m, busy, onToggle }: { m: Exclude<HomeMatch, { empty: true 
   );
 }
 
-function ShareDialog({ onClose }: { onClose: () => void }) {
+export function ShareDialog({ onClose }: { onClose: () => void }) {
   const [link, setLink] = useState<{ link: string; days: number; whatsappText: string } | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -557,7 +557,7 @@ function ShareDialog({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <p style={{ margin: 0, color: "var(--at-slate)", fontSize: 15, lineHeight: 1.55 }}>
-          They can open it without an account. It shows your three options, why each one fits, and what year one costs.
+          They can open it without an account. It shows your personality report, your careers, your three options, why each one fits and what year one costs.
         </p>
         {error ? (
           <p style={{ color: "var(--at-error)" }}>{error}</p>

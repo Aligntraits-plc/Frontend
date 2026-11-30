@@ -4,6 +4,7 @@ import { FiArrowLeft, FiArrowRight, FiCheck, FiClock } from "react-icons/fi";
 import Logo from "../assets/logo.svg";
 import "../styles/dashboard-brand.css";
 import { questions, questionText } from "../data/questions";
+import { PERSONALITY_ITEMS, SCALE } from "../data/personality";
 import { checkSurveySession, errorCode, errorMessage, readSurveySession, submitSurveySession, type PublicSurveySession } from "../services/roles";
 import { ErrorNote, Field, inputClass, Loading } from "../components/Admin/kit";
 
@@ -21,6 +22,8 @@ export default function SurveySession() {
   const [stage, setStage] = useState<"details" | "questions" | "done">("details");
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  // Part 1: the 15 personality statements, answered 1 to 5.
+  const [personality, setPersonality] = useState<Record<string, number>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [existing, setExisting] = useState(false);
@@ -74,6 +77,7 @@ export default function SurveySession() {
         ...details,
         classLevel: details.classLevel || undefined,
         answers: questions.filter((q) => answers[q.id]).map((q) => ({ question: q.question, answer: answers[q.id] })),
+        personality: PERSONALITY_ITEMS.map((i) => ({ id: i.id, value: personality[i.id] })),
       });
       setResult(r);
       setStage("done");
@@ -91,6 +95,7 @@ export default function SurveySession() {
   const nextStudent = () => {
     setDetails(EMPTY);
     setAnswers({});
+    setPersonality({});
     setStep(0);
     setResult(null);
     setError("");
@@ -166,8 +171,18 @@ export default function SurveySession() {
   }
 
   if (stage === "questions") {
-    const q = questions[step];
-    const last = step === questions.length - 1;
+    // Steps 0 to 14 are part 1 (personality); 15 to 28 are part 2 (the career questions).
+    const P = PERSONALITY_ITEMS.length;
+    const TOTAL = P + questions.length;
+    const inPart1 = step < P;
+    const item = inPart1 ? PERSONALITY_ITEMS[step] : null;
+    const q = inPart1 ? { id: item!.id, question: item!.text, options: SCALE.map((o) => ({ label: String(o.value), value: o.label })) } : questions[step - P];
+    const last = step === TOTAL - 1;
+    const picked = (value: string) => (item ? SCALE.find((o) => o.label === value)?.value === personality[item.id] : answers[q.id] === value);
+    const choose = (value: string) =>
+      item ? setPersonality((p) => ({ ...p, [item.id]: SCALE.find((o) => o.label === value)!.value })) : setAnswers((a) => ({ ...a, [q.id]: value }));
+    const hasAnswer = item ? personality[item.id] !== undefined : !!answers[q.id];
+    const allDone = PERSONALITY_ITEMS.every((i) => personality[i.id] !== undefined) && questions.every((x) => answers[x.id]);
     return shell(
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -179,11 +194,11 @@ export default function SurveySession() {
             <span />
           )}
           <span className="text-[14px] text-[#475467]">
-            {details.firstname} · question {step + 1} of {questions.length}
+            {details.firstname} · {inPart1 ? "part 1" : "part 2"} · {step + 1} of {TOTAL}
           </span>
         </div>
-        <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#E4E9F0]" role="progressbar" aria-valuemin={0} aria-valuemax={questions.length} aria-valuenow={step + 1}>
-          <div className="h-full rounded-full bg-[#F6C648] transition-all" style={{ width: `${((step + 1) / questions.length) * 100}%` }} />
+        <div className="mb-6 h-2 overflow-hidden rounded-full bg-[#E4E9F0]" role="progressbar" aria-valuemin={0} aria-valuemax={TOTAL} aria-valuenow={step + 1}>
+          <div className="h-full rounded-full bg-[#F6C648] transition-all" style={{ width: `${((step + 1) / TOTAL) * 100}%` }} />
         </div>
         {step === 0 && (
           <p className="mb-4 rounded-lg bg-[#F5F8FF] px-3 py-2 text-[13px] text-[#344054]">
@@ -197,24 +212,25 @@ export default function SurveySession() {
             className="scroll-mt-4 text-[22px] font-bold leading-snug text-[#002650] outline-none sm:text-[26px]"
             style={{ fontFamily: "'AT Fira Sans', 'Fira Sans', sans-serif" }}
           >
-            {questionText(q)}
+            {item ? item.text : questionText(q)}
           </h1>
-          <div className="mt-6 grid gap-3" role="radiogroup" aria-label={questionText(q)}>
+          {item && <p className="mt-2 text-[14px] text-[#475467]">How much is this like you?</p>}
+          <div className="mt-6 grid gap-3" role="radiogroup" aria-label={item ? "How much is this like you?" : questionText(q)}>
             {q.options.map((o) => {
-              const picked = answers[q.id] === o.value;
+              const on = picked(o.value);
               return (
                 <button
                   key={o.label}
                   type="button"
                   role="radio"
-                  aria-checked={picked}
-                  onClick={() => setAnswers((a) => ({ ...a, [q.id]: o.value }))}
+                  aria-checked={on}
+                  onClick={() => choose(o.value)}
                   className={`flex min-h-[60px] items-center gap-3 rounded-xl border-2 px-4 py-3 text-left text-[16px] font-medium transition-colors ${
-                    picked ? "border-[#004085] bg-[#EEF4FF] text-[#002650]" : "border-[#E4E9F0] text-[#344054] hover:border-[#B2CCFF]"
+                    on ? "border-[#004085] bg-[#EEF4FF] text-[#002650]" : "border-[#E4E9F0] text-[#344054] hover:border-[#B2CCFF]"
                   }`}
                 >
-                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${picked ? "border-[#004085] bg-[#004085] text-white" : "border-[#D0D5DD]"}`}>
-                    {picked && <FiCheck className="h-4 w-4" aria-hidden="true" />}
+                  <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-[#004085] bg-[#004085] text-white" : "border-[#D0D5DD]"}`}>
+                    {on && <FiCheck className="h-4 w-4" aria-hidden="true" />}
                   </span>
                   {o.value}
                 </button>
@@ -242,7 +258,7 @@ export default function SurveySession() {
               <button
                 type="button"
                 onClick={finish}
-                disabled={busy || questions.some((x) => !answers[x.id])}
+                disabled={busy || !allDone}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#004085] px-4 text-[15px] font-semibold text-white hover:bg-[#003369] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {busy ? "Saving..." : "Finish"} {!busy && <FiCheck aria-hidden="true" />}
@@ -251,14 +267,14 @@ export default function SurveySession() {
               <button
                 type="button"
                 onClick={() => setStep(step + 1)}
-                disabled={!answers[q.id]}
+                disabled={!hasAnswer}
                 className="inline-flex h-12 items-center justify-center gap-2 rounded-lg bg-[#004085] px-4 text-[15px] font-semibold text-white hover:bg-[#003369] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 Next <FiArrowRight aria-hidden="true" />
               </button>
             )}
           </div>
-          {!answers[q.id] && <p className="mt-3 text-center text-[13px] text-[#667085]">Pick an answer to continue.</p>}
+          {!hasAnswer && <p className="mt-3 text-center text-[13px] text-[#667085]">Pick an answer to continue.</p>}
         </div>
       </div>
     );
@@ -271,7 +287,7 @@ export default function SurveySession() {
         Career survey
       </h1>
       <p className="mt-2 text-[15px] leading-[24px] text-[#475467]">
-        Answer 14 quick questions about how you like to learn and work. It takes about 5 minutes. Your results are sent to your email.
+        Answer 29 quick questions in two parts: 15 about you, then 14 about the work you enjoy. It takes about 7 minutes. Your results are sent to your email.
       </p>
       <form onSubmit={start} noValidate className="mt-6 grid gap-4 sm:grid-cols-2">
         <Field label="First name">

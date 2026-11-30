@@ -278,7 +278,7 @@ export const checkSurveySession = (token: string, body: { firstname: string; las
   data<{ email: string }>(api.post(`/survey-sessions/${encodeURIComponent(token)}/check`, body));
 export const submitSurveySession = (
   token: string,
-  body: { firstname: string; lastname: string; email: string; classLevel?: string; answers: { question: string; answer: string }[] }
+  body: { firstname: string; lastname: string; email: string; classLevel?: string; answers: { question: string; answer: string }[]; personality?: { id: string; value: number }[] }
 ) => data<{ firstname: string; email: string; emailSent: boolean }>(api.post(`/survey-sessions/${encodeURIComponent(token)}/submit`, body));
 export const portalCheckout = (seats: number) => data<{ authorizationUrl: string; reference: string }>(api.post("/school-portal/checkout", { seats }));
 export const portalVerifyPayment = (reference: string) => api.post("/school-portal/verify-payment", { reference }).then((r) => r.data as { message: string });
@@ -343,6 +343,10 @@ export type ParentReport = StudentReport & {
   school: { name: string; classLevel: string | null } | null;
   review: { approvedAt: string; by: string | null } | null;
   generatedAt: string;
+  /** The personality report from the new career survey, or null if the student only took the old one. */
+  personality?: import("./careerReport").CareerReport | null;
+  /** Whether the student's course matches are unlocked. */
+  subscribed?: boolean;
 };
 export const getParentReport = (token: string) => data<ParentReport>(api.get(`/reports/parent/${token}`));
 

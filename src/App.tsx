@@ -50,6 +50,7 @@ const Team = lazy(() => import("./pages/admin/Team"));
 const PartnerSchools = lazy(() => import("./pages/admin/PartnerSchools"));
 const Ambassadors = lazy(() => import("./pages/admin/Ambassadors"));
 const Requests = lazy(() => import("./pages/admin/Requests"));
+const AdmissionData = lazy(() => import("./pages/admin/AdmissionData"));
 const AcceptInvite = lazy(() => import("./pages/invite/AcceptInvite"));
 const ParentReport = lazy(() => import("./pages/ParentReport"));
 const PortalLayout = lazy(() => import("./pages/school-portal/PortalLayout"));
@@ -79,6 +80,7 @@ const SelectPayment = lazy(() => import("./pages/SelectPayment"));
 const CareerPath = lazy(() => import("./pages/dashboard/CareerPath"));
 const SchoolPage = lazy(() => import("./pages/dashboard/SchoolPage"));
 const SettingsHub = lazy(() => import("./pages/dashboard/settings/SettingsHub"));
+const MyReports = lazy(() => import("./pages/dashboard/settings/MyReports"));
 const ProfileSettings = lazy(() => import("./pages/dashboard/settings/ProfileSettings"));
 const AcademicSettings = lazy(() => import("./pages/dashboard/settings/AcademicSettings"));
 const FinancingSettings = lazy(() => import("./pages/dashboard/settings/FinancingSettings"));
@@ -221,6 +223,7 @@ const router = createBrowserRouter([
           { index: true, element: <SettingsHub /> }, // /dashboard/settings
           { path: "profile", element: <ProfileSettings /> }, // /dashboard/settings/profile
           { path: "records", element: <AcademicSettings /> },
+          { path: "reports", element: <MyReports /> },
           { path: "financing", element: <FinancingSettings /> }, // /dashboard/settings/records
           { path: "security", element: <SecuritySettings /> }, // /dashboard/settings/security
           { path: "subscription", element: <BillingSettings /> },
@@ -244,6 +247,7 @@ const router = createBrowserRouter([
           { path: "requests", element: <RequireRole roles={ADMINS}><Requests /></RequireRole> },
           { path: "team", element: <RequireRole roles={["SUPER_ADMIN"]}><Team /></RequireRole> },
           { path: "partner-schools", element: <RequireRole roles={ADMINS}><PartnerSchools /></RequireRole> },
+          { path: "admission-data", element: <RequireRole roles={ADMINS}><AdmissionData /></RequireRole> },
           { path: "ambassadors", element: <RequireRole roles={ADMINS}><Ambassadors /></RequireRole> },
           { path: "bulk-center", element: <RequireRole roles={CONTENT_TEAM}><BulkCenter /></RequireRole> },
           { path: "loans", element: <RequireRole roles={ADMINS}><Loans /></RequireRole> },

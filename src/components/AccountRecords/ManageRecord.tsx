@@ -26,11 +26,13 @@ interface ManageRecordProps {
   getRecords: () => void;
   setEditRecord: React.Dispatch<React.SetStateAction<any>>;
   recordId: string | null;
+  /** When set, the form offers predicted results for students without WAEC or JAMB yet. */
+  onNoResults?: () => void;
 }
 
 
 
-const ManageRecord = ({setShowModal, editRecord, getRecords, setEditRecord, recordList, recordId}: ManageRecordProps) => {
+const ManageRecord = ({setShowModal, editRecord, getRecords, setEditRecord, recordList, recordId, onNoResults}: ManageRecordProps) => {
 
   const [errorObj, setErrorObj] = useState({
     examType: false,
@@ -568,6 +570,15 @@ const ManageRecord = ({setShowModal, editRecord, getRecords, setEditRecord, reco
             </>
           )
         }
+
+        {onNoResults && (
+          <div className="pt-5 border-t border-[#DBE4EE] flex flex-col items-center gap-1 text-center">
+            <button type="button" onClick={onNoResults} className="text-[15px] font-semibold text-[#0071ED] hover:text-[#004085] underline-offset-2 hover:underline">
+              Don't have WAEC or JAMB results yet?
+            </button>
+            <span className="text-[13px] text-[#33669D]">Use your last two school terms instead. We'll mark every result as predicted.</span>
+          </div>
+        )}
       </div>  
 
     </div>

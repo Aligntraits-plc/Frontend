@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { LuSchool } from "react-icons/lu";
-import { FiAward, FiBell, FiGrid, FiKey, FiLogOut, FiMessageSquare, FiX } from "react-icons/fi";
+import { FiAward, FiBarChart2, FiBell, FiGrid, FiKey, FiLogOut, FiMessageSquare, FiX } from "react-icons/fi";
 import { PiTextAlignCenterFill } from "react-icons/pi";
 import { TbMoneybag } from "react-icons/tb";
 import { TiGroupOutline } from "react-icons/ti";
@@ -28,6 +28,7 @@ const SideBar = ({ open, setOpen }: { open: boolean; setOpen: React.Dispatch<Rea
     { to: "/admin/requests", label: "Requests", icon: FiBell, roles: ADMINS, badge: requests?.total || 0 },
     { to: "/admin/schools", label: "Schools and courses", icon: LuSchool, roles: CONTENT_TEAM },
     { to: "/admin/partner-schools", label: "Partner schools", icon: MdOutlineSchool, roles: ADMINS },
+    { to: "/admin/admission-data", label: "Admission data", icon: FiBarChart2, roles: ADMINS },
     { to: "/admin/school-codes", label: "School codes", icon: FiKey, roles: ADMINS },
     { to: "/admin/ambassadors", label: "Ambassadors", icon: MdOutlineStars, roles: ADMINS },
     { to: "/admin/community", label: role === "CONTENT_MANAGER" ? "Exam dates and deadlines" : "Community", icon: FiMessageSquare, roles: CONTENT_TEAM },
