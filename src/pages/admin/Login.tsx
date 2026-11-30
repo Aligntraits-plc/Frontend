@@ -38,6 +38,11 @@ const { token, setToken: setSessionToken } = useAuth()
         try {
           const admin =  await getAdminDetails(response.token)
 
+          // Counsellors sign in on the school portal's own page, not here.
+          if (admin && admin.data?.role === "COUNSELLOR") {
+            setPasswordError("Incorrect email or password")
+            return
+          }
           if (admin) {
             setToken(response.token);
             // Also tell the app it is signed in now, so the panel opens without a page refresh.
@@ -45,7 +50,7 @@ const { token, setToken: setSessionToken } = useAuth()
             localStorage.setItem('admin', JSON.stringify(admin.data))
             // School counsellors use the school portal; everyone else the admin panel.
             const role = admin.data?.role
-            navigate(role === "COUNSELLOR" ? "/school-portal" : role === "CONTENT_MANAGER" || role === "ANALYST" ? "/admin/schools" : "/admin")
+            navigate(role === "CONTENT_MANAGER" || role === "ANALYST" ? "/admin/schools" : "/admin")
           }
         } catch (e:any) {
           toast.error(e.message)

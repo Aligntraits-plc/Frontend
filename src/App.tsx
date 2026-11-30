@@ -53,6 +53,7 @@ const Requests = lazy(() => import("./pages/admin/Requests"));
 const AcceptInvite = lazy(() => import("./pages/invite/AcceptInvite"));
 const ParentReport = lazy(() => import("./pages/ParentReport"));
 const PortalLayout = lazy(() => import("./pages/school-portal/PortalLayout"));
+const PortalLogin = lazy(() => import("./pages/school-portal/PortalLogin"));
 const PortalStudents = lazy(() => import("./pages/school-portal/Students"));
 const PortalInvite = lazy(() => import("./pages/school-portal/Invite"));
 const PortalSeats = lazy(() => import("./pages/school-portal/Seats"));
@@ -137,6 +138,9 @@ const router = createBrowserRouter([
   // Survey link from a counsellor: no sign in needed.
   { path: "/survey/s/:token", element: <SurveySession /> },
   { path: "/report/:token", element: <ParentReport /> },
+  // The school portal has its own sign in pages, separate from the admin ones.
+  { path: "/school-portal/login", element: <PortalLogin /> },
+  { path: "/school-portal/forgot-password", element: <ForgotPassword fromAdmin={true} loginPath="/school-portal/login" /> },
   {
     path: "/school-portal",
     element: <PortalLayout />,
@@ -262,7 +266,7 @@ const router = createBrowserRouter([
         ],
       },
       { path: "login", element: <AdminLogin /> },
-      { path: "forgot-password", element: <ForgotPassword fromAdmin={true} /> },
+      { path: "forgot-password", element: <ForgotPassword fromAdmin={true} loginPath="/admin/login" /> },
     ],
   },
   {

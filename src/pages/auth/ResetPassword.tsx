@@ -90,7 +90,10 @@ useEffect(()=> {
       );
       if(response.status === 200) {
         setStatus(true)
-        setTimeout(() => navigate('/login'), 5000)
+        // Staff and counsellors go back to their own sign in page.
+        const next = searchParams.get("next")
+        const after = next === "/admin/login" || next === "/school-portal/login" ? next : '/login'
+        setTimeout(() => navigate(after), 5000)
       }
     } catch(err) {
         console.log(err)

@@ -107,7 +107,8 @@ const AdminPassword = () => {
           toast.success("Logging you out!")
           setTimeout(() => {
             logout()
-            window.location.href = "/admin/login";
+            // Counsellors change their password inside the school portal; send them back to its sign in page.
+            window.location.href = window.location.pathname.startsWith("/school-portal") ? "/school-portal/login" : "/admin/login";
           }, 2000)
         }
       } catch (error) {

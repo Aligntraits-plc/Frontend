@@ -73,7 +73,7 @@ export default function PortalLayout() {
     t.end ? location.pathname === t.to || location.pathname.startsWith("/school-portal/students") : location.pathname.startsWith(t.to);
   const current = TABS.find(isOn)?.label || "My account";
 
-  if (!(isAuthenticated && token)) return <Navigate to="/admin/login" state={{ from: location }} replace />;
+  if (!(isAuthenticated && token)) return <Navigate to="/school-portal/login" state={{ from: location }} replace />;
   if (role && role !== "COUNSELLOR") return <Navigate to={role === "NONE" || role === "USER" ? "/dashboard" : "/admin"} replace />;
 
   const onLogout = async () => {
@@ -85,7 +85,7 @@ export default function PortalLayout() {
       } catch {
         /* ignore */
       }
-      window.location.href = "/admin/login";
+      window.location.href = "/school-portal/login";
     }
   };
 

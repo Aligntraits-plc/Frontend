@@ -1,34 +1,20 @@
-# Frontend update, 22 November 2026 (deploy after the backend)
+# Frontend update, 30 November 2026 (quick fixes)
 
-This replaces frontend-update-2026-11-21.zip. It includes yesterday's changes plus the survey links and the side menu.
+Copy these files into the frontend repository over the existing ones, keeping the folders as they are, then push. Push after the backend.
 
 ## What changes
+1. The school portal has its own sign in page at aligntraits.com/school-portal/login, and its own Forgot password page. Signed-out visits to /school-portal go there, never to the admin login.
+2. Each login only accepts its own accounts: counsellors can't sign in on the admin login, and staff can't sign in on the school portal login. Both show "Incorrect email or password", with no pointer to the other page.
+3. Admin, Partner schools: a "Remove school" button opens a dialog to archive the school, or delete it if it was created by mistake. The school's name must be typed to confirm.
+4. After a password reset, staff and counsellors are sent back to their own sign in page.
 
-School portal
-- The sections are now in a side menu on computers and tablets. Phones keep the menu button.
-- Run the survey: a Start survey button opens a pop-up with "Link open for" (1 hour by default) and "Number of students" (20 by default).
-  - Copy link makes the link and copies it.
-  - Start survey makes the link and opens the survey in a new tab on the same device.
-  - The pop-up then shows the link and a QR code students can scan.
-- A list of survey links shows how many students are done, with Copy link, Open survey and End now.
-- Seats and code: price breakdown and saving (from yesterday).
-
-Survey page (new, no sign in): aligntraits.com/survey/s/<code>
-- Name, email and class (optional), then the 14 questions with Back and Next, then "All done" and Next student.
-- Nothing is kept on the device after Next student, so it can be passed from student to student.
-
-## Files in this zip
-
-- package.json and package-lock.json (adds qrcode 1.5.4 for the QR code)
-- src/App.tsx
-- src/pages/SurveySession.tsx (new)
-- src/pages/school-portal/PortalLayout.tsx
-- src/pages/school-portal/Survey.tsx
-- src/pages/school-portal/Seats.tsx
-- src/services/roles.ts
-
-## How to deploy
-
-1. Deploy the backend zip first.
-2. Copy these files over the same paths in the frontend repository, keeping the folders.
-3. Commit and push. Vercel installs the new package and rebuilds the site.
+## Files
+src/App.tsx
+src/components/Admin/AdminPassword.tsx
+src/pages/admin/Login.tsx
+src/pages/admin/PartnerSchools.tsx
+src/pages/auth/ForgotPassword.tsx
+src/pages/auth/ResetPassword.tsx
+src/pages/school-portal/PortalLayout.tsx
+src/pages/school-portal/PortalLogin.tsx (new)
+src/services/roles.ts

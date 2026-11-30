@@ -71,11 +71,19 @@ export type PartnerSchool = {
   counsellors: { id: string; name: string; email: string }[];
   seats: number;
   seatsUsed: number;
+  /** Paid seat purchases. */
+  payments?: number;
+  /** True only for a school made by mistake: never had a student and never paid. */
+  canDelete?: boolean;
 };
 export const adminListSchools = () => data<PartnerSchool[]>(api.get("/partner-schools/admin"));
 export const adminCreateSchool = (body: { name: string; state?: string; contactEmail?: string }) => data<PartnerSchool>(api.post("/partner-schools/admin", body));
 export const adminUpdateSchool = (id: string, body: Partial<{ name: string; state: string; contactEmail: string; active: boolean }>) =>
   data<PartnerSchool>(api.patch(`/partner-schools/admin/${id}`, body));
+export const adminArchiveSchool = (id: string, confirm: string) =>
+  data<{ id: string; counsellorsRemoved: number }>(api.post(`/partner-schools/admin/${id}/archive`, { confirm }));
+export const adminDeleteSchool = (id: string, confirm: string) =>
+  data<{ id: string; counsellorsRemoved: number }>(api.post(`/partner-schools/admin/${id}/delete`, { confirm }));
 export const adminCreateSchoolCode = (body: { partnerSchoolId: string; seats: number; days: number }) =>
   data<{ code: string; seats: number; expiresAt: string; daysLeft: number }>(api.post("/school-codes", body));
 

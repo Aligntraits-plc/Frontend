@@ -11,9 +11,11 @@ import imgReset from "../../assets/imgReset.png"
 
 interface ForgotPasswordProps {
   fromAdmin?: boolean
+  /** Where "back to sign in" goes. */
+  loginPath?: string
 }
 
-export default function ForgotPassword({fromAdmin = false}: ForgotPasswordProps) {
+export default function ForgotPassword({fromAdmin = false, loginPath = "/login"}: ForgotPasswordProps) {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   // A locked sign in sends people here with their email filled in.
@@ -54,7 +56,7 @@ export default function ForgotPassword({fromAdmin = false}: ForgotPasswordProps)
   }
 
   const gotToLogin = () => {
-    navigate("/login")
+    navigate(loginPath)
   }
 
   return (

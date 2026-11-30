@@ -3,7 +3,9 @@ import { toast } from "react-toastify";
 import { FiCopy, FiSearch } from "react-icons/fi";
 import {
   adminCreateSchool,
+  adminArchiveSchool,
   adminCreateSchoolCode,
+  adminDeleteSchool,
   adminListSchools,
   adminUpdateSchool,
   errorMessage,
@@ -122,6 +124,10 @@ export default function PartnerSchools() {
                 open={openId === s.id}
                 onToggle={() => setOpenId(openId === s.id ? null : s.id)}
                 onUpdate={update}
+                onRemoved={(id) => {
+                  setSchools((prev) => (prev ? prev.filter((p) => p.id !== id) : prev));
+                  setOpenId(null);
+                }}
                 invites={invites.filter((i) => i.schoolId === s.id)}
                 onInvite={(i) => setInvites((prev) => [i, ...prev.filter((p) => p.id !== i.id)])}
                 onInviteChange={(i) => setInvites((prev) => prev.map((p) => (p.id === i.id ? i : p)))}
@@ -139,6 +145,7 @@ function SchoolRow({
   open,
   onToggle,
   onUpdate,
+  onRemoved,
   invites,
   onInvite,
   onInviteChange,
@@ -147,6 +154,7 @@ function SchoolRow({
   open: boolean;
   onToggle: () => void;
   onUpdate: (s: PartnerSchool) => void;
+  onRemoved: (id: string) => void;
   invites: Invite[];
   onInvite: (i: Invite) => void;
   onInviteChange: (i: Invite) => void;
@@ -159,6 +167,7 @@ function SchoolRow({
   const [making, setMaking] = useState(false);
   const [madeCode, setMadeCode] = useState<string | null>(null);
   const [toggling, setToggling] = useState(false);
+  const [removing, setRemoving] = useState(false);
 
   const invite = async (e: FormEvent) => {
     e.preventDefault();
@@ -285,12 +294,104 @@ function SchoolRow({
               </Btn>
               <span className="text-[12px] text-[#667085]">{s.active ? "Hides it from the student school list." : "Students can pick it again."}</span>
             </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Btn small tone="ghost" onClick={() => setRemoving(true)}>
+                Remove school
+              </Btn>
+              <span className="text-[12px] text-[#667085]">Archive it, or delete it if it was made by mistake.</span>
+            </div>
           </div>
           <div className="lg:col-span-2">
             <ErrorNote>{err}</ErrorNote>
           </div>
         </div>
       )}
+      {removing && <RemoveSchoolDialog school={s} onClose={() => setRemoving(false)} onRemoved={onRemoved} />}
     </li>
+  );
+}
+
+/* Archive (default) keeps students, results and payments; delete is only for a school
+   made by mistake. Both ask for the school's name, typed, before anything happens. */
+function RemoveSchoolDialog({ school: s, onClose, onRemoved }: { school: PartnerSchool; onClose: () => void; onRemoved: (id: string) => void }) {
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState<"" | "archive" | "delete">("");
+  const [err, setErr] = useState("");
+  const matches = confirm.trim().toLowerCase() === s.name.trim().toLowerCase();
+  const payments = s.payments ?? 0;
+  const facts = [
+    s.students ? `${s.students} ${s.students === 1 ? "student" : "students"}` : "",
+    payments ? `${payments} ${payments === 1 ? "payment" : "payments"}` : "",
+  ].filter(Boolean);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !busy) onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [busy, onClose]);
+
+  const run = async (action: "archive" | "delete") => {
+    if (!matches) return setErr(`Type ${s.name} exactly to confirm.`);
+    setErr("");
+    setBusy(action);
+    try {
+      const r = action === "archive" ? await adminArchiveSchool(s.id, confirm.trim()) : await adminDeleteSchool(s.id, confirm.trim());
+      toast.success(`${s.name} ${action === "archive" ? "archived" : "deleted"}${r.counsellorsRemoved ? `. ${r.counsellorsRemoved} counsellor ${r.counsellorsRemoved === 1 ? "account" : "accounts"} removed.` : "."}`);
+      onRemoved(s.id);
+    } catch (error) {
+      setErr(errorMessage(error));
+      setBusy("");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#002650]/55 px-4 py-16" onClick={() => !busy && onClose()}>
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="remove-school-title"
+        onClick={(e) => e.stopPropagation()}
+        className="flex w-full max-w-[560px] flex-col gap-5 rounded-2xl bg-white p-6 sm:p-8"
+      >
+        <div className="flex flex-col gap-1.5">
+          <h2 id="remove-school-title" className="text-[22px] font-bold text-[#101828]">
+            {s.canDelete ? `Remove ${s.name}?` : `Archive ${s.name}?`}
+          </h2>
+          <p className="text-[15px] leading-6 text-[#667085]">
+            {s.canDelete
+              ? "This school has no students and no payments, so you can archive it or delete it completely."
+              : `${s.name} has ${facts.join(" and ") || "history on AlignTraits"}, so it can be archived but not deleted.`}
+          </p>
+        </div>
+        <ul className="flex flex-col gap-2 rounded-xl bg-[#F2F5F9] p-4 text-[14px] leading-6 text-[#344054]">
+          <li>• The school is hidden and its school code stops working.</li>
+          <li>• Counsellor accounts are removed, so their emails can be used again.</li>
+          <li>• Students keep their accounts and results.</li>
+          <li>• Payment records stay in Finance.</li>
+        </ul>
+        <Field label="Type the school's name to confirm">
+          <input className={inputClass} value={confirm} onChange={(e) => setConfirm(e.target.value)} placeholder={s.name} autoFocus />
+        </Field>
+        <ErrorNote>{err}</ErrorNote>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Btn tone="secondary" onClick={onClose} disabled={!!busy}>
+            Cancel
+          </Btn>
+          <Btn tone="danger" busy={busy === "archive"} disabled={!!busy && busy !== "archive"} onClick={() => run("archive")}>
+            Archive school
+          </Btn>
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#EAECF0] pt-4">
+          <span className="text-[13px] leading-5 text-[#667085]">
+            {s.canDelete ? "Delete removes the school, its code and invites for good." : "Delete permanently is only for schools with no students and no payments."}
+          </span>
+          <Btn small tone="ghost" busy={busy === "delete"} disabled={!s.canDelete || (!!busy && busy !== "delete")} onClick={() => run("delete")}>
+            Delete permanently
+          </Btn>
+        </div>
+      </section>
+    </div>
   );
 }
