@@ -103,7 +103,17 @@ const { token, setToken: setSessionToken } = useAuth()
     );
   };
 
-  if(token == undefined) {
+  // Show the sign-in form unless an admin panel account is already signed in. A counsellor's
+  // session stays on this page rather than being sent to the school portal.
+  const signedInRole = (() => {
+    try {
+      return JSON.parse(localStorage.getItem("admin") || "null")?.role as string | undefined;
+    } catch {
+      return undefined;
+    }
+  })();
+
+  if (token == undefined || signedInRole === "COUNSELLOR") {
      return (
     <div className="flex h-screen p-0 m-0 w-full ">
       <div className="w-full h-screen p-5 lg:p-10  md:basis-[50%] space-y-14 relative">

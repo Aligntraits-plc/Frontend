@@ -74,7 +74,9 @@ export default function PortalLayout() {
   const current = TABS.find(isOn)?.label || "My account";
 
   if (!(isAuthenticated && token)) return <Navigate to="/school-portal/login" state={{ from: location }} replace />;
-  if (role && role !== "COUNSELLOR") return <Navigate to={role === "NONE" || role === "USER" ? "/dashboard" : "/admin"} replace />;
+  // Only counsellors use the portal. Anyone else signed in (admin staff or a student) sees the
+  // portal sign-in page instead of being sent to another area (agreed 1 December 2026).
+  if (role && role !== "COUNSELLOR") return <Navigate to="/school-portal/login" replace />;
 
   const onLogout = async () => {
     try {

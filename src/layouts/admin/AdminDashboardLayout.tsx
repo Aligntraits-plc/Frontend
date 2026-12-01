@@ -46,7 +46,9 @@ export default function AdminDashboardLayout() {
   if (!(isAuthenticated && token)) return <Navigate to="/admin/login" state={{ from: location }} replace />;
   if (failed && !admin) return <Navigate to="/dashboard" replace />; // a student account, or the login ran out
   const role = (admin as any)?.role as string | undefined;
-  if (role === "COUNSELLOR") return <Navigate to="/school-portal" replace />;
+  // A counsellor's session doesn't open the admin panel, and doesn't send them to the school
+  // portal either: they see the admin sign-in page (agreed 1 December 2026).
+  if (role === "COUNSELLOR") return <Navigate to="/admin/login" replace />;
   if (role && !PANEL.includes(role as any)) return <Navigate to="/dashboard" replace />;
 
   return (
