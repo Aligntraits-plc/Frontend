@@ -219,7 +219,7 @@ function FeedbackTab() {
   }, []);
   if (error) return <ErrorNote>{error}</ErrorNote>;
   if (!data) return <Loading />;
-  if (data.count === 0) return <Empty title="No feedback yet">Students see three questions 45 seconds after reaching the careers on their report.</Empty>;
+  if (data.count === 0) return <Empty title="No feedback yet">Students see a three question pop-up 45 seconds after reaching the careers on their report, on up to three visits.</Empty>;
   return (
     <div className="flex flex-col gap-5">
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -229,7 +229,7 @@ function FeedbackTab() {
         </Card>
         <Card>
           <p className="m-0 text-[13px] text-[#475467]">How well it describes them</p>
-          <p className="m-0 mt-1 text-[28px] font-bold text-[#101828]">{data.average ?? "–"} <span className="text-[15px] font-medium text-[#475467]">out of 5</span></p>
+          <p className="m-0 mt-1 text-[28px] font-bold text-[#101828]">{data.average ?? "–"} <span className="text-[15px] font-medium text-[#475467]">out of {data.scale}</span></p>
         </Card>
         <Card>
           <p className="m-0 text-[13px] text-[#475467]">Helped most</p>
@@ -251,7 +251,8 @@ function FeedbackTab() {
             {data.recent.map((r, i) => (
               <li key={i} className="rounded-lg border border-[#EAECF0] p-3">
                 <div className="flex items-center gap-2 text-[13px] text-[#475467]">
-                  <Pill tone={r.rating >= 4 ? "green" : r.rating === 3 ? "amber" : "red"}>{r.rating} out of 5</Pill>
+                  {/* 1 to 4: 4 is green, 3 amber, 1 and 2 red. */}
+                  <Pill tone={r.rating >= 4 ? "green" : r.rating === 3 ? "amber" : "red"}>{r.rating} out of {data.scale}</Pill>
                   {shortDate(new Date(r.createdAt).toISOString())}
                 </div>
                 <p className="m-0 mt-2 text-[14px] text-[#101828]">{r.wrong}</p>

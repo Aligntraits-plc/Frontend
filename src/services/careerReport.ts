@@ -45,8 +45,10 @@ export const getMyReport = () => data<MyReport>(api.get("/career/report"));
 export const getMyReports = () => data<PastReport[]>(api.get("/career/reports"));
 export const getPastReport = (id: string) => data<CareerReport>(api.get(`/career/reports/${id}`));
 export const chooseCareer = (career: string) => data<{ career: string; label: string }>(api.post("/career/report/choose", { career }));
+/** Feedback answers: rating 1 to 4, the part that helped most, and an optional note. */
 export const sendReportFeedback = (body: { rating: number; part: string | null; wrong: string }) => api.post("/career/report/feedback", body).then((r) => r.data);
-export const skipReportFeedback = () => api.post("/career/report/feedback/skip").then((r) => r.data);
+/** The feedback pop-up opened on this visit. The server stops asking after 3 visits. */
+export const markFeedbackShown = () => api.post("/career/report/feedback/shown").then((r) => r.data);
 
 /** Both survey parts for the signed-in student. Resolves with the reply body, including a refused retake. */
 export const submitMySurvey = (body: { answers: { question: string; answer: string }[]; personality: { id: string; value: number }[] }) =>
@@ -148,7 +150,7 @@ export type AdmissionPreview = {
   saved: number;
 };
 export type AdmissionRow = { schoolId: string; schoolName: string; ranking: string | null; applicantsPerPlace: number | null; updatedAt: number };
-export type FeedbackSummary = { count: number; average: number | null; parts: Record<string, number>; recent: { rating: number; wrong: string; createdAt: number }[] };
+export type FeedbackSummary = { count: number; average: number | null; scale: number; parts: Record<string, number>; recent: { rating: number; wrong: string; createdAt: number }[] };
 
 export const uploadAdmissionData = (file: File, confirm: boolean) => {
   const form = new FormData();
@@ -157,5 +159,33 @@ export const uploadAdmissionData = (file: File, confirm: boolean) => {
 };
 export const listAdmissionData = () => data<AdmissionRow[]>(api.get("/admission-data"));
 export const getFeedbackSummary = () => data<FeedbackSummary>(api.get("/admission-data/report-feedback"));
+
+/* ---------------- The Admission report: the three saved courses ---------------- */
+
+export type SavedCourse = {
+  tier: Tier;
+  tierLabel: string;
+  courseId: string;
+  title: string;
+  school: string;
+  schoolType: string;
+  region: string | null;
+  chance: number | null;
+  chanceLabel: string | null;
+  explanation: string | null;
+  ranking: { label: string; source: string } | null;
+  yearOneCost: number | null;
+};
+/**
+ * noResults: no JAMB or predicted results; locked: results but not subscribed (count only);
+ * noneSaved: subscribed but no dashboard slot filled yet; ready: up to three courses.
+ */
+export type SavedCourses = {
+  status: "noResults" | "locked" | "noneSaved" | "ready";
+  mode: "real" | "predicted" | null;
+  savedCount: number;
+  items: SavedCourse[];
+};
+export const getSavedCourses = () => data<SavedCourses>(api.get("/career/saved-courses"));
 
 export const nairaShort = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;

@@ -347,6 +347,8 @@ export type ParentReport = StudentReport & {
   personality?: import("./careerReport").CareerReport | null;
   /** Whether the student's course matches are unlocked. */
   subscribed?: boolean;
+  /** The Admission report: the three saved courses, or why they can't be shown yet. */
+  admission?: import("./careerReport").SavedCourses | null;
 };
 export const getParentReport = (token: string) => data<ParentReport>(api.get(`/reports/parent/${token}`));
 

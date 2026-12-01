@@ -77,7 +77,10 @@ const Recommendation = lazy(() => import("./pages/Recommendation"));
 const Questionaire = lazy(() => import("./pages/Questionaire"));
 const CheckEligibility = lazy(() => import("./pages/CheckEligibility"));
 const SelectPayment = lazy(() => import("./pages/SelectPayment"));
-const CareerPath = lazy(() => import("./pages/dashboard/CareerPath"));
+// Career path: the report, a career's courses, and the two pages for adding results.
+const CareerPath = lazy(() => import("./pages/dashboard/careerPath/CareerPathPage"));
+const AddResults = lazy(() => import("./pages/dashboard/careerPath/AddResultsPage"));
+const PredictedResults = lazy(() => import("./pages/dashboard/careerPath/PredictedResultsPage"));
 const SchoolPage = lazy(() => import("./pages/dashboard/SchoolPage"));
 const SettingsHub = lazy(() => import("./pages/dashboard/settings/SettingsHub"));
 const MyReports = lazy(() => import("./pages/dashboard/settings/MyReports"));
@@ -209,6 +212,8 @@ const router = createBrowserRouter([
         ],
       },
       { path: "career-pathway", element: <CareerPath /> },
+      { path: "career-pathway/results", element: <AddResults /> },
+      { path: "career-pathway/predicted", element: <PredictedResults /> },
       { path: "progres-tracker", element: <Navigate to="/dashboard" replace /> },
       { path: "school", element: <SchoolPage /> },
       { path: "skill-roadmap", element: <Navigate to="/dashboard/workshop" replace /> },

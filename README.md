@@ -1,25 +1,39 @@
-# AlignTraits frontend update: Career path rebuild
+# AlignTraits frontend update: Career path, 1 December 2026
 
-Push the backend zip first, then this one.
+This replaces the career path frontend zip of 30 November. Push the backend zip first.
 
 ## How to apply
-1. Unzip at the root of the Frontend repository and let it replace the files (25 files under src, including 5 trait illustrations).
-2. Commit and push. Vercel builds as usual. No new packages.
+1. Unzip at the root of the Frontend repository and let it replace the files (37 files under src).
+2. DELETE these files if they exist. The Vercel build stops if they are left behind:
+   * src/pages/dashboard/CareerPath.tsx
+   * src/components/careerReport/FeedbackCard.tsx
+   * src/components/careerReport/PredictedResultsForm.tsx
+3. Commit and push. Vercel builds as usual. No new packages.
 
-## What changes
-* Survey: two parts with Back and Next. Part 1 is 15 statements about you, part 2 is the 14 career questions. About 7 minutes. Signed in students save straight to their account.
-* Career path page
-  * No survey yet: a start screen. Took the old survey only: asked to take the new one.
-  * The report: logo and date, strongest trait with its illustration, five trait bars, "Who is <name>?", 3 strengths, 3 growth points and 4 careers.
-  * Actions: Past reports, Print (two A4 pages, report only), Retake (shows the date when locked) and Share with a parent.
-  * Feedback card: three questions, 45 seconds after the careers come into view. Once per report, and once more after "Not now".
-* Tapping a career
-  * No results yet: the current results form opens, now with "Don't have WAEC or JAMB results yet?" leading to the predicted results form.
-  * Course page: Reach, Realistic match and Safety net cards with estimated chance, ranking and its source, year one cost or "Fees not listed yet", then other courses with filters.
-  * Not subscribed: skeleton cards and a subscribe card with real counts and the ₦3,700 Local plan, plus "Ask a parent to unlock it". If nothing matched at all, the page says so and never asks for payment.
-* Parent link: the personality report first, then each career's courses, with "Unlock for <name>" (email for the receipt, then Paystack).
-* Profile and settings: new "My reports" card listing every report.
-* Admin: new "Admission data" menu item to upload ranking and demand spreadsheets (preview, then save) and to read report feedback.
+## What changed since 30 November
+* Feedback is a pop-up with 3 questions and a thank-you screen.
+  * Question 1 is rated 1 to 4.
+  * It opens 45 seconds after the careers come into view.
+  * "Not now" or closing it brings it back on the next visit, up to 3 visits.
+* Career cards: a soft gold glare crosses each card when the careers come into view, and once more after 8 seconds without a tap. The best fit has a stronger border and its arrow nudges. Phones set to reduce motion see no movement.
+* Tapping a career without results first explains why results are needed. Then:
+  * "Add my results" opens a full page for JAMB and WAEC or NECO: /dashboard/career-pathway/results
+  * "Don't have WAEC or JAMB results yet?" opens the predicted results page: /dashboard/career-pathway/predicted
+  * After saving, the student lands on that career's courses.
+* Not subscribed: the subscribe panel floats at the top over a blurred page, with no scrolling needed on a phone. It has Subscribe, "Ask a parent to unlock it" and "Back to my report".
+* Parent link
+  * No results yet: no Admission report, just a line saying it comes later.
+  * Not subscribed: "Unlock for <name>".
+  * Subscribed: the three saved courses with a note that they are suggestions to check before applying.
+  * An expired link goes to aligntraits.com.
+* Printing (student and parent): the career report plus the Admission report.
+  * When there is nothing to print yet, a QR code to the student's report link. After 30 days that link goes to aligntraits.com.
+* Code
+  * The Career path page is split into small files under src/pages/dashboard/careerPath, each with a comment explaining its job.
+  * Shared pieces live in src/components/careerReport.
+  * The share dialog moved to src/components/report/ShareDialog.tsx.
+  * The results pop-up (ManageRecord) is back to its original version.
 
 ## Checks run
-Type check and build clean. Browser tests with a mocked API: 49 of 49 for the new flow (computer and phone widths) and 19 of 19 for the earlier quick fixes.
+* Type check (tsc -b, as on Vercel) and build: both clean.
+* Browser tests with a stand-in server: 52 of 52 for this update, 18 of 18 for the earlier career path checks, 19 of 19 for the quick fixes.

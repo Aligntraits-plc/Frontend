@@ -1,20 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
-import { getMyReports, longDate, type PastReport } from "../../services/careerReport";
+import { longDate, type PastReport } from "../../services/careerReport";
+import { usePastReports } from "./usePastReports";
 
 /* The list of a student's reports, newest first. Used in the Past reports pop-over on the
    Career path page and on Profile and settings, My reports. */
-
-export function usePastReports() {
-  const [list, setList] = useState<PastReport[] | null>(null);
-  const [error, setError] = useState("");
-  useEffect(() => {
-    getMyReports()
-      .then(setList)
-      .catch(() => setError("We could not load your past reports."));
-  }, []);
-  return { list, error };
-}
 
 const summary = (r: PastReport) =>
   r.old

@@ -1,20 +1,17 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { CheckCircle2, Info, Lock } from "lucide-react";
-import { PLAN_LIST } from "../../data/planData";
 import { nairaShort, type CourseMatch, type CourseMatches, type Tier } from "../../services/careerReport";
+import { LOCAL_PRICE, TIER_STYLE } from "./shared";
 
-/* The course page for one career: the three top matches (Reach, Realistic match,
-   Safety net) and the other courses the student qualifies for. Locked until the
-   student subscribes; when locked the server sends counts only. Shared by the
-   student's Career path page and the parent link. */
+/*
+  The course page for one career, shared by the student's Career path page and the parent link:
+    - the three top matches (Reach, Realistic match, Safety net), each at a different university;
+    - the other courses the student qualifies for, with filters.
+  Locked until the student subscribes. When locked the server sends counts only, so the
+  page shows blurred placeholder shapes (never blurred real names) with the subscribe or
+  "Unlock for <name>" panel floating at the top, visible without scrolling (1 December 2026).
+*/
 
-export const TIER_STYLE: Record<Tier, { pill: string; ink: string; bar: string; short: string }> = {
-  reach: { pill: "bg-[#FEF9ED] text-[#94772B]", ink: "text-[#94772B]", bar: "#C59E3A", short: "REACH" },
-  realistic: { pill: "bg-[#E6F2FF] text-[#0062CC]", ink: "text-[#0062CC]", bar: "#0071ED", short: "REALISTIC" },
-  safety: { pill: "bg-[#E8F5EE] text-[#1B7F4D]", ink: "text-[#1B7F4D]", bar: "#1B7F4D", short: "SAFETY NET" },
-};
-
-const LOCAL_PRICE = PLAN_LIST.find((p) => p.planKey === "LOCAL_MONTHLY")?.nairaPrice || "₦3,700";
 const BUDGET = 250000;
 
 function ChanceBar({ match, compact }: { match: CourseMatch; compact?: boolean }) {
@@ -147,13 +144,6 @@ function Skeleton({ tier, label }: { tier: Tier; label: string }) {
   );
 }
 
-export function scoreLine(m: CourseMatches, who: "you" | string) {
-  const your = who === "you" ? "your" : `${who}'s`;
-  if (m.mode === "predicted" && m.predictedRange)
-    return `Matched to ${who === "you" ? "your personality and " : ""}${your} predicted UTME score of ${m.predictedRange.low} to ${m.predictedRange.high}. We use ${m.predictedRange.low}, the low end.`;
-  return `Matched to ${who === "you" ? "your personality, " : ""}${your} UTME score of ${m.score} and ${your} O'level grades.`;
-}
-
 export function PredictedBanner({ who = "you" }: { who?: string }) {
   return (
     <div className="flex flex-wrap sm:flex-nowrap gap-3 items-center px-[18px] py-3.5 rounded-xl bg-[#FEF9ED] border border-[#FADD91]">
@@ -202,7 +192,7 @@ type Props = {
   who?: string;
   region?: string | null;
   onView?: (m: CourseMatch) => void;
-  /** Shown in place of the subscribe card when the matches are locked. */
+  /** The panel that floats over the blurred page when the matches are locked. */
   lockedCard: ReactNode;
 };
 
@@ -226,25 +216,27 @@ export default function CoursesView({ matches: m, who = "you", region, onView, l
   if (total === 0) return <NoMatches m={m} who={who} />;
 
   if (m.locked) {
+    // The placeholders and the floating panel share one grid cell, so the panel sits on
+    // top of the blur and the page grows to fit whichever is taller.
     return (
-      <div className="flex flex-col gap-7">
-        <section aria-label="Top matches, locked" className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {m.top.map((t) => (
-            <Skeleton key={t.tier} tier={t.tier} label={t.tierLabel} />
-          ))}
-        </section>
-        {lockedCard}
-        {m.counts.others > 0 && (
-          <section aria-label="Other courses, locked" className="grid grid-cols-1 md:grid-cols-2 gap-3 opacity-70" aria-hidden="true">
-            {Array.from({ length: Math.min(4, m.counts.others) }).map((_, i) => (
+      <div className="grid">
+        <div className="[grid-area:1/1] flex flex-col gap-7 blur-[3px] opacity-60 pointer-events-none select-none" aria-hidden="true">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {m.top.map((t) => (
+              <Skeleton key={t.tier} tier={t.tier} label={t.tierLabel} />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="bg-white border border-[#DBE4EE] rounded-[14px] p-[18px] flex flex-col gap-2.5">
                 <div className="h-3.5 w-1/2 rounded-md bg-[#E6ECF3]" />
                 <div className="h-2.5 w-[70%] rounded-md bg-[#E6ECF3]" />
                 <div className="h-1.5 rounded-[3px] bg-[#E6ECF3]" />
               </div>
             ))}
-          </section>
-        )}
+          </div>
+        </div>
+        <div className="[grid-area:1/1] self-start justify-self-center w-full max-w-[680px] pt-2 sm:pt-4 z-10">{lockedCard}</div>
       </div>
     );
   }
@@ -326,41 +318,41 @@ export default function CoursesView({ matches: m, who = "you", region, onView, l
   );
 }
 
-/** The navy card on the student's locked course page. */
-export function SubscribeCard({ m, onSubscribe, onAskParent }: { m: CourseMatches; onSubscribe: () => void; onAskParent: () => void }) {
+/** The floating panel on the student's locked course page. Fits a phone screen without scrolling. */
+export function SubscribePanel({ m, onSubscribe, onAskParent, onBack }: { m: CourseMatches; onSubscribe: () => void; onAskParent: () => void; onBack: () => void }) {
   const top = m.counts.top;
+  const more = m.counts.others;
   return (
-    <section className="bg-[#004085] text-white rounded-[18px] px-6 py-8 sm:px-10 sm:py-9 grid grid-cols-1 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-8 md:gap-9 items-center">
-      <div className="flex flex-col gap-3.5">
-        <p className="m-0 text-sm font-semibold text-[#F6C648]">YOUR MATCHES ARE READY</p>
-        <h2 className="m-0 font-['Fira_Sans',sans-serif] text-[26px] sm:text-[30px] leading-tight font-bold">
-          We found {top} top {top === 1 ? "match" : "matches"}
-          {m.counts.others > 0 ? ` and ${m.counts.others} more ${m.counts.others === 1 ? "course" : "courses"}` : ""} for {m.careerLabel}
-        </h2>
-        <p className="m-0 text-base leading-relaxed text-[#CCD9E7]">
-          Subscribe to see which universities, your estimated chance at each and the year one cost. Your top matches are saved to your dashboard straight away.
-        </p>
-        <div className="flex flex-col gap-2 text-[15px]">
-          <span>✓&nbsp; A Reach, a Realistic match and a Safety net</span>
-          <span>✓&nbsp; Every course you qualify for across your four careers</span>
-          <span>✓&nbsp; Estimated chance and year one cost for each one</span>
-        </div>
-      </div>
-      <div className="bg-white text-[#002650] rounded-[14px] p-6 flex flex-col gap-3.5">
-        <p className="m-0 text-sm text-[#33669D]">Local plan</p>
-        <p className="m-0 font-['Fira_Sans',sans-serif] text-[32px] font-bold">
-          {LOCAL_PRICE} <span className="text-base font-medium text-[#33669D]">a month</span>
-        </p>
-        <button type="button" onClick={onSubscribe} className="h-[52px] rounded-xl bg-[#F6C648] text-[#002650] text-base font-bold hover:bg-[#F3B91A]">
-          Subscribe and see my courses
+    <section
+      role="dialog"
+      aria-labelledby="subscribe-title"
+      className="bg-white rounded-[18px] border border-[#DBE4EE] shadow-[0_20px_48px_rgba(0,38,80,0.22)] p-5 sm:p-8 flex flex-col gap-4 text-[#002650]"
+    >
+      <p className="m-0 text-xs sm:text-sm font-bold tracking-[0.04em] text-[#94772B]">YOUR MATCHES ARE READY</p>
+      <h2 id="subscribe-title" className="m-0 font-['Fira_Sans',sans-serif] text-[22px] sm:text-[28px] leading-tight font-bold">
+        We found {top} top {top === 1 ? "match" : "matches"}
+        {more > 0 ? ` and ${more} more ${more === 1 ? "course" : "courses"}` : ""} for {m.careerLabel}
+      </h2>
+      <ul className="m-0 p-0 list-none flex flex-col gap-1.5 text-[15px] text-[#33669D]">
+        <li>✓&nbsp; A Reach, a Realistic match and a Safety net</li>
+        <li>✓&nbsp; Your estimated chance and year one cost at each</li>
+        <li>✓&nbsp; Your top three saved to your dashboard</li>
+      </ul>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
+        <button type="button" onClick={onSubscribe} className="inline-flex items-center justify-center h-[52px] px-6 rounded-xl bg-[#F6C648] text-[#002650] text-base font-bold hover:bg-[#F3B91A]">
+          Subscribe for {LOCAL_PRICE} a month
         </button>
-        <button type="button" onClick={onAskParent} className="text-center text-sm font-semibold text-[#0071ED] bg-transparent">
+        <button type="button" onClick={onAskParent} className="bg-transparent text-[15px] font-semibold text-[#0071ED] hover:underline">
           Ask a parent to unlock it
         </button>
-        <p className="m-0 text-xs text-center text-[#33669D]">Paid securely with Paystack</p>
+      </div>
+      <div className="flex flex-wrap justify-between items-center gap-2 pt-3 border-t border-[#DBE4EE] text-[13px] text-[#33669D]">
+        <span>Paid securely with Paystack</span>
+        <button type="button" onClick={onBack} className="bg-transparent p-0 text-[13px] font-semibold text-[#004085] hover:underline">
+          Back to my report
+        </button>
       </div>
     </section>
   );
 }
 
-export { LOCAL_PRICE };

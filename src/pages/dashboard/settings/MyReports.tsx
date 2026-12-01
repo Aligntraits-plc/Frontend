@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { FileText } from "lucide-react";
 import { useAuth } from "../../../contexts/useAuth";
 import { Loading, Section, SettingsPage } from "../../../components/profile-settings/parts";
-import { PastReportList, usePastReports } from "../../../components/careerReport/PastReports";
+import { PastReportList } from "../../../components/careerReport/PastReports";
+import { usePastReports } from "../../../components/careerReport/usePastReports";
 
 /* Profile and settings, My reports: every career report, newest first.
    Opening one shows it on the Career path page. */
