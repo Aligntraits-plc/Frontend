@@ -96,6 +96,8 @@ export type CourseMatches = {
   mode: "real" | "predicted";
   score: number;
   predictedRange: { low: number; high: number } | null;
+  /** Above the cut-off of every course found: the page says so, and the Reach is the most competitive. */
+  highScorer?: boolean;
   locked: boolean;
   counts: { top: number; others: number };
   top: { tier: Tier; tierLabel: string; match: CourseMatch | null; plan?: { title: string; steps: string[] } }[];

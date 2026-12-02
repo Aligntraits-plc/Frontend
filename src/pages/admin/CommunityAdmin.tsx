@@ -212,7 +212,7 @@ function EventsTab({ contentOnly, showDrafts }: { contentOnly: boolean; showDraf
 
   const load = () =>
     adminGetEvents()
-      .then(setEvents)
+      .then((list) => setEvents(Array.isArray(list) ? list : [])) // an empty reply shows an empty list, not an error screen
       .catch((err) => toast.error(errorMessage(err)))
       .finally(() => setLoading(false));
   useEffect(() => {

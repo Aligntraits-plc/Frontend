@@ -41,7 +41,7 @@ export default function BulkCenter () {
     const term = searchTerm.toLowerCase().trim();
     // if (!term) return bulkHistory;
   
-    return bulkHistory.sort((a, b) => {
+    return [...bulkHistory].sort((a, b) => { // sort a copy: sorting state in place breaks React's change checks
       return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
     }).filter((s) => {
       // default to empty string if missing
@@ -69,7 +69,7 @@ export default function BulkCenter () {
     setIsLoading(true);
     try {
       const response: ApiResponseItem[] = await getBulkHistory(token as string);
-      setBulkHistory(response)
+      setBulkHistory(Array.isArray(response) ? response : []) // an empty reply shows an empty list, not an error screen
     } catch (e) {
       console.log("e: ", e)
     }

@@ -178,7 +178,7 @@ export default function SchoolPage() {
         setIsLoading(true);
         const response = await getCoursesWithoutToken();
 
-        setCourses(response);
+        setCourses(Array.isArray(response) ? response : []); // an empty reply shows an empty list, not an error screen
       } catch (err) {
         // setError(err instanceof Error ? err.message : 'An error occurred');
         console.log("error: ", err);

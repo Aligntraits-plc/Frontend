@@ -80,7 +80,7 @@ export default function Schools() {
   const totalPages = Math.ceil(filteredSchools.length / itemsPerPage);
   const paginatedSchools = useMemo(() => {
     const start = (currentPage - 1) * itemsPerPage;
-    return filteredSchools
+    return [...filteredSchools] // sort a copy, not the memoised list
       .sort((a, b) => {
         return (
           new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
@@ -93,7 +93,7 @@ export default function Schools() {
     if (token) {
       getSchools(token)
         .then((res) => {
-          setSchools(res);
+          setSchools(Array.isArray(res) ? res : []); // an empty reply shows an empty list, not an error screen
           // setSchools([])
           localStorage.setItem("schools", JSON.stringify(res));
           setIsLoading(false);
@@ -109,7 +109,7 @@ export default function Schools() {
     setIsLoading(true);
     await getSchools(token!)
       .then((res) => {
-        setSchools(res);
+        setSchools(Array.isArray(res) ? res : []);
         localStorage.setItem("schools", JSON.stringify(res));
         setIsLoading(false);
         setSelectedSchoolList([]);

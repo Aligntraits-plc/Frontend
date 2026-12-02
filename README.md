@@ -1,18 +1,30 @@
-# AlignTraits backend update, 2 December 2026
+# AlignTraits frontend update, 2 December 2026
 
-Push this one first, then the frontend zip.
+Push the backend zip first, then this one.
 
-Unzip at the root of the Backend repository (1 file) and push. No database change.
+Unzip at the root of the Frontend repository (9 files) and push. Nothing to delete.
 
 ## What changes
-* A student whose score clears the cut-off of every course for a career now gets three
-  courses, not two. The most competitive course they qualify for fills the Reach slot and
-  is marked so the page can label it "Most competitive".
-* The Realistic pick is never under a 50% chance.
-* The reply now includes highScorer: true or false, which the frontend uses for a short note.
+* Courses page: a high scorer's first pick shows "MOST COMPETITIVE", with a green note
+  saying their score is above every cut-off for that career.
+* Onboarding: the secondary school picker is now inside the Personal details form, under State.
+* Phones: the grey strip down the left edge of dashboard pages is gone.
+* These pages no longer break to an error screen when the server sends an empty reply:
+  admin Schools and courses, Bulk center, School codes, Community, and the student School page.
 
-File: src/services/admission/courseMatchService.ts
+Files:
+src/components/careerReport/CoursesView.tsx
+src/services/careerReport.ts
+src/pages/auth/OnboardingPage.tsx
+src/components/dashboard/NewSidebar.module.css
+src/pages/admin/Schools.tsx
+src/pages/admin/BulkCenter.tsx
+src/pages/admin/SchoolCodes.tsx
+src/pages/admin/CommunityAdmin.tsx
+src/pages/dashboard/SchoolPage.tsx
 
 ## Checks run
-* Unit tests for the course picking: 10 of 10.
-* Type check: no new errors (the 7 existing ones in eligibilityServices and others are unchanged).
+* Type check (tsc -b) and build are clean.
+* Browser tests: career path 52 of 52 and 18 of 18, quick fixes 19 of 19, redirects 9 of 9.
+* Every page for every account type opened at phone width (see the review doc, section
+  "Simulated test of every account type").

@@ -35,7 +35,8 @@ export default function SchoolCodes() {
   useEffect(() => {
     (async () => {
       try {
-        setCodes(await getSchoolCodes());
+        const list = await getSchoolCodes();
+        setCodes(Array.isArray(list) ? list : []); // an empty reply shows an empty list, not an error screen
       } catch (err: any) {
         setLoadError(
           err?.response?.status === 403

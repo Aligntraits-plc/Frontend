@@ -454,10 +454,11 @@ return (
             />
           </div>
         </div>
-      </div>
 
-      <div className='mt-8 w-full max-w-[640px] mx-auto rounded-2xl border border-[#E4E9F0] bg-white p-4 sm:p-5'>
-        <SchoolPicker value={schoolChoice} onChange={setSchoolChoice} preselectId={joinSchool} />
+        {/* The secondary school is part of the same form (agreed 2 December 2026), last because it's optional. */}
+        <div className='mt-6'>
+          <SchoolPicker value={schoolChoice} onChange={setSchoolChoice} preselectId={joinSchool} />
+        </div>
       </div>
 
       <div className='mt-10 w-full flex justify-center'>

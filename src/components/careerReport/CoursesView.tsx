@@ -64,13 +64,16 @@ function TopCard({ tier, tierLabel, match, plan, onView }: CourseMatches["top"][
   }
   return (
     <article className="bg-white border border-[#DBE4EE] rounded-2xl p-[22px] flex flex-col gap-3.5">
-      <span className={`self-start px-2.5 py-1 rounded-full text-xs font-bold ${s.pill}`}>{tierLabel.toUpperCase()}</span>
+      {/* A Reach the student is likely to get (a high scorer's pick) is labelled "Most competitive". */}
+      <span className={`self-start px-2.5 py-1 rounded-full text-xs font-bold ${s.pill}`}>
+        {match.ambitious && match.chance >= 50 ? "MOST COMPETITIVE" : tierLabel.toUpperCase()}
+      </span>
       <div className="flex flex-col gap-1">
         <p className="m-0 text-[13px] font-semibold text-[#0071ED]">{match.title}</p>
         <h3 className="m-0 font-['Fira_Sans',sans-serif] text-xl font-bold">{match.school}</h3>
         {placeLine(match) && <p className="m-0 text-[13px] text-[#33669D]">{placeLine(match)}</p>}
       </div>
-      {match.ambitious && <p className="m-0 text-xs font-semibold text-[#94772B]">Your most ambitious option</p>}
+      {match.ambitious && match.chance < 50 && <p className="m-0 text-xs font-semibold text-[#94772B]">The most competitive course you qualify for</p>}
       {match.fromCareer && <p className="m-0 text-xs font-semibold text-[#0071ED]">From a related career: {match.fromCareer}</p>}
       {match.ranking && (
         <p className="m-0 px-3 py-2.5 rounded-[10px] bg-[#F2F5F9] text-[13px] leading-snug">
@@ -252,6 +255,12 @@ export default function CoursesView({ matches: m, who = "you", region, onView, l
           <div className="flex flex-col gap-1">
             <h2 className="m-0 font-['Fira_Sans',sans-serif] text-2xl font-bold">{who === "you" ? "Your top matches" : `${who}'s top matches`}</h2>
             <p className="m-0 text-[15px] text-[#33669D]">One ambitious pick, one likely fit and one safe choice, each at a different university.</p>
+            {m.highScorer && (
+              <p className="m-0 mt-2 px-4 py-3 rounded-xl bg-[#E8F5EE] text-[#1B7F4D] text-[15px] leading-relaxed font-medium">
+                {who === "you" ? "Your" : `${who}'s`} {m.score} is above the cut-off of every course we have for {m.careerLabel}. All three are strong options; the first is
+                the most competitive.
+              </p>
+            )}
           </div>
           {m.savedTiers.length > 0 && (
             <span className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#E8F5EE] text-[#1B7F4D] text-sm font-semibold" role="status">

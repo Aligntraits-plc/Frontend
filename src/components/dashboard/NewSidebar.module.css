@@ -33,11 +33,12 @@
   color: var(--at-white);
   transform: translateX(-100%);
   transition: transform 0.24s ease;
-  box-shadow: 0 24px 48px rgba(0, 20, 45, 0.28);
 }
 
+/* The shadow only while open: on a closed panel it showed as a grey strip down the left edge of every page. */
 .panelOpen {
   transform: translateX(0);
+  box-shadow: 0 24px 48px rgba(0, 20, 45, 0.28);
 }
 
 @media (min-width: 1024px) {
