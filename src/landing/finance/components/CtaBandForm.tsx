@@ -8,6 +8,8 @@ type Status = 'idle' | 'sending' | 'success' | 'duplicate' | 'invalid' | 'error'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+export type InterestType = 'loan' | 'income_share' | 'scholarship' | 'investor';
+
 export interface CtaFormContent {
   titleStart: string;
   titleAccent: string;
@@ -26,11 +28,11 @@ export interface CtaFormContent {
 
 /**
  * Closing band with a "Register interest" email form.
- * It saves the email on the existing AlignTraits waitlist (POST /waitlist/add-waitlist),
- * so no backend change is needed. The section id is "register-interest", so any button
+ * It saves the email on that product's interest list (POST /forms/interest with the
+ * page's interestType, for example "income_share"). The section id is "register-interest", so any button
  * with href="#register-interest" scrolls here.
  */
-export function CtaBandForm({ content }: { content: CtaFormContent }) {
+export function CtaBandForm({ content, interestType }: { content: CtaFormContent; interestType: InterestType }) {
   const inputId = useId();
   const messageId = useId();
   const titleId = useId();
@@ -46,7 +48,7 @@ export function CtaBandForm({ content }: { content: CtaFormContent }) {
     }
     setStatus('sending');
     try {
-      await api.post('/waitlist/add-waitlist', { email: value });
+      await api.post('/forms/interest', { email: value, type: interestType, source: window.location.pathname });
       setStatus('success');
       setEmail('');
     } catch (err: unknown) {

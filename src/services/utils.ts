@@ -25,6 +25,9 @@ export const sendCareerPath = async (data: any) => {
     if (response.data.status == 500) throw new ResponseError(response);
     return response.data;
   } catch (err: any) {
+    // These two are shown on the survey's own "Sign in" screen, not as a pop-up message.
+    const screenCode = ["RETAKE_TOO_SOON", "LOGIN_REQUIRED"].includes(err?.response?.data?.code);
+    if (screenCode) throw err;
     if (err.response && err.response.data && err.response.data.errors) {
       const errors = err.response.data.errors;
 

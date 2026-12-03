@@ -62,7 +62,7 @@ export function IncomeSharePage() {
 
       <FaqSection content={FAQ} />
 
-      <CtaBandForm content={CTA} />
+      <CtaBandForm content={CTA} interestType="income_share" />
     </PageShell>
   );
 }

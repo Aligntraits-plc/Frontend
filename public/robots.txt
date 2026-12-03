@@ -1,0 +1,15 @@
+# AlignTraits, https://aligntraits.com
+User-agent: *
+Allow: /
+# Signed in areas and one-time links: nothing useful for search, and private.
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /school-portal
+Disallow: /report/
+Disallow: /invite/
+Disallow: /survey/s/
+Disallow: /payment/
+Disallow: /setup-password
+Disallow: /reset-password
+
+Sitemap: https://aligntraits.com/sitemap.xml

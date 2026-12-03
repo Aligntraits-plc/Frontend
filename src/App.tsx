@@ -8,13 +8,15 @@ import { useAuth } from "./contexts/useAuth";
 import { lazy, Suspense } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import DashboardLayout from "./layouts/DashboardLayout";
-import AdminLayout from "./layouts/admin/AdminLayout";
-import AdminDashboardLayout from "./layouts/admin/AdminDashboardLayout";
+// Layouts load on demand too, so a visitor on the home page does not download the
+// dashboard and admin code (about 60 KB less on the first visit).
+const DashboardLayout = lazy(() => import("./layouts/DashboardLayout"));
+const AdminLayout = lazy(() => import("./layouts/admin/AdminLayout"));
+const AdminDashboardLayout = lazy(() => import("./layouts/admin/AdminDashboardLayout"));
 import Root from "./layouts/Root";
 import AnalyticsTracker from "./components/AnalyticsTracker";
 
-import SettingsLayout from "./layouts/SettingsLayout";
+const SettingsLayout = lazy(() => import("./layouts/SettingsLayout"));
 import RequireRole from "./components/Admin/RequireRole";
 import { ADMINS, CONTENT_TEAM, PANEL } from "./services/roles";
 // Lazy imports for code splitting

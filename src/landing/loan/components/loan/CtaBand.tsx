@@ -11,8 +11,8 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Closing band with the "Register interest" form.
- * Loans are not open yet, so this collects emails on the existing AlignTraits waitlist
- * (POST /waitlist/add-waitlist). No backend change is needed.
+ * Loans are not open yet, so this saves the email on the Loan interest list
+ * (POST /forms/interest, type "loan"). That list is what admins see under Requests, Loan interest.
  */
 export function CtaBand() {
   const inputId = useId();
@@ -29,7 +29,7 @@ export function CtaBand() {
     }
     setStatus('sending');
     try {
-      await api.post('/waitlist/add-waitlist', { email: value });
+      await api.post('/forms/interest', { email: value, type: 'loan', source: window.location.pathname });
       setStatus('success');
       setEmail('');
     } catch (err: unknown) {

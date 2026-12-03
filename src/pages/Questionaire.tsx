@@ -98,7 +98,9 @@ export default function Questionaire() {
         lastName: stored.lastName || "",
         email: stored.email || "",
       });
-      if (response?.code === "RETAKE_TOO_SOON") {
+      // RETAKE_TOO_SOON: inside the 7 days. LOGIN_REQUIRED: this email has an account with a
+      // password, so the survey must be taken signed in. Both show the "Sign in" screen below.
+      if (response?.code === "RETAKE_TOO_SOON" || response?.code === "LOGIN_REQUIRED") {
         setBlocked(response.message);
         return;
       }
@@ -106,7 +108,7 @@ export default function Questionaire() {
       else toast.error(response?.message || "We could not save your answers. Please try again.");
     } catch (e: any) {
       const msg = e?.response?.data?.message;
-      if (e?.response?.data?.code === "RETAKE_TOO_SOON") setBlocked(msg);
+      if (e?.response?.data?.code === "RETAKE_TOO_SOON" || e?.response?.data?.code === "LOGIN_REQUIRED") setBlocked(msg);
       else toast.error(msg || "We could not save your answers. Please try again.");
     } finally {
       setIsLoading(false);
