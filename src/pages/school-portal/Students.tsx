@@ -1,3 +1,4 @@
+import FlaggedBox from "../../components/schoolPortal/FlaggedBox";
 import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { toast } from "react-toastify";
@@ -108,6 +109,7 @@ export default function Students() {
         <div className="flex items-center justify-between lg:hidden">
           <h1 className="text-[20px] font-bold text-[#002650]">Students ({list.length})</h1>
         </div>
+        <FlaggedBox onRemoved={load} />
         <label className="relative">
           <span className="sr-only">Search students</span>
           <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />

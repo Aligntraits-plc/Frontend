@@ -1,0 +1,260 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useAuth } from "../../../../contexts/useAuth";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { ClipLoader } from "react-spinners";
+import { ChevronDown, ChevronLeft, ChevronUp, Clock } from "lucide-react";
+import { toast } from "react-toastify";
+import { errorMessage } from "../../../../services/roles";
+import { getExamOptions, MODE_INFO, startAttempt, subjectLabel, type ExamKind, type ExamMode, type ExamOptions } from "../../../../services/growth";
+import { ui } from "../../../../components/careerReport/ui";
+
+/* Practice exam, steps 2 and 3 of the approved design (3 December 2026):
+     setup  exam (dropdown), subjects (multi-pick dropdown, English and Mathematics ticked
+            to start, both can be unticked), mode, and the estimated time
+     rules  what the practice is for and the rules, then "Start the clock"
+   The try itself is PracticeAttempt. ?subject=Biology&mode=prepared preselects (used by
+   "Practise" on a result's weak topic). */
+
+const DEFAULT_SUBJECTS = ["English", "Mathematics"];
+const MODES: ExamMode[] = ["warmup", "prepared", "often", "exam"];
+
+export default function PracticeSetup() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const [opts, setOpts] = useState<ExamOptions | null>(null);
+  const [error, setError] = useState("");
+  const [exam, setExam] = useState<ExamKind>("JAMB");
+  const [subjects, setSubjects] = useState<string[]>(params.get("subject") ? [params.get("subject")!] : DEFAULT_SUBJECTS);
+  const [mode, setMode] = useState<ExamMode>((MODES.includes(params.get("mode") as ExamMode) ? params.get("mode") : "prepared") as ExamMode);
+  const [open, setOpen] = useState(false);
+  const [step, setStep] = useState<"setup" | "rules">("setup");
+  const [starting, setStarting] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const { setPageDesc } = useAuth();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => setPageDesc({ title: "Workshop", desc: "" }), []);
+
+  useEffect(() => {
+    getExamOptions()
+      .then(setOpts)
+      .catch((err) => setError(errorMessage(err, "We could not load practice exams. Check your connection and try again.")));
+  }, []);
+
+  // Keep only subjects this exam has questions for.
+  const available = useMemo(() => opts?.subjects[exam] ?? [], [opts, exam]);
+  useEffect(() => {
+    if (!opts) return;
+    setSubjects((s) => s.filter((x) => available.some((a) => a.subject === x)));
+  }, [opts, available]);
+
+  // Close the subjects list on Escape or a tap outside.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const onDown = (e: MouseEvent) => panel.current && !panel.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDown);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDown);
+    };
+  }, [open]);
+
+  const examInfo = opts?.exams.find((e) => e.value === exam);
+  const max = examInfo?.maxSubjects ?? 4;
+  const modeInfo = opts?.modes.find((m) => m.value === mode);
+  const plan = subjects.map((s) => {
+    const want = !modeInfo ? 0 : exam === "JAMB" && s === "English" ? modeInfo.perSubject.englishJamb : modeInfo.perSubject[exam];
+    const have = available.find((a) => a.subject === s)?.questions ?? 0;
+    return { subject: s, count: Math.min(want, have), short: have < want };
+  });
+  const total = plan.reduce((a, p) => a + p.count, 0);
+  const minutes = Math.max(1, Math.round((total * (examInfo?.secondsPerQuestion ?? 40)) / 60));
+  const shortSubjects = plan.filter((p) => p.short).map((p) => subjectLabel(p.subject, exam));
+
+  const toggle = (s: string) =>
+    setSubjects((cur) => {
+      if (cur.includes(s)) return cur.filter((x) => x !== s);
+      if (cur.length >= max) {
+        toast.info(`${exam === "JAMB" ? "JAMB" : "Practice"} allows up to ${max} subjects. Untick one first.`);
+        return cur;
+      }
+      return [...cur, s];
+    });
+
+  const start = async () => {
+    setStarting(true);
+    try {
+      const { id } = await startAttempt({ exam, subjects, mode });
+      navigate(`/dashboard/workshop/practice/${id}`, { replace: true });
+    } catch (err) {
+      toast.error(errorMessage(err));
+      setStarting(false);
+    }
+  };
+
+  const header = (
+    <header className="flex h-14 items-center gap-2 border-b border-[#DBE4EE] px-3">
+      {step === "rules" ? (
+        <button type="button" aria-label="Back" onClick={() => setStep("setup")} className="flex h-11 w-11 items-center justify-center bg-transparent">
+          <ChevronLeft size={22} aria-hidden="true" />
+        </button>
+      ) : (
+        <Link to="/dashboard/workshop" aria-label="Back to Workshops" className="flex h-11 w-11 items-center justify-center text-[#002650]">
+          <ChevronLeft size={22} aria-hidden="true" />
+        </Link>
+      )}
+      <span className="text-base font-semibold">{step === "rules" ? `${examInfo?.label ?? exam} · ${MODE_INFO[mode].label}` : "Practice exam"}</span>
+    </header>
+  );
+
+  if (error)
+    return (
+      <main className={`${ui.page} max-w-[640px]`}>
+        <p className={`m-0 p-6 ${ui.card}`}>{error}</p>
+      </main>
+    );
+  if (!opts)
+    return (
+      <div className="flex h-[240px] items-center justify-center">
+        <ClipLoader color="#004085" />
+      </div>
+    );
+
+  if (step === "rules")
+    return (
+      <div className="mx-auto w-full max-w-[640px] bg-white text-[#002650]">
+        {header}
+        <main className="flex flex-col gap-5 px-4 pb-24 pt-5">
+          <h1 className="m-0 font-['Fira_Sans',sans-serif] text-[26px] font-bold">Before you start</h1>
+          <section aria-labelledby="pe-obj" className="flex flex-col gap-2 rounded-[14px] bg-[#FEF6DD] p-4">
+            <h2 id="pe-obj" className="m-0 text-[15px] font-bold">
+              What this practice is for
+            </h2>
+            <ul className="m-0 flex flex-col gap-1.5 pl-[18px] text-sm leading-normal">
+              <li>{mode === "warmup" ? "Get going with easier questions, at your own pace." : `Get used to the time: ${examInfo?.secondsPerQuestion} seconds a question.`}</li>
+              <li>Find the topics you keep missing.</li>
+              {exam === "JAMB" && <li>See roughly where your score sits against your course's cut-off.</li>}
+            </ul>
+          </section>
+          <section aria-labelledby="pe-rules" className="flex flex-col gap-3">
+            <h2 id="pe-rules" className="m-0 text-[15px] font-bold">
+              Rules
+            </h2>
+            {[
+              mode === "warmup" ? `${total} questions, no clock. You see the answer after each one.` : `${total} questions, ${minutes} minutes. The clock keeps running if you leave the page.`,
+              "Move between subjects and questions freely. Flag any question to come back to it.",
+              "No marks are taken off for wrong answers, so answer every question.",
+              mode === "warmup" ? "Finish when you're ready to see your score." : "When time runs out, your answers are marked as they are.",
+              "Weak network? The paper loads before the clock starts and your answers save on your phone.",
+            ].map((r, i) => (
+              <div key={r} className="flex items-start gap-3">
+                <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#004085] text-[13px] font-bold text-white">{i + 1}</span>
+                <p className="m-0 pt-[3px] text-sm leading-normal">{r}</p>
+              </div>
+            ))}
+          </section>
+          <button type="button" onClick={start} disabled={starting} className={`${ui.btnPrimary} h-[52px] w-full`}>
+            {starting ? "Getting your paper ready..." : mode === "warmup" ? "Start" : "Start the clock"}
+          </button>
+        </main>
+      </div>
+    );
+
+  return (
+    <div className="mx-auto w-full max-w-[640px] bg-white text-[#002650]">
+      {header}
+      <main className="flex flex-col gap-[22px] px-4 pb-24 pt-5">
+        <div className="flex flex-col gap-2">
+          <h1 className="m-0 font-['Fira_Sans',sans-serif] text-[28px] font-bold leading-tight">Practise like it's exam day</h1>
+          <p className={`m-0 ${ui.muted}`}>Questions are drawn from a large bank and shuffled for you, so each try is different. Your score is for practice only and does not predict your real result.</p>
+        </div>
+
+        <label className="flex flex-col gap-2 text-[15px] font-bold">
+          1. Exam
+          <span className="relative">
+            <select
+              value={exam}
+              onChange={(e) => setExam(e.target.value as ExamKind)}
+              className="h-[52px] w-full appearance-none rounded-xl border border-[#99B3CE] bg-white px-3.5 text-[15px] font-medium text-[#002650]"
+            >
+              {opts.exams.map((e) => (
+                <option key={e.value} value={e.value}>
+                  {e.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
+          </span>
+        </label>
+
+        <div className="relative flex flex-col gap-2" ref={panel}>
+          <span id="pe-subjects" className="text-[15px] font-bold">
+            2. Subjects
+          </span>
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-labelledby="pe-subjects pe-subjects-value"
+            onClick={() => setOpen((o) => !o)}
+            className={`flex h-[52px] items-center justify-between gap-2 rounded-xl bg-white px-3.5 text-left text-[15px] text-[#002650] ${open ? "border-2 border-[#004085]" : "border border-[#99B3CE]"}`}
+          >
+            <span id="pe-subjects-value" className="truncate">{subjects.length ? subjects.map((s) => (s === "English" ? "English" : s)).join(", ") : "Pick your subjects"}</span>
+            {open ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
+          </button>
+          {open && (
+            <div role="group" aria-label="Pick subjects" className="flex flex-col rounded-xl border border-[#DBE4EE] bg-white py-1.5 shadow-[0_10px_24px_rgba(0,38,80,0.10)]">
+              {available.length === 0 && <p className="m-0 px-3.5 py-2 text-sm text-[#33669D]">No questions for this exam yet.</p>}
+              {available.map((a) => (
+                <label key={a.subject} className="flex min-h-[44px] items-center gap-3 px-3.5 text-[15px]">
+                  <input type="checkbox" checked={subjects.includes(a.subject)} onChange={() => toggle(a.subject)} className="h-5 w-5 accent-[#004085]" />
+                  {subjectLabel(a.subject, exam)}
+                </label>
+              ))}
+              <span className="px-3.5 pb-2 pt-1.5 text-[13px] text-[#33669D]">English and Mathematics start ticked; untick them if you like. Up to {max} subjects.</span>
+            </div>
+          )}
+        </div>
+
+        <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
+          <legend className="mb-2.5 p-0 text-[15px] font-bold">3. Mode</legend>
+          {MODES.map((m) => (
+            <button
+              key={m}
+              type="button"
+              aria-pressed={mode === m}
+              onClick={() => setMode(m)}
+              className={`flex flex-col gap-1 rounded-[14px] px-4 py-3.5 text-left text-[#002650] ${mode === m ? "border-2 border-[#004085] bg-[#E6ECF3]" : "border border-[#DBE4EE] bg-white"}`}
+            >
+              <span className="flex w-full items-center justify-between">
+                <span className="text-[15px] font-bold">{MODE_INFO[m].label}</span>
+                {mode === m && <span className="text-xs font-bold text-[#004085]">SELECTED</span>}
+              </span>
+              <span className="text-[13px] leading-snug text-[#33669D]">{MODE_INFO[m].text}</span>
+            </button>
+          ))}
+        </fieldset>
+
+        {subjects.length > 0 && (
+          <div className="flex items-center gap-3.5 rounded-[14px] bg-[#F2F5F9] p-4">
+            <span className="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-white">
+              <Clock size={22} color="#004085" aria-hidden="true" />
+            </span>
+            <div className="flex flex-col gap-0.5">
+              <span className="text-base font-bold">{mode === "warmup" ? "No clock" : `About ${minutes} minutes`}</span>
+              <span className="text-[13px] text-[#33669D]">
+                {subjects.length} {subjects.length === 1 ? "subject" : "subjects"} · {total} questions
+                {mode !== "warmup" && ` · ${examInfo?.secondsPerQuestion} seconds each, like ${exam}`}
+              </span>
+              {shortSubjects.length > 0 && <span className="text-[13px] text-[#33669D]">We're still adding questions for {shortSubjects.join(", ")}, so this try is shorter than the real paper.</span>}
+            </div>
+          </div>
+        )}
+
+        <button type="button" onClick={() => setStep("rules")} disabled={!subjects.length || total === 0} className={`${ui.btnPrimary} h-[52px] w-full`}>
+          Continue
+        </button>
+      </main>
+    </div>
+  );
+}

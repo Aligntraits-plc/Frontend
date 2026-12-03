@@ -14,7 +14,7 @@ import {
 } from "../services/pendingCheck";
 import { RequirementList, SubjectGrade } from "../types/course.types";
 import "../styles/dashboard-brand.css";
-import { claimPendingReferral, pendingSchoolId } from "../services/pendingJoin";
+import { claimPendingPartner, claimPendingReferral, pendingSchoolId } from "../services/pendingJoin";
 
 export default function DashboardLayout() {
   const {
@@ -103,6 +103,7 @@ export default function DashboardLayout() {
           localStorage.setItem("user", JSON.stringify(response.data));
           setUser(response.data);
           claimPendingReferral();
+          claimPendingPartner(); // referral partner link, if they came through one
 
           // Finish an eligibility check that was waiting for this student to
           // log in, for example after paying before they had a password.

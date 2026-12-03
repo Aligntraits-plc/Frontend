@@ -69,6 +69,16 @@ const SurveySession = lazy(() => import("./pages/SurveySession"));
 const WorkshopsList = lazy(() => import("./pages/dashboard/workshops/WorkshopsList"));
 const WorkshopCoursePage = lazy(() => import("./pages/dashboard/workshops/WorkshopCoursePage"));
 const AmbassadorPage2 = lazy(() => import("./pages/dashboard/Ambassador"));
+// 3 December 2026: referral partners, school insights, news, practice exams
+const ReferralPartners = lazy(() => import("./pages/admin/ReferralPartners"));
+const ReferralPartnerDetail = lazy(() => import("./pages/admin/ReferralPartnerDetail"));
+const ReferralStatement = lazy(() => import("./pages/admin/ReferralStatement"));
+const PartnerSchoolInsights = lazy(() => import("./pages/admin/PartnerSchoolInsights"));
+const ReferralPage = lazy(() => import("./pages/dashboard/referral/ReferralPage"));
+const PartnerLink = lazy(() => import("./pages/PartnerLink"));
+const NewsView = lazy(() => import("./components/community/NewsView"));
+const PracticeSetup = lazy(() => import("./pages/dashboard/workshops/practice/PracticeSetup"));
+const PracticeAttempt = lazy(() => import("./pages/dashboard/workshops/practice/PracticeAttempt"));
 const MySchool = lazy(() => import("./pages/dashboard/MySchool"));
 const Classmates = lazy(() => import("./components/community/Classmates"));
 const DirectChat = lazy(() => import("./components/community/DirectChat"));
@@ -124,6 +134,7 @@ function LandingOrDashboard() {
 const router = createBrowserRouter([
   { path: "/login", element: <Login /> },
   { path: "/signup", element: <SignUp /> },
+  { path: "/p/:slug", element: <PartnerLink /> }, // referral partner link
   { path: "/signup-two", element: <SignUpTwo /> },
   { path: "/forgot-password", element: <ForgotPassword /> },
   { path: "/email-verify", element: <VerifyEmail /> },
@@ -211,6 +222,7 @@ const router = createBrowserRouter([
           { path: "events", element: <EventsView /> },
           { path: "classmates", element: <Classmates /> },
           { path: "dm/:id", element: <DirectChat /> },
+          { path: "news/:id", element: <NewsView /> },
         ],
       },
       { path: "career-pathway", element: <CareerPath /> },
@@ -220,8 +232,12 @@ const router = createBrowserRouter([
       { path: "school", element: <SchoolPage /> },
       { path: "skill-roadmap", element: <Navigate to="/dashboard/workshop" replace /> },
       { path: "workshop", element: <WorkshopsList /> },
+      { path: "workshop/practice", element: <PracticeSetup /> },
+      { path: "workshop/practice/:id", element: <PracticeAttempt /> },
       { path: "workshop/:slug", element: <WorkshopCoursePage /> },
       { path: "ambassador", element: <AmbassadorPage2 /> },
+      { path: "referral", element: <ReferralPage /> },
+      { path: "referral/statement", element: <ReferralPage /> },
 
       {
         path: "settings",
@@ -254,6 +270,10 @@ const router = createBrowserRouter([
           { path: "requests", element: <RequireRole roles={ADMINS}><Requests /></RequireRole> },
           { path: "team", element: <RequireRole roles={["SUPER_ADMIN"]}><Team /></RequireRole> },
           { path: "partner-schools", element: <RequireRole roles={ADMINS}><PartnerSchools /></RequireRole> },
+          { path: "partner-schools/:id/insights", element: <RequireRole roles={ADMINS}><PartnerSchoolInsights /></RequireRole> },
+          { path: "referral-partners", element: <RequireRole roles={ADMINS}><ReferralPartners /></RequireRole> },
+          { path: "referral-partners/:id", element: <RequireRole roles={ADMINS}><ReferralPartnerDetail /></RequireRole> },
+          { path: "referral-partners/:id/statement", element: <RequireRole roles={ADMINS}><ReferralStatement /></RequireRole> },
           { path: "admission-data", element: <RequireRole roles={ADMINS}><AdmissionData /></RequireRole> },
           { path: "ambassadors", element: <RequireRole roles={ADMINS}><Ambassadors /></RequireRole> },
           { path: "bulk-center", element: <RequireRole roles={CONTENT_TEAM}><BulkCenter /></RequireRole> },

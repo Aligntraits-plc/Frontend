@@ -163,3 +163,43 @@ export function ReportDialog({ onSubmit, onClose }: { onSubmit: (reason: string)
     </Dialog>
   );
 }
+
+/* A school ambassador flags an account in the school channel as not a student there
+   (approved 3 December 2026). The counsellor decides; the person isn't told who flagged. */
+export function FlagAccountDialog({ who, schoolName, onSubmit, onClose }: { who: string; schoolName: string; onSubmit: (reason: string) => Promise<void>; onClose: () => void }) {
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  return (
+    <Dialog title={`Not a student of ${schoolName}?`} onClose={onClose}>
+      <p className={ui.dialogText}>
+        Flag {who}'s account for your counsellor. They decide whether to remove it from the school channel. {who.split(" ")[0]} isn't told who flagged them.
+      </p>
+      <label className={d.noteLabel}>
+        Why? (optional)
+        <input value={reason} onChange={(e) => setReason(e.target.value.slice(0, 200))} placeholder="For example: not in any SS3 class" className={d.note} />
+      </label>
+      <p className={ui.dialogText}>Only school ambassadors see this. Ambassadors can't remove anyone or give school codes.</p>
+      <div className={ui.dialogActions}>
+        <button type="button" className={ui.secondary} onClick={onClose}>
+          Cancel
+        </button>
+        <button
+          type="button"
+          className={ui.primary}
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              await onSubmit(reason.trim());
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <Flag size={18} aria-hidden="true" />
+          Flag for my counsellor
+        </button>
+      </div>
+    </Dialog>
+  );
+}

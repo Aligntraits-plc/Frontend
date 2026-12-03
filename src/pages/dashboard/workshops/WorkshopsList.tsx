@@ -1,18 +1,19 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { CheckCircle2, Clock, Info, Layers, Loader2, Search } from "lucide-react";
+import { CheckCircle2, ClipboardCheck, Clock, Layers, Loader2, Search } from "lucide-react";
 import { useAuth } from "../../../contexts/useAuth";
 import { listWorkshops, type WorkshopCard } from "../../../services/workshops";
 import WorkshopCover from "../../../components/workshops/WorkshopCover";
 import LiveSessions from "../Workshop";
 import w from "../../../components/workshops/Workshops.module.css";
 
-/* Workshops, from the Workshops design. While only previews exist, each card says so. */
+/* Workshops, from the Workshops design. While only previews exist, each card says so.
+   The page-wide "previews" notice was removed on 3 Dec 2026; the Practice exams card sits
+   above the search instead. */
 export default function WorkshopsList() {
   const { setPageDesc } = useAuth();
   const [courses, setCourses] = useState<WorkshopCard[] | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
-  const [previewOnly, setPreviewOnly] = useState(false);
   const [failed, setFailed] = useState(false);
   const [tab, setTab] = useState("All");
   const [query, setQuery] = useState("");
@@ -23,7 +24,6 @@ export default function WorkshopsList() {
       .then((d) => {
         setCourses(d.courses);
         setCategories(d.categories);
-        setPreviewOnly(d.previewOnly);
       })
       .catch(() => setFailed(true));
   };
@@ -44,6 +44,21 @@ export default function WorkshopsList() {
           <div>
             <h2 className={w.title}>Workshops</h2>
             <p className={w.lead}>Short live courses to help you get in: exam prep, choosing a course, study skills and applications. Free for AlignTraits students.</p>
+            {/* Practice exams (approved 3 Dec 2026): sits right above the search. */}
+            <section aria-labelledby="pe-title" className="mt-4 flex items-center gap-3.5 rounded-[14px] bg-[#004085] p-4 text-white">
+              <span className="flex h-11 w-11 flex-none items-center justify-center rounded-[10px] bg-[#F6C648]">
+                <ClipboardCheck size={22} color="#002650" aria-hidden="true" />
+              </span>
+              <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <h3 id="pe-title" className="m-0 font-['Fira_Sans',sans-serif] text-[17px] font-bold">
+                  Practice exams
+                </h3>
+                <p className="m-0 text-[13px] leading-snug text-[#DCE7F3]">JAMB and WAEC style, timed like the real exam.</p>
+              </div>
+              <Link to="/dashboard/workshop/practice" className="flex h-11 flex-none items-center rounded-[10px] bg-[#F6C648] px-3.5 text-sm font-bold text-[#002650] no-underline">
+                Start
+              </Link>
+            </section>
           </div>
           <label className={w.search}>
             <span className="sr-only">Search courses</span>
@@ -51,13 +66,6 @@ export default function WorkshopsList() {
             <input type="search" placeholder="Search courses" value={query} onChange={(e) => setQuery(e.target.value)} />
           </label>
         </div>
-
-        {previewOnly && (
-          <p className={w.note}>
-            <Info size={20} aria-hidden="true" />
-            <span>These are previews of our first courses. Open one to see what it will cover, then ask us to tell you when it opens.</span>
-          </p>
-        )}
 
         <div className={w.tabs} role="tablist" aria-label="Course categories">
           {["All", ...categories].map((c) => (

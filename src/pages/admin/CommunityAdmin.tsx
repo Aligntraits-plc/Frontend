@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import NewsTab from "../../components/Admin/NewsTab";
+import { getAdminNews } from "../../services/growth";
 import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/useAuth";
 import { toast } from "react-toastify";
@@ -66,7 +68,7 @@ const btnPrimary = "h-11 rounded-lg bg-[#004085] px-5 text-[15px] font-semibold 
 const btnSecondary = "h-10 rounded-lg border border-[#D0D5DD] bg-white px-4 text-[14px] font-semibold text-[#344054] hover:bg-[#F9FAFB] disabled:opacity-60";
 const btnDanger = "h-10 rounded-lg border border-[#FDA29B] bg-white px-4 text-[14px] font-semibold text-[#B42318] hover:bg-[#FEF3F2] disabled:opacity-60";
 
-type Tab = "events" | "channels" | "reports" | "inbox";
+type Tab = "events" | "channels" | "reports" | "inbox" | "news";
 
 export default function CommunityAdmin() {
   const [params] = useSearchParams();
@@ -76,6 +78,7 @@ export default function CommunityAdmin() {
   const [tab, setTab] = useState<Tab>((params.get("tab") as Tab) || "events");
   const [reportCount, setReportCount] = useState(0);
   const [inboxUnread, setInboxUnread] = useState(0);
+  const [newsWaiting, setNewsWaiting] = useState(0);
 
   useEffect(() => {
     if (contentOnly) return;
@@ -84,6 +87,9 @@ export default function CommunityAdmin() {
       .catch(() => undefined);
     adminGetInbox()
       .then((t) => setInboxUnread(t.reduce((a, b) => a + b.unread, 0)))
+      .catch(() => undefined);
+    getAdminNews()
+      .then((n) => setNewsWaiting(n.pending.length))
       .catch(() => undefined);
   }, [tab]);
 
@@ -94,6 +100,7 @@ export default function CommunityAdmin() {
         { id: "channels", label: "Channels" },
         { id: "reports", label: "Reports", count: reportCount },
         { id: "inbox", label: "Team inbox", count: inboxUnread },
+        { id: "news", label: "News", count: newsWaiting },
       ];
 
   return (
@@ -129,6 +136,7 @@ export default function CommunityAdmin() {
       {tab === "channels" && <ChannelsTab />}
       {tab === "reports" && <ReportsTab onCount={setReportCount} />}
       {tab === "inbox" && <InboxTab onUnread={setInboxUnread} />}
+      {tab === "news" && <NewsTab onCount={setNewsWaiting} />}
     </div>
   );
 }

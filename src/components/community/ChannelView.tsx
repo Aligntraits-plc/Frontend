@@ -18,7 +18,8 @@ import { useCommunity } from "./CommunityContext";
 import { refreshCommunitySummary } from "./summaryStore";
 import { Avatar, Composer, DayDivider, MessageText, msgTime, sameGroup, useStickToBottom } from "./ChatParts";
 import NameTag, { avatarClassFor } from "./NameTag";
-import { Dialog, ReportDialog } from "./Dialogs";
+import { Dialog, FlagAccountDialog, ReportDialog } from "./Dialogs";
+import { flagAccount, getFlagPower } from "../../services/growth";
 import { dayKey, dayMedium, timeLabel } from "./eventUtils";
 import c from "./Chat.module.css";
 import ui from "./ui.module.css";
@@ -51,6 +52,15 @@ export default function ChannelView() {
   const [menu, setMenu] = useState<"pins" | "more" | null>(null);
   const [actionFor, setActionFor] = useState<string | null>(null);
   const [reportFor, setReportFor] = useState<string | null>(null);
+  // School ambassadors can flag accounts in their school channel (3 Dec 2026).
+  const [flagPower, setFlagPower] = useState<{ canFlag: boolean; schoolName: string | null } | null>(null);
+  const [flagFor, setFlagFor] = useState<{ id: string; who: string } | null>(null);
+  useEffect(() => {
+    if (!info?.school || flagPower) return;
+    getFlagPower()
+      .then(setFlagPower)
+      .catch(() => setFlagPower({ canFlag: false, schoolName: null }));
+  }, [info?.school, flagPower]);
   const [deleteFor, setDeleteFor] = useState<string | null>(null);
   const [earlierBusy, setEarlierBusy] = useState(false);
   const [focusKey, setFocusKey] = useState(0);
@@ -413,6 +423,14 @@ export default function ChannelView() {
                         setActionFor(null);
                         setDeleteFor(m.id);
                       }}
+                      onFlag={
+                        info?.school && flagPower?.canFlag && !m.mine && !m.author.staff
+                          ? () => {
+                              setActionFor(null);
+                              setFlagFor({ id: m.id, who: m.author.name });
+                            }
+                          : undefined
+                      }
                       canReact={joined}
                     />
                   </Fragment>
@@ -457,6 +475,21 @@ export default function ChannelView() {
         )}
       </footer>
 
+      {flagFor && (
+        <FlagAccountDialog
+          who={flagFor.who}
+          schoolName={flagPower?.schoolName || "your school"}
+          onClose={() => setFlagFor(null)}
+          onSubmit={async (reason) => {
+            try {
+              toast.success(await flagAccount(flagFor.id, reason));
+              setFlagFor(null);
+            } catch (err) {
+              toast.error(errorMessage(err));
+            }
+          }}
+        />
+      )}
       {reportFor && (
         <ReportDialog
           onClose={() => setReportFor(null)}
@@ -513,6 +546,7 @@ function MessageItem({
   onReact,
   onReport,
   onDelete,
+  onFlag,
   canReact,
 }: {
   m: Msg;
@@ -522,6 +556,7 @@ function MessageItem({
   onReact: (emoji: string) => void;
   onReport: () => void;
   onDelete: () => void;
+  onFlag?: () => void;
   canReact: boolean;
 }) {
   return (
@@ -594,6 +629,12 @@ function MessageItem({
                 <button type="button" role="menuitem" className={c.menuItem} onClick={onReport}>
                   <Flag size={17} aria-hidden="true" />
                   Report message
+                </button>
+              )}
+              {onFlag && (
+                <button type="button" role="menuitem" className={c.menuItem} onClick={onFlag}>
+                  <Flag size={17} aria-hidden="true" />
+                  Not a student here? Flag
                 </button>
               )}
             </div>

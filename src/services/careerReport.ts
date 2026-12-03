@@ -115,7 +115,9 @@ const withCode = <T,>(p: Promise<{ data: { data: T } }>) =>
       throw e;
     });
 
-export const getCourseMatches = (career: string) => withCode<CourseMatches>(api.get(`/career/courses`, { params: { career } }));
+/** practice: a practice exam score to try instead of the saved JAMB score (nothing is saved). */
+export const getCourseMatches = (career: string, practice?: number | null) =>
+  withCode<CourseMatches>(api.get(`/career/courses`, { params: practice ? { career, practice } : { career } }));
 export const getResultsStatus = () => data<{ mode: "real" | "predicted" | null }>(api.get("/career/results-status"));
 
 /* ---------------- Predicted results ---------------- */

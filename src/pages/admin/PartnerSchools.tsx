@@ -15,6 +15,9 @@ import {
   type PartnerSchool,
 } from "../../services/roles";
 import { Btn, Card, CardTitle, copyText, Empty, ErrorNote, Field, inputClass, Loading, Page, PageHead, Pill } from "../../components/Admin/kit";
+import { Link } from "react-router-dom";
+import { getSchoolsHealth, type SchoolHealth } from "../../services/growth";
+import { HealthPill, lastSeenText } from "../../components/Admin/schoolHealth";
 import InviteList from "../../components/Admin/InviteList";
 
 const STATES = ["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
@@ -30,6 +33,20 @@ export default function PartnerSchools() {
   const [adding, setAdding] = useState(false);
   const [formError, setFormError] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
+  // School insights (3 Dec 2026): health per school and alerts. Loaded on the side; if it
+  // fails, the page works as before without them.
+  const [health, setHealth] = useState<Map<string, SchoolHealth>>(new Map());
+  const [alerts, setAlerts] = useState<{ id: string; name: string; reasons: string[] }[]>([]);
+  const [onlyAttention, setOnlyAttention] = useState(false);
+
+  useEffect(() => {
+    getSchoolsHealth()
+      .then((h) => {
+        setHealth(new Map(h.schools.map((x) => [x.id, x])));
+        setAlerts(h.alerts);
+      })
+      .catch(() => undefined);
+  }, []);
 
   useEffect(() => {
     Promise.all([adminListSchools(), listInvites()])
@@ -41,8 +58,11 @@ export default function PartnerSchools() {
   }, []);
 
   const shown = useMemo(
-    () => (schools || []).filter((s) => !query.trim() || s.name.toLowerCase().includes(query.trim().toLowerCase())),
-    [schools, query]
+    () =>
+      (schools || [])
+        .filter((s) => !query.trim() || s.name.toLowerCase().includes(query.trim().toLowerCase()))
+        .filter((s) => !onlyAttention || health.get(s.id)?.health === "attention"),
+    [schools, query, onlyAttention, health]
   );
 
   const onAdd = async (e: FormEvent) => {
@@ -98,9 +118,37 @@ export default function PartnerSchools() {
         </div>
       </Card>
 
+      {alerts.length > 0 && (
+        <section aria-label="Alerts" className="flex flex-col gap-2 rounded-2xl border border-[#FEDF89] bg-[#FFFAEB] px-4 py-3.5">
+          <h2 className="text-[15px] font-bold text-[#7A2E0E]">
+            {alerts.length} {alerts.length === 1 ? "school needs" : "schools need"} attention
+          </h2>
+          {alerts.map((a) => (
+            <div key={a.id} className="flex flex-col gap-1 text-[14px] text-[#344054] sm:flex-row sm:items-center sm:justify-between">
+              <span>
+                <strong>{a.name}</strong> · {a.reasons.join(" · ")}
+              </span>
+              <Link to={`/admin/partner-schools/${a.id}/insights`} className="shrink-0 font-semibold text-[#0071ED]">
+                Open
+              </Link>
+            </div>
+          ))}
+        </section>
+      )}
+
       <Card>
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-[16px] font-semibold text-[#101828]">Schools {schools ? `(${schools.length})` : ""}</h2>
+          {health.size > 0 && (
+            <div className="flex gap-2" role="group" aria-label="Filter schools">
+              <button type="button" aria-pressed={!onlyAttention} onClick={() => setOnlyAttention(false)} className={`h-9 rounded-lg px-3 text-[13px] font-semibold ${!onlyAttention ? "bg-[#004085] text-white" : "border border-[#D0D5DD] bg-white text-[#344054]"}`}>
+                All
+              </button>
+              <button type="button" aria-pressed={onlyAttention} onClick={() => setOnlyAttention(true)} className={`h-9 rounded-lg px-3 text-[13px] font-semibold ${onlyAttention ? "bg-[#004085] text-white" : "border border-[#D0D5DD] bg-white text-[#344054]"}`}>
+                Needs attention
+              </button>
+            </div>
+          )}
           <label className="relative sm:w-[280px]">
             <span className="sr-only">Search schools</span>
             <FiSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-[#98A2B3]" aria-hidden="true" />
@@ -121,6 +169,7 @@ export default function PartnerSchools() {
               <SchoolRow
                 key={s.id}
                 school={s}
+                health={health.get(s.id)}
                 open={openId === s.id}
                 onToggle={() => setOpenId(openId === s.id ? null : s.id)}
                 onUpdate={update}
@@ -142,6 +191,7 @@ export default function PartnerSchools() {
 
 function SchoolRow({
   school: s,
+  health,
   open,
   onToggle,
   onUpdate,
@@ -151,6 +201,7 @@ function SchoolRow({
   onInviteChange,
 }: {
   school: PartnerSchool;
+  health?: SchoolHealth;
   open: boolean;
   onToggle: () => void;
   onUpdate: (s: PartnerSchool) => void;
@@ -227,8 +278,14 @@ function SchoolRow({
               .filter(Boolean)
               .join(" · ")}
           </p>
+          {health && (
+            <p className="text-[13px] text-[#667085]">
+              Took survey {health.surveyPct}% · Added results {health.resultsPct}% · Counsellor last seen {lastSeenText(health.counsellorLastSeen)}
+            </p>
+          )}
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {health && <HealthPill health={health.health} />}
           <Pill tone={s.seats ? "green" : "grey"}>{s.seats ? `${s.seatsUsed} of ${s.seats} seats used` : "No live seats"}</Pill>
           {!s.active && <Pill tone="red">Switched off</Pill>}
           <span className="text-[13px] font-semibold text-[#004085]">{open ? "Close" : "Manage"}</span>
@@ -236,7 +293,14 @@ function SchoolRow({
       </button>
 
       {open && (
-        <div className="grid gap-5 border-t border-[#EAECF0] p-4 lg:grid-cols-2">
+        <div className="border-t border-[#EAECF0] px-4 pt-3">
+          <Link to={`/admin/partner-schools/${s.id}/insights`} className="text-[14px] font-semibold text-[#0071ED]">
+            See this school's insights
+          </Link>
+        </div>
+      )}
+      {open && (
+        <div className="grid gap-5 p-4 lg:grid-cols-2">
           <div className="flex flex-col gap-3">
             <h3 className="text-[14px] font-semibold text-[#101828]">Counsellors</h3>
             {s.counsellors.length ? (

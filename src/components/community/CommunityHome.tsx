@@ -4,6 +4,7 @@ import { CalendarDays, ChevronRight, Hash, MessageCircle, School, ShieldCheck, U
 import { useCommunity } from "./CommunityContext";
 import { useCommunitySummary } from "./summaryStore";
 import JumpTo from "./JumpTo";
+import NextUpCarousel from "./NextUpCarousel";
 import { KIND, dayNumber, placeLabel, relativeWhen, timeRange, weekdayShort } from "./eventUtils";
 import s from "./Community.module.css";
 import ui from "./ui.module.css";
@@ -50,7 +51,9 @@ export default function CommunityHome() {
             All events{summary ? ` (${summary.eventsThisWeek} this week)` : ""}
           </Link>
         </div>
-        {next ? (
+        <NextUpCarousel
+          fallback={
+            next ? (
           <div className={s.nextCard}>
             <div className={s.dateTile} aria-hidden="true">
               <span>{weekdayShort(next.startsAt)}</span>
@@ -72,7 +75,7 @@ export default function CommunityHome() {
               </Link>
             </div>
           </div>
-        ) : (
+            ) : (
           <div className={ui.empty}>
             <span className={ui.emptyIcon}>
               <CalendarDays size={24} aria-hidden="true" />
@@ -87,7 +90,9 @@ export default function CommunityHome() {
               </Link>
             </div>
           </div>
-        )}
+            )
+          }
+        />
       </section>
 
       {/* The student's school: private to its students and counsellors */}

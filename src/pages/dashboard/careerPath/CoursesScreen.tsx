@@ -11,6 +11,7 @@ import PaywallModal from "../../../components/Paywall/PaywallModal";
 import Details from "../../../components/CareerPathway/Details";
 import type { Course } from "../../../types/course.types";
 import ShareDialog from "../../../components/report/ShareDialog";
+import { clearPracticeScore, readPracticeScore } from "../workshops/practice/practiceScore";
 
 /*
   The courses for one career (?career=IT).
@@ -38,11 +39,13 @@ export default function CoursesScreen({ career, mine }: { career: string; mine: 
   const [paywallOpen, setPaywallOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
   const [detail, setDetail] = useState<Course | null>(null);
+  // From a practice exam's "Check my courses with 285": try that score instead of the saved one.
+  const [practice, setPractice] = useState<number | null>(readPracticeScore);
 
   const load = useCallback(async () => {
     setState("loading");
     try {
-      const res = await getCourseMatches(career);
+      const res = await getCourseMatches(career, practice);
       if (res.ok) {
         setMatches(res.data);
         setState("ready");
@@ -56,7 +59,7 @@ export default function CoursesScreen({ career, mine }: { career: string; mine: 
       setError("We could not load your courses. Check your connection and try again.");
       setState("error");
     }
-  }, [career]);
+  }, [career, practice]);
 
   useEffect(() => {
     setDetail(null);
@@ -106,7 +109,24 @@ export default function CoursesScreen({ career, mine }: { career: string; mine: 
             </Link>
           )}
         </div>
-        {matches?.mode === "predicted" && state === "ready" && <PredictedBanner />}
+        {matches?.mode === "predicted" && state === "ready" && !practice && <PredictedBanner />}
+        {practice && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#FEF6DD] px-[18px] py-3.5">
+            <p className="m-0 text-sm">
+              Showing courses with your practice score of <strong>{practice}</strong>, not your saved results. Nothing is saved.
+            </p>
+            <button
+              type="button"
+              className={`${ui.link} text-sm`}
+              onClick={() => {
+                clearPracticeScore();
+                setPractice(null);
+              }}
+            >
+              Use my saved results
+            </button>
+          </div>
+        )}
       </div>
 
       {state === "loading" && (

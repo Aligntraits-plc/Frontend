@@ -11,12 +11,14 @@ import {
   Users,
   X,
   type LucideIcon,
+  Share2,
 } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
 import LogoReversed from "../../assets/brand/aligntraits-logo-reversed.svg";
 import { useCommunitySummary } from "../community/summaryStore";
 import s from "./NewSidebar.module.css";
 import { useIsAmbassador } from "./ambassadorFlag";
+import { useIsPartner } from "./partnerFlag";
 
 type Item = { to: string; label: string; icon: LucideIcon; end?: boolean; match?: string; badge?: number };
 
@@ -35,6 +37,7 @@ const NewSidebar = ({
   const location = useLocation();
   const summary = useCommunitySummary();
   const isAmbassador = useIsAmbassador();
+  const isPartner = useIsPartner();
   const closeRef = useRef<HTMLButtonElement>(null);
   const inSettings = location.pathname.startsWith("/dashboard/settings");
 
@@ -74,6 +77,7 @@ const NewSidebar = ({
     { to: "/dashboard/community", label: "Community", icon: Users, badge: summary?.unread.total ?? 0 },
     { to: "/dashboard/workshop", label: "Workshop", icon: BookOpen },
     ...(isAmbassador ? [{ to: "/dashboard/ambassador", label: "Ambassador", icon: Star }] : []),
+    ...(isPartner ? [{ to: "/dashboard/referral", label: "Referral", icon: Share2 }] : []),
   ];
 
   const name = [user?.firstname, user?.lastname].filter(Boolean).join(" ") || "Your account";
