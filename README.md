@@ -1,10 +1,19 @@
-# AlignTraits frontend update, 3 December 2026
+# AlignTraits frontend update, 4 December 2026
 
-Replaces every earlier 2 December zip: it holds all frontend changes since the code now on
-GitHub. Push the backend zip first. Unzip at the root of the Frontend repository (47 files)
+Replaces the 3 December zip and every earlier one: it holds all frontend changes since the code
+now on GitHub. Push the backend zip first. Unzip at the root of the Frontend repository (47 files)
 and push. Nothing to delete.
 
-## What's new (approved designs, 3 December)
+## New on 4 December
+* Practice exam subjects: every subject the exam offers, in a list that shows 5 at a time and
+  scrolls. Mathematics and Use of English sit at the top, ticked to start. Subjects with
+  questions come next, then the rest marked "Coming soon" (they can't be ticked yet).
+* The note under the list ("English and Mathematics start ticked...") is removed.
+* The closed dropdown now names subjects as the exam does (Use of English for JAMB, English
+  Language for WAEC, Principles of Accounts for JAMB).
+* Community "Next up" already shows events first, then news. No change needed.
+
+## From 3 December (approved designs)
 * Workshop: the Practice exams card sits right above the search. The "These are previews"
   notice is removed.
 * Practice exams: /dashboard/workshop/practice. Exam dropdown, subjects dropdown (English and
@@ -27,5 +36,5 @@ and push. Nothing to delete.
 
 ## Checks run
 * Type check (tsc -b) and build are clean.
-* Browser tests at phone width (and desktop for admin): new features 54 of 54, career path
+* Browser tests at phone width (and desktop for admin): new features 60 of 60, career path
   52 of 52 and 18 of 18, quick fixes 19 of 19, redirects 9 of 9.

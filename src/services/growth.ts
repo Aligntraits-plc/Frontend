@@ -148,7 +148,8 @@ export const MODE_INFO: Record<ExamMode, { label: string; text: string }> = {
   exam: { label: "Exam", text: "The full paper, timed like the real exam. Answers only at the end." },
 };
 /** How a subject is named on screen for each exam. */
-export const subjectLabel = (subject: string, exam: ExamKind) => (subject === "English" ? (exam === "JAMB" ? "Use of English" : "English Language") : subject);
+export const subjectLabel = (subject: string, exam: ExamKind) =>
+  subject === "English" ? (exam === "JAMB" ? "Use of English" : "English Language") : subject === "Financial Accounting" && exam === "JAMB" ? "Principles of Accounts" : subject;
 
 /* ----------------------------- Ambassador flags ----------------------------- */
 

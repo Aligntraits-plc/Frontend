@@ -9,13 +9,16 @@ import { getExamOptions, MODE_INFO, startAttempt, subjectLabel, type ExamKind, t
 import { ui } from "../../../../components/careerReport/ui";
 
 /* Practice exam, steps 2 and 3 of the approved design (3 December 2026):
-     setup  exam (dropdown), subjects (multi-pick dropdown, English and Mathematics ticked
-            to start, both can be unticked), mode, and the estimated time
+     setup  exam (dropdown), subjects (multi-pick dropdown), mode, and the estimated time
+   Subjects (changed 4 December 2026): every Nigerian senior secondary subject the exam
+   offers, in a list that shows about 5 at a time and scrolls. Mathematics and Use of English
+   sit at the top, ticked to start (both can be unticked); subjects with questions follow,
+   then the ones still waiting for questions, shown as "Coming soon".
      rules  what the practice is for and the rules, then "Start the clock"
    The try itself is PracticeAttempt. ?subject=Biology&mode=prepared preselects (used by
    "Practise" on a result's weak topic). */
 
-const DEFAULT_SUBJECTS = ["English", "Mathematics"];
+const PINNED = ["Mathematics", "English"];
 const MODES: ExamMode[] = ["warmup", "prepared", "often", "exam"];
 
 export default function PracticeSetup() {
@@ -24,7 +27,7 @@ export default function PracticeSetup() {
   const [opts, setOpts] = useState<ExamOptions | null>(null);
   const [error, setError] = useState("");
   const [exam, setExam] = useState<ExamKind>("JAMB");
-  const [subjects, setSubjects] = useState<string[]>(params.get("subject") ? [params.get("subject")!] : DEFAULT_SUBJECTS);
+  const [subjects, setSubjects] = useState<string[]>(params.get("subject") ? [params.get("subject")!] : PINNED);
   const [mode, setMode] = useState<ExamMode>((MODES.includes(params.get("mode") as ExamMode) ? params.get("mode") : "prepared") as ExamMode);
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"setup" | "rules">("setup");
@@ -40,11 +43,17 @@ export default function PracticeSetup() {
       .catch((err) => setError(errorMessage(err, "We could not load practice exams. Check your connection and try again.")));
   }, []);
 
-  // Keep only subjects this exam has questions for.
-  const available = useMemo(() => opts?.subjects[exam] ?? [], [opts, exam]);
+  // Pinned first, then subjects with questions, then the ones coming soon.
+  const available = useMemo(() => {
+    const all = opts?.subjects[exam] ?? [];
+    const pinned = PINNED.map((p) => all.find((a) => a.subject === p)).filter(Boolean) as typeof all;
+    const rest = all.filter((a) => !PINNED.includes(a.subject));
+    return [...pinned, ...rest.filter((a) => a.questions > 0), ...rest.filter((a) => a.questions === 0)];
+  }, [opts, exam]);
+  // Keep only ticked subjects this exam has questions for.
   useEffect(() => {
     if (!opts) return;
-    setSubjects((s) => s.filter((x) => available.some((a) => a.subject === x)));
+    setSubjects((s) => s.filter((x) => available.some((a) => a.subject === x && a.questions > 0)));
   }, [opts, available]);
 
   // Close the subjects list on Escape or a tap outside.
@@ -199,19 +208,22 @@ export default function PracticeSetup() {
             onClick={() => setOpen((o) => !o)}
             className={`flex h-[52px] items-center justify-between gap-2 rounded-xl bg-white px-3.5 text-left text-[15px] text-[#002650] ${open ? "border-2 border-[#004085]" : "border border-[#99B3CE]"}`}
           >
-            <span id="pe-subjects-value" className="truncate">{subjects.length ? subjects.map((s) => (s === "English" ? "English" : s)).join(", ") : "Pick your subjects"}</span>
+            <span id="pe-subjects-value" className="truncate">{subjects.length ? subjects.map((s) => subjectLabel(s, exam)).join(", ") : "Pick your subjects"}</span>
             {open ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
           </button>
           {open && (
-            <div role="group" aria-label="Pick subjects" className="flex flex-col rounded-xl border border-[#DBE4EE] bg-white py-1.5 shadow-[0_10px_24px_rgba(0,38,80,0.10)]">
-              {available.length === 0 && <p className="m-0 px-3.5 py-2 text-sm text-[#33669D]">No questions for this exam yet.</p>}
-              {available.map((a) => (
-                <label key={a.subject} className="flex min-h-[44px] items-center gap-3 px-3.5 text-[15px]">
-                  <input type="checkbox" checked={subjects.includes(a.subject)} onChange={() => toggle(a.subject)} className="h-5 w-5 accent-[#004085]" />
-                  {subjectLabel(a.subject, exam)}
-                </label>
-              ))}
-              <span className="px-3.5 pb-2 pt-1.5 text-[13px] text-[#33669D]">English and Mathematics start ticked; untick them if you like. Up to {max} subjects.</span>
+            <div role="group" aria-label="Pick subjects" className="flex max-h-[232px] flex-col overflow-y-auto overscroll-contain rounded-xl border border-[#DBE4EE] bg-white py-1.5 shadow-[0_10px_24px_rgba(0,38,80,0.10)]">
+              {available.length === 0 && <p className="m-0 px-3.5 py-2 text-sm text-[#33669D]">No subjects for this exam yet.</p>}
+              {available.map((a) => {
+                const soon = a.questions === 0;
+                return (
+                  <label key={a.subject} className={`flex min-h-[44px] flex-none items-center gap-3 px-3.5 text-[15px] ${soon ? "text-[#7F9AB8]" : ""}`}>
+                    <input type="checkbox" checked={subjects.includes(a.subject)} disabled={soon} onChange={() => toggle(a.subject)} className="h-5 w-5 flex-none accent-[#004085]" />
+                    <span className="flex-1">{subjectLabel(a.subject, exam)}</span>
+                    {soon && <span className="text-xs font-semibold">Coming soon</span>}
+                  </label>
+                );
+              })}
             </div>
           )}
         </div>
