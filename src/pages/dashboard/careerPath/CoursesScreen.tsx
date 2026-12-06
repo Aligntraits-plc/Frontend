@@ -5,6 +5,7 @@ import { toast } from "react-toastify";
 import { getCourseDetails } from "../../../services/schools";
 import { getCourseMatches, type CourseMatch, type CourseMatches, type MyReport } from "../../../services/careerReport";
 import CoursesView, { PredictedBanner, SubscribePanel } from "../../../components/careerReport/CoursesView";
+import PartnerCards from "../../../components/careerReport/PartnerCards";
 import { scoreLine } from "../../../components/careerReport/shared";
 import { ui } from "../../../components/careerReport/ui";
 import PaywallModal from "../../../components/Paywall/PaywallModal";
@@ -20,7 +21,8 @@ import { clearPracticeScore, readPracticeScore } from "../workshops/practice/pra
                         (AddResultsPage) or "Don't have WAEC or JAMB results yet?"
                         (PredictedResultsPage). Both come back here after saving.
     not subscribed   -> blurred page with the subscribe panel floating at the top
-    subscribed       -> top three and other courses (CoursesView)
+    subscribed       -> top three, partner universities the student fits (PartnerCards,
+                        5 December 2026) and other courses (CoursesView)
 */
 
 type State = "loading" | "ready" | "needResults" | "noReport" | "error";
@@ -148,6 +150,8 @@ export default function CoursesScreen({ career, mine }: { career: string; mine: 
           matches={matches}
           region={mine.student.region}
           onView={viewCourse}
+          career={career}
+          afterTop={matches.partners?.length ? <PartnerCards items={matches.partners} budget={matches.budget} career={career} onView={viewCourse} /> : null}
           lockedCard={<SubscribePanel m={matches} onSubscribe={() => setPaywallOpen(true)} onAskParent={() => setShareOpen(true)} onBack={backToReport} />}
         />
       )}

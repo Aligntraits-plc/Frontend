@@ -48,7 +48,7 @@ export default function AdminDashboardLayout() {
   const role = (admin as any)?.role as string | undefined;
   // A counsellor's session doesn't open the admin panel, and doesn't send them to the school
   // portal either: they see the admin sign-in page (agreed 1 December 2026).
-  if (role === "COUNSELLOR") return <Navigate to="/admin/login" replace />;
+  if (role === "COUNSELLOR" || role === "UNIVERSITY") return <Navigate to="/admin/login" replace />;
   if (role && !PANEL.includes(role as any)) return <Navigate to="/dashboard" replace />;
 
   return (

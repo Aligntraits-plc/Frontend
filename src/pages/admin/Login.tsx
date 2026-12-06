@@ -39,7 +39,7 @@ const { token, setToken: setSessionToken } = useAuth()
           const admin =  await getAdminDetails(response.token)
 
           // Counsellors sign in on the school portal's own page, not here.
-          if (admin && admin.data?.role === "COUNSELLOR") {
+          if (admin && (admin.data?.role === "COUNSELLOR" || admin.data?.role === "UNIVERSITY")) {
             setPasswordError("Incorrect email or password")
             return
           }
@@ -113,7 +113,7 @@ const { token, setToken: setSessionToken } = useAuth()
     }
   })();
 
-  if (token == undefined || signedInRole === "COUNSELLOR") {
+  if (token == undefined || signedInRole === "COUNSELLOR" || signedInRole === "UNIVERSITY") {
      return (
     <div className="flex h-screen p-0 m-0 w-full ">
       <div className="w-full h-screen p-5 lg:p-10  md:basis-[50%] space-y-14 relative">

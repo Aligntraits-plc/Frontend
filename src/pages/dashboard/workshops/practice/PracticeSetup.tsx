@@ -11,8 +11,8 @@ import { ui } from "../../../../components/careerReport/ui";
 /* Practice exam, steps 2 and 3 of the approved design (3 December 2026):
      setup  exam (dropdown), subjects (multi-pick dropdown), mode, and the estimated time
    Subjects (changed 4 December 2026): every Nigerian senior secondary subject the exam
-   offers, in a list that shows about 5 at a time and scrolls. Mathematics and Use of English
-   sit at the top, ticked to start (both can be unticked); subjects with questions follow,
+   offers, in a list that shows 5 and half of the sixth, so it reads as scrollable (Tosin,
+   5 December). Mathematics and Use of English sit at the top, ticked to start (both can be unticked); subjects with questions follow,
    then the ones still waiting for questions, shown as "Coming soon".
      rules  what the practice is for and the rules, then "Start the clock"
    The try itself is PracticeAttempt. ?subject=Biology&mode=prepared preselects (used by
@@ -212,7 +212,7 @@ export default function PracticeSetup() {
             {open ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
           </button>
           {open && (
-            <div role="group" aria-label="Pick subjects" className="flex max-h-[232px] flex-col overflow-y-auto overscroll-contain rounded-xl border border-[#DBE4EE] bg-white py-1.5 shadow-[0_10px_24px_rgba(0,38,80,0.10)]">
+            <div role="group" aria-label="Pick subjects" className="flex max-h-[254px] flex-col overflow-y-auto overscroll-contain rounded-xl border border-[#DBE4EE] bg-white py-1.5 shadow-[0_10px_24px_rgba(0,38,80,0.10)]">
               {available.length === 0 && <p className="m-0 px-3.5 py-2 text-sm text-[#33669D]">No subjects for this exam yet.</p>}
               {available.map((a) => {
                 const soon = a.questions === 0;

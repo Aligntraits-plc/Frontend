@@ -8,13 +8,14 @@ export const errorMessage = (err: unknown, fallback = "Something went wrong. Ple
   ((err as any)?.response?.data?.message as string) || fallback;
 export const errorCode = (err: unknown) => (err as any)?.response?.data?.code as string | undefined;
 
-export type StaffRole = "SUPER_ADMIN" | "ADMIN" | "CONTENT_MANAGER" | "ANALYST" | "COUNSELLOR" | "USER";
+export type StaffRole = "SUPER_ADMIN" | "ADMIN" | "CONTENT_MANAGER" | "ANALYST" | "COUNSELLOR" | "UNIVERSITY" | "USER";
 export const ROLE_LABELS: Record<string, string> = {
   SUPER_ADMIN: "Super admin",
   ADMIN: "Admin",
   CONTENT_MANAGER: "Content manager",
   ANALYST: "Analyst",
   COUNSELLOR: "School counsellor",
+  UNIVERSITY: "University staff",
   AMBASSADOR: "Ambassador",
   USER: "Student",
 };

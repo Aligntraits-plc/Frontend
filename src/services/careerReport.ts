@@ -88,6 +88,8 @@ export type CourseMatch = {
   careerLabel: string;
   fromCareer: string | null;
   ambitious?: boolean;
+  /** A partner university course (5 December 2026): always labelled "Partner university". */
+  partner?: { uniCourseId: string; university: string; applied: string | null; applicationId: string | null };
 };
 
 export type CourseMatches = {
@@ -103,6 +105,10 @@ export type CourseMatches = {
   top: { tier: Tier; tierLabel: string; match: CourseMatch | null; plan?: { title: string; steps: string[] } }[];
   others: CourseMatch[];
   savedTiers: Tier[];
+  /** Partner universities the student fits, at most one per tier (own course page only). */
+  partners?: (CourseMatch & { partner: NonNullable<CourseMatch["partner"]> })[];
+  /** The student's yearly budget, when they set one in Financing. */
+  budget?: number | null;
 };
 
 /** Resolves with the matches, or with the error body ({ code: "NO_RESULTS" | "NO_REPORT" }) so the page can react. */

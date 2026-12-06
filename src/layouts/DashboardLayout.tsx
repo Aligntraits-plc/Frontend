@@ -100,6 +100,10 @@ export default function DashboardLayout() {
             window.location.replace("/school-portal");
             return;
           }
+          if (response?.data?.role === "UNIVERSITY") {
+            window.location.replace("/university");
+            return;
+          }
           localStorage.setItem("user", JSON.stringify(response.data));
           setUser(response.data);
           claimPendingReferral();
@@ -116,7 +120,7 @@ export default function DashboardLayout() {
         } finally {
           setIsloading(false);
 
-          if (!response?.data || response.data.role === "COUNSELLOR") return;
+          if (!response?.data || response.data.role === "COUNSELLOR" || response.data.role === "UNIVERSITY") return;
           if (response.data.firstname === "" || !response.data.gender) {
             return navigate("/onboarding-form");
           }

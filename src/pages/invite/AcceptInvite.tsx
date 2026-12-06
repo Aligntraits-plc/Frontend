@@ -66,6 +66,8 @@ export default function AcceptInvite() {
       ? "Become an AlignTraits ambassador"
       : info?.role === "COUNSELLOR"
         ? `Set up your counsellor account${info.schoolName ? ` for ${info.schoolName}` : ""}`
+        : info?.role === "UNIVERSITY"
+          ? `Set up your university portal account${info.schoolName ? ` for ${info.schoolName}` : ""}`
         : `Join the AlignTraits team${info ? ` as ${info.roleLabel.toLowerCase()}` : ""}`;
 
   return (
@@ -151,7 +153,7 @@ export default function AcceptInvite() {
               )}
               <ErrorNote>{error}</ErrorNote>
               <Btn type="submit" busy={busy}>
-                {info.needsPassword ? (info.role === "COUNSELLOR" ? "Set up my account" : "Create my account") : "Accept invitation"}
+                {info.needsPassword ? (info.role === "COUNSELLOR" || info.role === "UNIVERSITY" ? "Set up my account" : "Create my account") : "Accept invitation"}
               </Btn>
             </form>
           )}

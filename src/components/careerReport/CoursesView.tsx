@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { CheckCircle2, Info, Lock } from "lucide-react";
 import { nairaShort, type CourseMatch, type CourseMatches, type Tier } from "../../services/careerReport";
 import { LOCAL_PRICE, TIER_STYLE } from "./shared";
+import { ApplyButton, PartnerChip, useSeen, type PartnerMatch } from "./PartnerCards";
 
 /*
   The course page for one career, shared by the student's Career path page and the parent link:
@@ -37,7 +38,7 @@ function ChanceBar({ match, compact }: { match: CourseMatch; compact?: boolean }
 
 const placeLine = (m: CourseMatch) => [m.schoolType, m.region].filter(Boolean).join(" · ");
 
-function TopCard({ tier, tierLabel, match, plan, onView }: CourseMatches["top"][number] & { onView?: (m: CourseMatch) => void }) {
+function TopCard({ tier, tierLabel, match, plan, onView, career, seenRef }: CourseMatches["top"][number] & { onView?: (m: CourseMatch) => void; career?: string; seenRef?: (id: string) => (el: HTMLElement | null) => void }) {
   const s = TIER_STYLE[tier];
   if (!match) {
     return (
@@ -63,11 +64,18 @@ function TopCard({ tier, tierLabel, match, plan, onView }: CourseMatches["top"][
     );
   }
   return (
-    <article className="bg-white border border-[#DBE4EE] rounded-2xl p-[22px] flex flex-col gap-3.5">
+    <article
+      ref={match.partner && seenRef ? seenRef(match.partner.uniCourseId) : undefined}
+      data-partner={match.partner?.uniCourseId}
+      className="bg-white border border-[#DBE4EE] rounded-2xl p-[22px] flex flex-col gap-3.5"
+    >
       {/* A Reach the student is likely to get (a high scorer's pick) is labelled "Most competitive". */}
-      <span className={`self-start px-2.5 py-1 rounded-full text-xs font-bold ${s.pill}`}>
-        {match.ambitious && match.chance >= 50 ? "MOST COMPETITIVE" : tierLabel.toUpperCase()}
-      </span>
+      <div className="flex items-center justify-between gap-2">
+        <span className={`self-start px-2.5 py-1 rounded-full text-xs font-bold ${s.pill}`}>
+          {match.ambitious && match.chance >= 50 ? "MOST COMPETITIVE" : tierLabel.toUpperCase()}
+        </span>
+        {match.partner && <PartnerChip />}
+      </div>
       <div className="flex flex-col gap-1">
         <p className="m-0 text-[13px] font-semibold text-[#0071ED]">{match.title}</p>
         <h3 className="m-0 font-['Fira_Sans',sans-serif] text-xl font-bold">{match.school}</h3>
@@ -97,6 +105,7 @@ function TopCard({ tier, tierLabel, match, plan, onView }: CourseMatches["top"][
           View course details
         </button>
       )}
+      {match.partner && career && <ApplyButton m={match as PartnerMatch} career={career} wide />}
     </article>
   );
 }
@@ -109,6 +118,7 @@ function OtherRow({ m, onView }: { m: CourseMatch; onView?: (m: CourseMatch) => 
           <span className="block text-base font-semibold">{m.title}</span>
           <span className="text-[13px] text-[#33669D]">{[m.school, m.schoolType].filter(Boolean).join(" · ")}</span>
           {m.fromCareer && <span className="block mt-1 text-xs font-semibold text-[#0071ED]">From a related career: {m.fromCareer}</span>}
+          {m.partner && <span className="mt-1 inline-block rounded-full border border-[#D0D5DD] px-2 py-px text-[11px] font-semibold text-[#344054]">Partner university</span>}
         </span>
         <span className={`flex-none text-xs font-bold ${TIER_STYLE[m.tier].ink}`}>{TIER_STYLE[m.tier].short}</span>
       </div>
@@ -197,10 +207,15 @@ type Props = {
   onView?: (m: CourseMatch) => void;
   /** The panel that floats over the blurred page when the matches are locked. */
   lockedCard: ReactNode;
+  /** The student's own page: the career (for Easy apply) and the partner row under the top three. */
+  career?: string;
+  afterTop?: ReactNode;
 };
 
-export default function CoursesView({ matches: m, who = "you", region, onView, lockedCard }: Props) {
+export default function CoursesView({ matches: m, who = "you", region, onView, lockedCard, career, afterTop }: Props) {
   const [filter, setFilter] = useState<string>("all");
+  // Partner courses among the top three count as seen once they are on screen.
+  const seenRef = useSeen(career ? m.top.map((t) => t.match?.partner?.uniCourseId).filter((x): x is string => !!x) : []);
   const [showAll, setShowAll] = useState(false);
   const total = m.counts.top + m.counts.others;
 
@@ -271,11 +286,12 @@ export default function CoursesView({ matches: m, who = "you", region, onView, l
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {m.top.map((t) => (
-            <TopCard key={t.tier} {...t} onView={onView} />
+            <TopCard key={t.tier} {...t} onView={onView} career={career} seenRef={career ? seenRef : undefined} />
           ))}
         </div>
         <p className="m-0 text-[13px] text-[#33669D]">Estimated chance is worked out from the score and the course cut-off. Post-UTME, O'level grades and school quotas also count.</p>
       </section>
+      {afterTop}
 
       {m.others.length > 0 && (
         <section className="flex flex-col gap-4">

@@ -8,9 +8,20 @@ import s from "./Community.module.css";
 import ui from "./ui.module.css";
 
 /* Community "Next up" as a swipe row (approved design, 3 December 2026): up to 3 upcoming
-   events, then up to 3 news items from the last 30 days. A news card opens its summary on
-   AlignTraits (/dashboard/community/news/:id). Nothing else on the page moves.
+   events and up to 3 news items from the last 30 days, alternating event, news, event, news
+   (Tosin, 5 December 2026). When one kind runs out, the rest of the other follows. A news
+   card opens its summary on AlignTraits (/dashboard/community/news/:id). Nothing else on the page moves.
    `fallback` is the existing single next-event card, shown while this loads or if it fails. */
+
+/** a1, b1, a2, b2, ... then whatever is left of the longer list. */
+export function interleave<T>(a: T[], b: T[]): T[] {
+  const out: T[] = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (i < a.length) out.push(a[i]);
+    if (i < b.length) out.push(b[i]);
+  }
+  return out;
+}
 
 const shortDate = (d: string | null) => (d ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "");
 
@@ -59,47 +70,49 @@ export default function NextUpCarousel({ fallback }: { fallback: React.ReactNode
         tabIndex={0}
         className="-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {events.map((e) => (
-          <article key={e.id} className={`${s.nextCard} !flex-col !items-stretch w-[86%] max-w-[340px] flex-none snap-start`}>
-            <div className="flex items-center gap-3">
-              <div className={s.dateTile} aria-hidden="true">
-                <span>{weekdayShort(e.startsAt)}</span>
-                <span>{dayNumber(e.startsAt)}</span>
-              </div>
-              <div className={s.nextBody}>
-                <div className={s.nextChips}>
-                  <span className={ui[KIND[e.kind].tone]}>{KIND[e.kind].label}</span>
-                  {e.reminded && <span className={ui.going}>Reminder set</span>}
+        {interleave(
+          events.map((e) => (
+            <article key={e.id} className={`${s.nextCard} !flex-col !items-stretch w-[86%] max-w-[340px] flex-none snap-start`}>
+              <div className="flex items-center gap-3">
+                <div className={s.dateTile} aria-hidden="true">
+                  <span>{weekdayShort(e.startsAt)}</span>
+                  <span>{dayNumber(e.startsAt)}</span>
                 </div>
-                <p className={s.nextTitle}>{e.title}</p>
+                <div className={s.nextBody}>
+                  <div className={s.nextChips}>
+                    <span className={ui[KIND[e.kind].tone]}>{KIND[e.kind].label}</span>
+                    {e.reminded && <span className={ui.going}>Reminder set</span>}
+                  </div>
+                  <p className={s.nextTitle}>{e.title}</p>
+                </div>
               </div>
-            </div>
-            <p className={s.nextMeta}>
-              {relativeWhen(e).replace(/^./, (c) => c.toUpperCase())} · {timeRange(e)} · {placeLabel(e)}
-            </p>
-            <Link to={`/dashboard/community/events?event=${e.id}`} className={`${ui.primary} justify-center`}>
-              See details
-            </Link>
-          </article>
-        ))}
-        {news.map((n) => (
-          <article key={n.id} className={`${s.nextCard} !flex-col !items-stretch w-[86%] max-w-[340px] flex-none snap-start`}>
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF6DD] px-2.5 py-0.5 text-xs font-bold text-[#6B4E00]">
-                <Newspaper size={12} aria-hidden="true" />
-                News
-              </span>
-              <span className="text-xs text-[#33669D]">
-                {TOPIC_LABEL[n.topic] || "Education"} · {shortDate(n.date)}
-              </span>
-            </div>
-            <p className={`${s.nextTitle} !mt-0`}>{n.title}</p>
-            <p className={s.nextMeta}>Source: {n.source}</p>
-            <Link to={`/dashboard/community/news/${n.id}`} className={`${ui.secondary} justify-center`}>
-              Read summary
-            </Link>
-          </article>
-        ))}
+              <p className={s.nextMeta}>
+                {relativeWhen(e).replace(/^./, (c) => c.toUpperCase())} · {timeRange(e)} · {placeLabel(e)}
+              </p>
+              <Link to={`/dashboard/community/events?event=${e.id}`} className={`${ui.primary} justify-center`}>
+                See details
+              </Link>
+            </article>
+          )),
+          news.map((n) => (
+            <article key={n.id} className={`${s.nextCard} !flex-col !items-stretch w-[86%] max-w-[340px] flex-none snap-start`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FEF6DD] px-2.5 py-0.5 text-xs font-bold text-[#6B4E00]">
+                  <Newspaper size={12} aria-hidden="true" />
+                  News
+                </span>
+                <span className="text-xs text-[#33669D]">
+                  {TOPIC_LABEL[n.topic] || "Education"} · {shortDate(n.date)}
+                </span>
+              </div>
+              <p className={`${s.nextTitle} !mt-0`}>{n.title}</p>
+              <p className={s.nextMeta}>Source: {n.source}</p>
+              <Link to={`/dashboard/community/news/${n.id}`} className={`${ui.secondary} justify-center`}>
+                Read summary
+              </Link>
+            </article>
+          )),
+        )}
       </div>
       {count > 1 && (
         <div className="flex justify-center gap-1.5" aria-hidden="true">

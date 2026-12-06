@@ -50,6 +50,18 @@ const SchoolCodes = lazy(() => import("./pages/admin/SchoolCodes"));
 const CommunityAdmin = lazy(() => import("./pages/admin/CommunityAdmin"));
 const Team = lazy(() => import("./pages/admin/Team"));
 const PartnerSchools = lazy(() => import("./pages/admin/PartnerSchools"));
+const PartnerUniversities = lazy(() => import("./pages/admin/PartnerUniversities"));
+const UniLayout = lazy(() => import("./pages/university/UniLayout"));
+const UniLogin = lazy(() => import("./pages/university/UniLogin"));
+const UniOverview = lazy(() => import("./pages/university/UniOverview"));
+const UniApplicants = lazy(() => import("./pages/university/UniApplicants"));
+const UniReached = lazy(() => import("./pages/university/UniReached"));
+const UniCourses = lazy(() => import("./pages/university/UniCourses"));
+const UniPlan = lazy(() => import("./pages/university/UniPlan"));
+const UniTeam = lazy(() => import("./pages/university/UniTeam"));
+const UniAccount = lazy(() => import("./pages/university/UniAccount"));
+const EasyApply = lazy(() => import("./pages/dashboard/apply/EasyApply"));
+const MyApplications = lazy(() => import("./pages/dashboard/apply/MyApplications"));
 const Ambassadors = lazy(() => import("./pages/admin/Ambassadors"));
 const Requests = lazy(() => import("./pages/admin/Requests"));
 const AdmissionData = lazy(() => import("./pages/admin/AdmissionData"));
@@ -158,6 +170,23 @@ const router = createBrowserRouter([
   { path: "/report/:token", element: <ParentReport /> },
   // The school portal has its own sign in pages, separate from the admin ones.
   { path: "/school-portal/login", element: <PortalLogin /> },
+  // University partners (5 December 2026): the university portal.
+  { path: "/university/login", element: <UniLogin /> },
+  { path: "/university/forgot-password", element: <ForgotPassword fromAdmin={true} loginPath="/university/login" /> },
+  {
+    path: "/university",
+    element: <UniLayout />,
+    errorElement: <ErrorPage />,
+    children: [
+      { index: true, element: <UniOverview /> },
+      { path: "applicants", element: <UniApplicants /> },
+      { path: "reached", element: <UniReached /> },
+      { path: "courses", element: <UniCourses /> },
+      { path: "plan", element: <UniPlan /> },
+      { path: "team", element: <UniTeam /> },
+      { path: "account", element: <UniAccount /> },
+    ],
+  },
   { path: "/school-portal/forgot-password", element: <ForgotPassword fromAdmin={true} loginPath="/school-portal/login" /> },
   {
     path: "/school-portal",
@@ -238,6 +267,8 @@ const router = createBrowserRouter([
       { path: "ambassador", element: <AmbassadorPage2 /> },
       { path: "referral", element: <ReferralPage /> },
       { path: "referral/statement", element: <ReferralPage /> },
+      { path: "apply/:uniCourseId", element: <EasyApply /> },
+      { path: "applications", element: <MyApplications /> },
 
       {
         path: "settings",
@@ -271,6 +302,8 @@ const router = createBrowserRouter([
           { path: "team", element: <RequireRole roles={["SUPER_ADMIN"]}><Team /></RequireRole> },
           { path: "partner-schools", element: <RequireRole roles={ADMINS}><PartnerSchools /></RequireRole> },
           { path: "partner-schools/:id/insights", element: <RequireRole roles={ADMINS}><PartnerSchoolInsights /></RequireRole> },
+          { path: "partner-universities", element: <RequireRole roles={ADMINS}><PartnerUniversities /></RequireRole> },
+          { path: "partner-universities/:id", element: <RequireRole roles={ADMINS}><PartnerUniversities /></RequireRole> },
           { path: "referral-partners", element: <RequireRole roles={ADMINS}><ReferralPartners /></RequireRole> },
           { path: "referral-partners/:id", element: <RequireRole roles={ADMINS}><ReferralPartnerDetail /></RequireRole> },
           { path: "referral-partners/:id/statement", element: <RequireRole roles={ADMINS}><ReferralStatement /></RequireRole> },

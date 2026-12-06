@@ -12,4 +12,4 @@ export default function RequireRole({ roles, children }: { roles: string[]; chil
 }
 
 export const homeFor = (role?: string) =>
-  role === "COUNSELLOR" ? "/school-portal" : role === "CONTENT_MANAGER" || role === "ANALYST" ? "/admin/schools" : role === "USER" ? "/dashboard" : "/admin";
+  role === "COUNSELLOR" ? "/school-portal" : role === "UNIVERSITY" ? "/university" : role === "CONTENT_MANAGER" || role === "ANALYST" ? "/admin/schools" : role === "USER" ? "/dashboard" : "/admin";
