@@ -158,7 +158,8 @@ export type AdminUniRow = {
 export type AdminUniAlert = { kind: string; universityId: string; text: string; action: "remind" | "open" };
 export const adminListUniversities = () => data<{ rows: AdminUniRow[]; alerts: AdminUniAlert[] }>(api.get("/admin/universities"));
 export const adminCreateUniversity = (body: { name: string; schoolId: string; state: string; ownerEmail: string }) => full(api.post("/admin/universities", body));
-export const adminCatalogueSchools = (q: string) => data<{ id: string; name: string; region: string; schoolType: string }[]>(api.get("/admin/universities/catalogue", { params: { q } }));
+export type CatalogueSchool = { id: string; name: string; region: string; schoolType: string; partner: boolean };
+export const adminCatalogueSchools = (q: string) => data<{ rows: CatalogueSchool[]; total: number }>(api.get("/admin/universities/catalogue", { params: { q } }));
 export type AdminUniDetail = {
   university: { id: string; name: string; state: string | null; schoolId: string | null; status: string; pausedReason: string | null; agreementAt: string | null; contactEmail: string | null };
   live: { live: boolean; reasonText: string | null };

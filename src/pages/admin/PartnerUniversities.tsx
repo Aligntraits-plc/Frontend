@@ -17,6 +17,7 @@ import {
   adminSetUniversityStatus,
   adminStartPlan,
   adminUniversity,
+  type CatalogueSchool,
   naira,
   shortDate,
   type AdminUniAlert,
@@ -154,20 +155,38 @@ function List() {
 function AddUniversity({ onDone }: { onDone: () => void }) {
   const [name, setName] = useState("");
   const [q, setQ] = useState("");
-  const [options, setOptions] = useState<{ id: string; name: string; region: string }[]>([]);
+  const [list, setList] = useState<{ rows: CatalogueSchool[]; total: number } | null>(null);
+  const [listError, setListError] = useState("");
   const [schoolId, setSchoolId] = useState("");
   const [state, setState] = useState("");
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // The catalogue list loads straight away and narrows as you type (fixed 7 December 2026:
+  // it used to sit in a closed dropdown and hide load errors).
   useEffect(() => {
+    let live = true;
     const t = setTimeout(() => {
+      setListError("");
       adminCatalogueSchools(q)
-        .then(setOptions)
-        .catch(() => setOptions([]));
+        .then((r) => live && setList(r))
+        .catch((err) => {
+          if (!live) return;
+          setList({ rows: [], total: 0 });
+          setListError(errorMessage(err, "The course catalogue could not load. Try again in a moment."));
+        });
     }, 250);
-    return () => clearTimeout(t);
+    return () => {
+      live = false;
+      clearTimeout(t);
+    };
   }, [q]);
+  const pick = (o: CatalogueSchool) => {
+    setSchoolId(o.id);
+    setName(o.name);
+    setState(o.region || "");
+  };
+  const chosen = list?.rows.find((r) => r.id === schoolId);
 
   const save = async () => {
     setBusy(true);
@@ -186,30 +205,36 @@ function AddUniversity({ onDone }: { onDone: () => void }) {
     <Card>
       <CardTitle hint="The owner gets an email to set up their account. Link the university to the course catalogue so its courses can be matched.">Invite a university</CardTitle>
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
-        <Field label="Find it in the course catalogue">
-          <input className={inputClass} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type part of the name" />
-          <select
-            className={inputClass}
-            aria-label="Catalogue university"
-            value={schoolId}
-            onChange={(e) => {
-              setSchoolId(e.target.value);
-              const o = options.find((x) => x.id === e.target.value);
-              if (o) {
-                if (!name) setName(o.name);
-                if (!state) setState(o.region || "");
-              }
-            }}
-          >
-            <option value="">Pick a university</option>
-            {options.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.name}
-                {o.region ? `, ${o.region}` : ""}
-              </option>
+        <div className="flex flex-col gap-1.5 md:row-span-3">
+          <label htmlFor="cat-search" className="text-[14px] font-semibold text-[#344054]">
+            Find it in the course catalogue
+          </label>
+          <input id="cat-search" className={inputClass} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Type part of the name" />
+          <div role="listbox" aria-label="Catalogue universities" className="flex max-h-[264px] flex-col overflow-y-auto rounded-lg border border-[#D0D5DD] bg-white">
+            {!list && <p className="m-0 px-3 py-3 text-[14px] text-[#475467]">Loading universities...</p>}
+            {listError && <p className="m-0 px-3 py-3 text-[14px] text-[#B42318]">{listError}</p>}
+            {list && !listError && list.rows.length === 0 && <p className="m-0 px-3 py-3 text-[14px] text-[#475467]">{q ? `No university matches "${q}".` : "The course catalogue has no universities yet."}</p>}
+            {list?.rows.map((o) => (
+              <button
+                key={o.id}
+                type="button"
+                role="option"
+                aria-selected={o.id === schoolId}
+                disabled={o.partner}
+                onClick={() => pick(o)}
+                className={`flex min-h-[44px] items-center justify-between gap-3 border-t border-[#EAECF0] px-3 text-left text-[14px] first:border-t-0 disabled:text-[#98A2B3] ${o.id === schoolId ? "bg-[#EEF4FF] font-semibold text-[#004085]" : "hover:bg-[#F9FAFB]"}`}
+              >
+                <span>
+                  {o.name}
+                  {o.region ? <span className="text-[#475467]">, {o.region}</span> : null}
+                </span>
+                {o.partner ? <span className="text-[12px]">Already a partner</span> : o.id === schoolId ? <span className="text-[12px]">Chosen</span> : null}
+              </button>
             ))}
-          </select>
-        </Field>
+          </div>
+          {list && list.total > list.rows.length && <span className="text-[12px] text-[#475467]">Showing {list.rows.length} of {list.total}. Type to narrow the list.</span>}
+          {chosen && <span className="text-[13px] text-[#027A48]">Linked to {chosen.name} in the catalogue.</span>}
+        </div>
         <Field label="Name students see">
           <input className={inputClass} value={name} onChange={(e) => setName(e.target.value)} />
         </Field>
@@ -404,7 +429,10 @@ function Review({ uniId, c, onDone }: { uniId: string; c: AdminUniDetail["course
           setOptions(r.rows);
           setMsg(r.note || "");
         })
-        .catch(() => setOptions([]));
+        .catch((err) => {
+          setOptions([]);
+          setMsg(errorMessage(err, "The catalogue courses could not load. Try again in a moment."));
+        });
     }, 250);
     return () => clearTimeout(t);
   }, [uniId, q]);
