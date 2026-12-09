@@ -14,7 +14,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import 'react-phone-input-2/lib/style.css';
 import countriesData from "../../data/countries_states.json"
 
-import { upDateUserProfile } from '../../services/auth.service';
+import { getUserDetails, upDateUserProfile } from '../../services/auth.service';
 import { useAuth } from '../../contexts/useAuth';
 import EnhancedDatePicker from '../../components/dashboard/EnhancedDatePicker';
 
@@ -65,12 +65,23 @@ const OnboardingPage = () => {
   const [uploadError, setUploadError] = useState("")
 
   useEffect(() => {
-    let tempData = localStorage.getItem("user") ? JSON.parse(localStorage.getItem("user") as string) : null;
-    setEmail(tempData.email)
+    // Saved by the dashboard. Missing or unreadable must not crash the form (9 Dec 2026).
+    let tempData = null;
+    try { tempData = JSON.parse(localStorage.getItem("user") || "null"); } catch { tempData = null; }
+    if (tempData?.email) setEmail(tempData.email)
+    else if (token) {
+      // Nothing saved yet: ask the server who is signed in.
+      getUserDetails(token)
+        .then((res) => {
+          if (res?.data?.email) setEmail(res.data.email)
+        })
+        .catch(() => undefined)
+    }
     // setTokenNew(tempData.token)
-  }, [])
+  }, [token])
 
   useEffect(() => {
+    if (user?.email) setEmail((current) => current || user.email || "")
     if (user?.firstname) setFirstName(user.firstname)
     if (user?.lastname) setLastName(user.lastname)
   }, [user])

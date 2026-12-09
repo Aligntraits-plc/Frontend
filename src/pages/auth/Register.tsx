@@ -81,7 +81,7 @@ export default function Register() {
   };
 
   // Email code (8 Dec 2026): the student types the 6 digit code from the email here.
-  // A right code signs them in and opens the bio data form.
+  // A right code signs them in; the dashboard then opens the bio data form.
   const [params] = useSearchParams();
   const [code, setCode] = useState("");
   const [codeError, setCodeError] = useState("");
@@ -104,7 +104,9 @@ export default function Register() {
     try {
       const token = await verifyEmailCode(credentials.email.trim(), code);
       setToken(token);
-      window.location.href = "/onboarding-form";
+      // Through the dashboard, as after log in: it saves the student's details, claims any
+      // referral link, then opens the bio data form for a new student (9 Dec 2026 fix).
+      window.location.href = "/dashboard";
     } catch (err) {
       const data = (err as ApiError)?.response?.data;
       if (data?.code === "ALREADY_VERIFIED") {
