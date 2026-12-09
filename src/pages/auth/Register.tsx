@@ -74,10 +74,10 @@ export default function Register() {
     return () => clearInterval(timer);
   }, [counter, disabled]);
 
-  const formatTime = (seconds: number): string => {
+  const shortTime = (seconds: number): string => {
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
-    return `${m}:${s.toString().padStart(2, '0')} seconds`;
+    return `${m}:${s.toString().padStart(2, '0')}`;
   };
 
   // Email code (8 Dec 2026): the student types the 6 digit code from the email here.
@@ -199,20 +199,20 @@ removeToken()
               </button>
             </div>
 
-            <div className="flex flex-col items-center space-y-2 mt-[8px]">
+            {/* Resend OTP as a text link in the brand blue (approved 9 Dec 2026). */}
+            <p className="w-full max-w-[450px] mt-[6px] flex flex-wrap items-center justify-center gap-x-[2px] text-[14px] text-[#4C4E53]">
+              Didn&apos;t get the code?
               <button
+                type="button"
                 disabled={disabled}
                 onClick={handleResend}
-                className={`px-4 py-2 rounded-lg text-white text-sm font-semibold ${
-                  disabled ? 'bg-gray-500 cursor-not-allowed' : 'bg-[#004085] hover:bg-blue-700'
+                className={`px-1 py-3 bg-transparent text-[14px] font-semibold ${
+                  disabled ? "text-[#667085] cursor-not-allowed" : "text-[#004085] underline underline-offset-[3px] hover:text-[#002650]"
                 }`}
               >
-                Resend OTP
+                {disabled ? `Resend OTP in ${shortTime(counter)}` : "Resend OTP"}
               </button>
-              {/* {disabled && ( */}
-                <p className="text-sm italic text-gray-600">{formatTime(counter)}</p>
-              {/* )} */}
-            </div>
+            </p>
           </div>
 
           {/* Right side component - hidden on mobile */}
