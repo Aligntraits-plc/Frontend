@@ -12,10 +12,11 @@ export const ROUTES = {
   /* The public Community page. The signed-in Community feed stays at /dashboard/community. */
   community: '/community',
   login: '/login',
-  checkChances: '/career-recommedation',
-  freeSnapshot: '/career-recommedation',
+  /* Sign up first (Tosin, 8 Dec 2026): email and password, email code, bio data form, dashboard. */
+  checkChances: '/signup',
+  freeSnapshot: '/signup',
   /* The paid match report starts from the free snapshot. */
-  matchReport: '/career-recommedation',
+  matchReport: '/signup',
   /* Scholarships first: money a family does not pay back. */
   fundingOptions: '/finances/scholarships',
   forSchools: '/institutions/schools',

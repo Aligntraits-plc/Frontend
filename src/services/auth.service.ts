@@ -22,6 +22,18 @@ export const removeToken = (): void => {
   Cookies.remove(TOKEN_KEY)
 }
 
+/** Sign up email code (8 Dec 2026). A right code returns a sign in token. */
+export const verifyEmailCode = async (email: string, code: string): Promise<string> => {
+  const response = await api.post('/auth/verify-email-code', { email, code })
+  return response.data.data.token as string
+}
+
+/** Sends a new sign up code (Resend OTP). */
+export const resendEmailCode = async (email: string) => {
+  const response = await api.post('/auth/resend-email-code', { email })
+  return response.data as { ok: boolean; message: string }
+}
+
 export const login = async (credentials: LoginCredentials) => {
  
   try{

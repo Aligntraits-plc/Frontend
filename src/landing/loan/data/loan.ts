@@ -6,7 +6,7 @@
 /* Links. Internal paths are real routes in the app. */
 export const LINKS = {
   home: '/',
-  checkMyChances: '/career-recommedation',
+  checkMyChances: '/signup',
   registerInterest: '#register-interest',
   login: '/login',
   students: '/search',

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../../contexts/useAuth";
 import { SignUpCredentials } from "../../types/auth.types";
 import { AiOutlineEye, AiOutlineEyeInvisible, } from "react-icons/ai";
@@ -11,9 +11,13 @@ import traitText from "../../assets/traitstext.svg"
 import BeatLoader from "react-spinners/BeatLoader";
 import Header from '../../components/Header';
 import { GOOGLE_AUTH_URL } from '../../constants/auth.constant'
-import { removeToken } from "../../services/auth.service";
+import { removeToken, resendEmailCode, setToken, verifyEmailCode } from "../../services/auth.service";
+import CodeBoxes from "../../components/CodeBoxes";
+import { toast } from "react-toastify";
 import PasswordChecker from '../../components/PasswordChecker'
 import { rememberJoinParams } from "../../services/pendingJoin";
+
+type ApiError = { response?: { data?: { code?: string; message?: string; errors?: { message?: string }[] } } };
 
 export default function Register() {
   // Remember an ambassador's or a school's link until the student is signed in.
@@ -76,11 +80,56 @@ export default function Register() {
     return `${m}:${s.toString().padStart(2, '0')} seconds`;
   };
 
-  const handleResend = () => {
-    // Simulate resend action
-    console.log('OTP resent');
-    setCounter(119);
-    setDisabled(true);
+  // Email code (8 Dec 2026): the student types the 6 digit code from the email here.
+  // A right code signs them in and opens the bio data form.
+  const [params] = useSearchParams();
+  const [code, setCode] = useState("");
+  const [codeError, setCodeError] = useState("");
+  const [verifying, setVerifying] = useState(false);
+
+  // From Log in with an unverified email (/signup?verify=<email>): open this screen straight away.
+  useEffect(() => {
+    const pending = params.get("verify");
+    if (pending) {
+      setCredentials((c) => ({ ...c, email: pending }));
+      setSuccess(true);
+      setDisabled(true);
+    }
+  }, [params]);
+
+  const handleVerify = async () => {
+    if (!/^\d{6}$/.test(code)) return;
+    setVerifying(true);
+    setCodeError("");
+    try {
+      const token = await verifyEmailCode(credentials.email.trim(), code);
+      setToken(token);
+      window.location.href = "/onboarding-form";
+    } catch (err) {
+      const data = (err as ApiError)?.response?.data;
+      if (data?.code === "ALREADY_VERIFIED") {
+        toast.info(data.message);
+        navigate("/login");
+        return;
+      }
+      setCodeError(data?.errors?.[0]?.message || data?.message || "We could not check the code. Please try again.");
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleResend = async () => {
+    setCodeError("");
+    try {
+      await resendEmailCode(credentials.email.trim());
+      toast.success("We have sent a new code.");
+      setCode("");
+      setCounter(119);
+      setDisabled(true);
+    } catch (err) {
+      const data = (err as ApiError)?.response?.data;
+      setCodeError(data?.errors?.[0]?.message || data?.message || "We could not send a new code. Please try again.");
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -127,11 +176,28 @@ removeToken()
           <div className="w-full md:w-[50%] flex flex-col gap-y-[10px] justify-center items-center p-4 md:p-0">
             <p className="w-full max-w-[450px] text-[#1F2228] text-[25px] font-semibold">Verify Your Email Address</p>
             <p className="w-full max-w-[450px] text-[#4C4E53] text-[14px]">
-              A verification mail has been sent to 
-              <span className="text-[#101828] font-semibold"> {credentials.email}</span>. <br />Please click on the link to verify your account.
+              A 6 digit code has been sent to
+              <span className="text-[#101828] font-semibold"> {credentials.email}</span>. <br />Please enter the code below to verify your account.
             </p>
 
-            <div className="flex flex-col items-center space-y-2">
+            <div className="w-full max-w-[450px] mt-[14px] flex flex-col gap-y-[10px]">
+              <CodeBoxes value={code} onChange={(c) => { setCode(c); setCodeError(""); }} invalid={!!codeError} disabled={verifying} />
+              {codeError && (
+                <p role="alert" className="m-0 text-[14px] text-[#D92D20]">
+                  {codeError}
+                </p>
+              )}
+              <button
+                type="button"
+                onClick={handleVerify}
+                disabled={!/^\d{6}$/.test(code) || verifying}
+                className="mt-[10px] w-full h-12 flex justify-center items-center py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl disabled:opacity-50"
+              >
+                {verifying ? <BeatLoader size={8} color="#ffffff" /> : "Verify"}
+              </button>
+            </div>
+
+            <div className="flex flex-col items-center space-y-2 mt-[8px]">
               <button
                 disabled={disabled}
                 onClick={handleResend}
@@ -278,8 +344,11 @@ removeToken()
                 </span>
               </label>
 
+              {/* Keep focus in the password box on press: otherwise the password rules close,
+                  the button jumps up about 200px and the tap misses it (8 Dec 2026). */}
               <button
                 type="submit"
+                onMouseDown={(e) => e.preventDefault()}
                 disabled={isLoading || !isFormValid()}
                 className="w-full h-12 flex justify-center items-center py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl disabled:opacity-50"
               >

@@ -45,6 +45,11 @@ export default function Login() {
         navigate(`/forgot-password?reason=locked&email=${encodeURIComponent(credentials.email.trim())}`);
         return;
       }
+      // Email not verified yet: a new code was sent; open the code screen on the sign up page.
+      if (err?.response?.data?.code === "EMAIL_NOT_VERIFIED") {
+        navigate(`/signup?verify=${encodeURIComponent(credentials.email.trim())}`);
+        return;
+      }
       if (err?.response?.data?.code === "PASSWORD_NOT_SET") {
         navigate(`/setup-password?email=${encodeURIComponent(credentials.email.trim())}`);
         return;
