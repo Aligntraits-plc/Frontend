@@ -137,6 +137,7 @@ export type Predicted = {
   utme: { total: number; low: number; high: number; subjects: string[] };
 };
 export const getPredicted = () => data<Predicted | null>(api.get("/career/predicted"));
+export const deletePredicted = () => api.delete("/career/predicted");
 export const savePredicted = (body: { classLevel: string; terms: string[]; subjects: { name: string; t1: number; t2: number }[] }) =>
   data<Predicted>(api.post("/career/predicted", body));
 

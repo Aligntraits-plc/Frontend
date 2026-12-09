@@ -277,6 +277,7 @@ const router = createBrowserRouter([
           { index: true, element: <SettingsHub /> }, // /dashboard/settings
           { path: "profile", element: <ProfileSettings /> }, // /dashboard/settings/profile
           { path: "records", element: <AcademicSettings /> },
+          { path: "records/edit", element: <AddResults mode="settings" /> }, // /dashboard/settings/records/edit
           { path: "reports", element: <MyReports /> },
           { path: "financing", element: <FinancingSettings /> }, // /dashboard/settings/records
           { path: "security", element: <SecuritySettings /> }, // /dashboard/settings/security

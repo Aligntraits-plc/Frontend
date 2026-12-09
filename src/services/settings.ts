@@ -66,6 +66,9 @@ export const saveStudentProfile = async (body: ProfileInput) =>
   (await api.put("/student/settings/profile", body)).data.data as StudentSettings;
 export const saveStudentAcademics = async (body: AcademicsInput) =>
   (await api.put("/student/settings/academics", body)).data.data as StudentSettings;
+/** JAMB year, O'level year and Direct Entry only; the results go through the academic record. */
+export const saveAcademicDetails = async (body: { utmeYear?: number | null; olevelYear?: number | null; directEntry?: { on: boolean; type: string } }) =>
+  (await api.patch("/student/settings/academic-details", body)).data.data as StudentSettings;
 
 /** Field problems the server found, as { field: message }. */
 export const fieldErrors = (err: unknown) =>

@@ -90,6 +90,7 @@ export default function PredictedResultsPage() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const career = params.get("career") || "";
+  const fromSettings = params.get("from") === "settings"; // opened from Settings, Academic records: go back there after saving
   const suggested = SUGGESTED[career] || DEFAULT_SUGGESTED;
   const resultsPath = `/dashboard/career-pathway/results${career ? `?career=${encodeURIComponent(career)}` : ""}`;
 
@@ -151,7 +152,7 @@ export default function PredictedResultsPage() {
     try {
       await savePredicted({ classLevel, terms: [term1, term2], subjects: rows.map((r) => ({ name: r.name, t1: toNumber(r.t1), t2: toNumber(r.t2) })) });
       toast.success("Predicted results saved");
-      navigate(career ? `/dashboard/career-pathway?career=${encodeURIComponent(career)}` : "/dashboard/career-pathway", { replace: true });
+      navigate(fromSettings ? "/dashboard/settings/records" : career ? `/dashboard/career-pathway?career=${encodeURIComponent(career)}` : "/dashboard/career-pathway", { replace: true });
     } catch (e) {
       setError(errorMessage(e, "We could not save your scores. Please try again."));
     } finally {
