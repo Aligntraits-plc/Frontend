@@ -5,7 +5,19 @@ import { ClipLoader } from "react-spinners";
 import { Check, ChevronLeft, Clock, Flag, Share2, X } from "lucide-react";
 import { toast } from "react-toastify";
 import { errorMessage } from "../../../../services/roles";
-import { checkAnswer, finishAttempt, getAttempt, MODE_INFO, saveAttempt, subjectLabel, type Attempt, type AttemptQuestion } from "../../../../services/growth";
+import {
+  checkAnswer,
+  finishAttempt,
+  getAttempt,
+  MODE_INFO,
+  REPORT_REASONS,
+  reportQuestion,
+  saveAttempt,
+  subjectLabel,
+  type Attempt,
+  type AttemptQuestion,
+  type ReportReason,
+} from "../../../../services/growth";
 import { ui } from "../../../../components/careerReport/ui";
 import { PRACTICE_SCORE_KEY } from "./practiceScore";
 
@@ -16,11 +28,30 @@ import { PRACTICE_SCORE_KEY } from "./practiceScore";
                     the right answer in AlignTraits gold with a tick, a wrong choice in
                     secondary blue with a cross, and words beside both (never colour alone)
    Answers are kept on the phone as they are given and sent to the server a moment later,
-   so a weak network loses nothing. The clock is the server's (endsAt). */
+   so a weak network loses nothing. The clock is the server's (endsAt).
+   Quiz (approved 12 December 2026): "You missed this before" on a question coming back,
+   reading passages, results by section, topics to work on with what to study, the weak
+   topics result (last time and now per topic), and in review the common trap, the topic to
+   study and "Report a problem with this question". */
 
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
 const SAVE_DELAY = 1500;
 const localKey = (id: string) => `at_practice_${id}`;
+/** 1:52:40, or 16:20 under an hour */
+const clockTime = (sec: number) => {
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s2 = String(sec % 60).padStart(2, "0");
+  return h ? `${h}:${String(m).padStart(2, "0")}:${s2}` : `${m}:${s2}`;
+};
+
+function Passage({ text }: { text: string }) {
+  return (
+    <div className="max-h-[260px] overflow-y-auto whitespace-pre-line rounded-xl border border-[#DBE4EE] bg-white p-3.5 text-[15px] leading-relaxed text-[#002650]" tabIndex={0} aria-label="Passage">
+      {text}
+    </div>
+  );
+}
 
 export default function PracticeAttempt() {
   const { id = "" } = useParams();
@@ -223,6 +254,8 @@ function Runner({ attempt, onFinished }: { attempt: Attempt; onFinished: (a: Att
           </button>
         </div>
         {index === 0 && <p className="-mt-1.5 m-0 text-[13px] leading-snug text-[#33669D]">Not sure? Tap Flag to mark this question. Flagged questions show a flag on the subject tab, so you can come back before you submit.</p>}
+        {q.passage && <Passage text={q.passage} />}
+        {q.missedBefore && <span className="self-start rounded-full bg-[#FEF6DD] px-2.5 py-1 text-xs font-bold text-[#6B4E00]">YOU MISSED THIS BEFORE</span>}
         <p className="m-0 text-lg font-semibold leading-normal">{q.stem}</p>
         <div role="radiogroup" aria-label="Answers" className="flex flex-col gap-2.5">
           {q.options.map((o, i) => {
@@ -257,6 +290,11 @@ function Runner({ attempt, onFinished }: { attempt: Attempt; onFinished: (a: Att
             <strong>Why:</strong> {reveal.explanation}
           </p>
         )}
+        {q.missedBefore && inSubject.find((x) => x.missedBefore)?.id === q.id && (
+          <p className="m-0 text-[13px] leading-snug text-[#33669D]">
+            You've seen every {subjectLabel(q.subject, attempt.exam)} question once, so questions you got wrong come back first. The options are in a new order.
+          </p>
+        )}
         <div className="flex-1" />
         <div className="grid grid-cols-2 gap-2">
           <button type="button" disabled={index === 0} onClick={() => setIndex((i) => i - 1)} className="h-12 rounded-xl border border-[#DBE4EE] bg-white text-sm font-semibold text-[#002650] disabled:opacity-50">
@@ -286,14 +324,21 @@ function Runner({ attempt, onFinished }: { attempt: Attempt; onFinished: (a: Att
 
 function Finished({ attempt }: { attempt: Attempt }) {
   const [params, setParams] = useSearchParams();
-  return params.get("view") === "review" ? <Review attempt={attempt} onBack={() => setParams({})} /> : <Result attempt={attempt} onReview={() => setParams({ view: "review" })} />;
+  if (params.get("view") === "review") return <Review attempt={attempt} onBack={() => setParams({})} />;
+  if (attempt.result?.drill?.length) return <DrillResult attempt={attempt} onReview={() => setParams({ view: "review" })} />;
+  return <Result attempt={attempt} onReview={() => setParams({ view: "review" })} />;
 }
 
 function Result({ attempt, onReview }: { attempt: Attempt; onReview: () => void }) {
   const navigate = useNavigate();
   const r = attempt.result!;
-  const used = `${Math.floor(r.usedSeconds / 60)}:${String(r.usedSeconds % 60).padStart(2, "0")}`;
-  const fullJamb = attempt.exam === "JAMB" && attempt.subjects.length === 4;
+  const used = clockTime(r.usedSeconds);
+  // The 400 scale only for a full Exam try (4 subjects); other modes show right answers out of the total.
+  const isOld = attempt.mode === "prepared" || attempt.mode === "often";
+  const fullJamb = attempt.exam === "JAMB" && attempt.subjects.length === 4 && (attempt.mode === "exam" || isOld);
+  const topics = r.topicsToWork ?? r.weakTopics.map((t) => ({ ...t, section: "", level: "topic" as const, study: "" }));
+  const weakest = [...r.perSubject].sort((a, b) => a.score100 - b.score100)[0]?.subject;
+  const drillLink = `/dashboard/workshop/practice?mode=weak&subjects=${encodeURIComponent([...new Set(topics.map((t) => t.subject))].join(","))}`;
   const share = async () => {
     const text = `I scored ${r.correct} of ${r.total} in a ${attempt.exam === "JAMB" ? "JAMB UTME" : "WAEC"} practice exam on AlignTraits.`;
     try {
@@ -319,7 +364,7 @@ function Result({ attempt, onReview }: { attempt: Attempt; onReview: () => void 
     <div className="mx-auto w-full max-w-[640px] bg-[#F2F5F9] pb-24 text-[#002650]">
       <section className="flex flex-col items-center gap-2.5 bg-[#004085] px-5 pb-7 pt-6 text-center text-white">
         <span className="text-[13px] font-semibold text-[#DCE7F3]">
-          {attempt.exam === "JAMB" ? "JAMB UTME" : "WAEC"} · {MODE_INFO[attempt.mode].label} · finished in {used}
+          {MODE_INFO[attempt.mode].label} · finished in {used}
         </span>
         <h1 className="m-0 font-['Fira_Sans',sans-serif] text-[22px] font-bold">Well done</h1>
         <div className="mt-1.5 flex h-[148px] w-[148px] flex-col items-center justify-center rounded-full border-[10px] border-[#F6C648]">
@@ -349,26 +394,60 @@ function Result({ attempt, onReview }: { attempt: Attempt; onReview: () => void 
               </div>
             </div>
           ))}
+          {r.perSubject.map((s) => {
+            const secs = (r.perSection ?? []).filter((x) => x.subject === s.subject);
+            if (secs.length < 2) return null;
+            return (
+              <details key={s.subject} open={s.subject === weakest} className="border-t border-[#EEF2F7] pt-2.5">
+                <summary className="cursor-pointer text-[15px] font-bold text-[#004085]">{subjectLabel(s.subject, attempt.exam)} by section</summary>
+                {secs.map((x) => (
+                  <div key={x.section} className="flex flex-col gap-1.5 py-2">
+                    <div className="flex justify-between text-[15px]">
+                      <span>{x.section}</span>
+                      <span className="font-semibold">
+                        {x.correct} of {x.total}
+                      </span>
+                    </div>
+                    <div className="h-2 rounded-full bg-[#E6ECF3]" aria-hidden="true">
+                      <div className="h-2 rounded-full bg-[#004085]" style={{ width: `${x.total ? Math.round((100 * x.correct) / x.total) : 0}%` }} />
+                    </div>
+                  </div>
+                ))}
+              </details>
+            );
+          })}
         </section>
 
-        {r.weakTopics.length > 0 && (
+        {topics.length > 0 && (
           <section aria-labelledby="pe-topics" className={`${ui.card} flex flex-col p-4`}>
             <h2 id="pe-topics" className="m-0 mb-1 text-base font-bold">
               Topics to work on
             </h2>
-            {r.weakTopics.map((t) => (
-              <div key={`${t.subject}-${t.topic}`} className="flex items-center justify-between gap-2.5 border-t border-[#EEF2F7] py-2.5 first:border-t-0">
-                <div className="flex flex-col gap-0.5">
-                  <span className="text-sm font-semibold">{t.topic}</span>
-                  <span className="text-[13px] text-[#33669D]">
-                    {subjectLabel(t.subject, attempt.exam)} · {t.correct} of {t.total} right
+            {r.topicsToWork && <p className="m-0 mb-1 text-[13px] leading-snug text-[#33669D]">Weakest first, from your last 3 tries. A topic shows here once you've answered at least 3 questions on it.</p>}
+            {topics.map((t) => (
+              <div key={`${t.subject}-${t.section}-${t.topic}`} className="flex flex-col gap-1 border-t border-[#EEF2F7] py-3">
+                <div className="flex justify-between gap-2.5">
+                  <span className="text-[15px] font-bold">{t.topic}</span>
+                  <span className="whitespace-nowrap text-sm font-semibold text-[#B42318]">
+                    {t.correct} of {t.total}
                   </span>
                 </div>
-                <Link to={`/dashboard/workshop/practice?subject=${encodeURIComponent(t.subject)}&mode=prepared`} className="flex-none py-2.5 text-sm font-semibold text-[#0071ED] no-underline">
-                  Practise
-                </Link>
+                <span className="text-[13px] text-[#33669D]">{subjectLabel(t.subject, attempt.exam)}</span>
+                {t.study && (
+                  <span className="text-[13px] leading-snug">
+                    <strong>Study:</strong> {t.study}
+                  </span>
+                )}
               </div>
             ))}
+            {r.topicsToWork && (
+              <>
+                <Link to={drillLink} className={`${ui.btnPrimary} mt-2 flex h-[52px] w-full items-center justify-center no-underline`}>
+                  Practise these topics
+                </Link>
+                <span className="mt-1.5 text-center text-[13px] text-[#33669D]">15 questions a subject, only from these topics</span>
+              </>
+            )}
           </section>
         )}
 
@@ -384,11 +463,15 @@ function Result({ attempt, onReview }: { attempt: Attempt; onReview: () => void 
           </section>
         )}
 
-        <button type="button" onClick={onReview} className={`${ui.btnPrimary} h-[52px] w-full`}>
+        <button
+          type="button"
+          onClick={onReview}
+          className={r.topicsToWork?.length ? "h-[52px] w-full rounded-xl border border-[#004085] bg-white text-base font-bold text-[#004085]" : `${ui.btnPrimary} h-[52px] w-full`}
+        >
           Review my answers
         </button>
         <div className="grid grid-cols-2 gap-2.5">
-          <Link to={`/dashboard/workshop/practice?mode=${attempt.mode}`} className="flex h-12 items-center justify-center rounded-xl border border-[#DBE4EE] bg-white text-center text-[15px] font-semibold text-[#002650] no-underline">
+          <Link to={`/dashboard/workshop/practice?mode=${attempt.mode}&subjects=${encodeURIComponent(attempt.subjects.join(","))}`} className="flex h-12 items-center justify-center rounded-xl border border-[#DBE4EE] bg-white text-center text-[15px] font-semibold text-[#002650] no-underline">
             Retake with new questions
           </Link>
           <button type="button" onClick={share} className="flex h-12 items-center justify-center gap-2 rounded-xl bg-[#F6C648] text-[15px] font-bold text-[#002650]">
@@ -396,6 +479,60 @@ function Result({ attempt, onReview }: { attempt: Attempt; onReview: () => void 
           </button>
         </div>
         <p className="m-0 text-center text-[13px] text-[#33669D]">Sharing shows your score and the exam, never your answers.</p>
+      </main>
+    </div>
+  );
+}
+
+/** Weak topics try: how each topic moved since the tries it was picked from. */
+function DrillResult({ attempt, onReview }: { attempt: Attempt; onReview: () => void }) {
+  const r = attempt.result!;
+  const drill = r.drill ?? [];
+  const better = drill.filter((d) => d.better).length;
+  const again = drill.filter((d) => !d.better);
+  const againLink = `/dashboard/workshop/practice?mode=weak&subjects=${encodeURIComponent([...new Set(again.map((d) => d.subject))].join(","))}`;
+  return (
+    <div className="mx-auto w-full max-w-[640px] bg-[#F2F5F9] pb-24 text-[#002650]">
+      <section className="flex flex-col items-center gap-2.5 bg-[#004085] px-4 py-6 text-center text-white">
+        <span className="text-sm text-[#CCE0F5]">
+          {MODE_INFO.weak.label} · {attempt.subjects.map((s) => subjectLabel(s, attempt.exam)).join(", ")} · finished in {clockTime(r.usedSeconds)}
+        </span>
+        <h1 className="m-0 font-['Fira_Sans',sans-serif] text-2xl font-extrabold">
+          {r.correct} out of {r.total}
+        </h1>
+        <p className="m-0 text-sm text-[#E6ECF3]">
+          {better} of your {drill.length} {drill.length === 1 ? "topic is" : "topics are"} better than last time.
+        </p>
+      </section>
+      <main className="flex flex-col gap-4 px-4 pt-[18px]">
+        <section aria-labelledby="pe-moved" className={`${ui.card} p-4`}>
+          <h2 id="pe-moved" className="m-0 mb-1 text-[17px] font-bold">
+            How your topics moved
+          </h2>
+          {drill.map((d) => (
+            <div key={`${d.subject}-${d.section}-${d.topic}`} className="flex items-center justify-between gap-2.5 border-t border-[#EEF2F7] py-3">
+              <span className="flex flex-col gap-[3px]">
+                <span className="text-[15px] font-bold">{d.topic}</span>
+                <span className="text-[13px] text-[#33669D]">
+                  Last time {d.before.correct} of {d.before.total} · Now {d.now.correct} of {d.now.total}
+                </span>
+              </span>
+              {d.better ? (
+                <span className="flex-none rounded-full bg-[#D1FADF] px-[9px] py-[3px] text-xs font-bold text-[#027A48]">BETTER</span>
+              ) : (
+                <span className="flex-none rounded-full bg-[#FEE4E2] px-[9px] py-[3px] text-xs font-bold text-[#B42318]">KEEP GOING</span>
+              )}
+            </div>
+          ))}
+        </section>
+        {again.length > 0 && (
+          <Link to={againLink} className={`${ui.btnPrimary} flex h-[52px] w-full items-center justify-center no-underline`}>
+            Practise the {again.length} {again.length === 1 ? "topic" : "topics"} again
+          </Link>
+        )}
+        <button type="button" onClick={onReview} className="h-[52px] w-full rounded-xl border border-[#004085] bg-white text-base font-bold text-[#004085]">
+          Review my answers
+        </button>
       </main>
     </div>
   );
@@ -447,21 +584,25 @@ function Review({ attempt, onBack }: { attempt: Attempt; onBack: () => void }) {
         </div>
         {shown.length === 0 && <p className={`m-0 p-4 text-sm ${ui.card}`}>Nothing here.</p>}
         {shown.map((q) => (
-          <ReviewCard key={q.id} q={q} n={qs.indexOf(q) + 1} exam={attempt.exam} />
+          <ReviewCard key={q.id} q={q} n={qs.indexOf(q) + 1} exam={attempt.exam} attemptId={attempt.id} />
         ))}
       </main>
     </div>
   );
 }
 
-function ReviewCard({ q, n, exam }: { q: AttemptQuestion; n: number; exam: "JAMB" | "WAEC" }) {
+function ReviewCard({ q, n, exam, attemptId }: { q: AttemptQuestion; n: number; exam: "JAMB" | "WAEC"; attemptId: string }) {
   const gotIt = q.chosen === q.correct;
   const [showAll, setShowAll] = useState(!gotIt);
+  const [reporting, setReporting] = useState(false);
+  const [reported, setReported] = useState(!!q.reported);
   return (
     <article className={`${ui.card} flex flex-col gap-2.5 p-4`}>
       <span className="text-[13px] font-bold uppercase text-[#33669D]">
         Question {n} · {subjectLabel(q.subject, exam)} · {q.topic}
       </span>
+      {q.missedBefore && <span className="self-start rounded-full bg-[#FEF6DD] px-2.5 py-1 text-xs font-bold text-[#6B4E00]">YOU MISSED THIS BEFORE</span>}
+      {q.passage && <Passage text={q.passage} />}
       <p className="m-0 text-base font-semibold leading-normal">{q.stem}</p>
       {q.chosen == null && <p className="m-0 text-[13px] font-semibold text-[#33669D]">Not answered</p>}
       {q.options.map((o, i) => {
@@ -494,6 +635,101 @@ function ReviewCard({ q, n, exam }: { q: AttemptQuestion; n: number; exam: "JAMB
           <strong>Why:</strong> {q.explanation}
         </p>
       )}
+      {q.trap && (gotIt ? showAll : true) && (
+        <p className="m-0 rounded-[10px] border border-[#FADD91] bg-[#FFF8E6] p-3 text-sm leading-normal">
+          <strong>Common trap:</strong> {q.trap}
+        </p>
+      )}
+      {q.objective && (gotIt ? showAll : true) && (
+        <span className="text-[13px] leading-snug text-[#33669D]">
+          <strong className="text-[#002650]">Topic to study:</strong> {q.objective}
+        </span>
+      )}
+      {q.objective !== undefined && (
+        <button
+          type="button"
+          disabled={reported}
+          onClick={() => setReporting(true)}
+          className="flex items-center gap-1.5 self-start bg-transparent py-2.5 text-sm font-semibold text-[#0071ED] disabled:text-[#33669D]"
+        >
+          <Flag size={16} aria-hidden="true" />
+          {reported ? "Reported. Our team checks every report." : "Report a problem with this question"}
+        </button>
+      )}
+      {reporting && (
+        <ReportSheet
+          questionId={q.id}
+          attemptId={attemptId}
+          onClose={() => setReporting(false)}
+          onSent={() => {
+            setReported(true);
+            setReporting(false);
+          }}
+        />
+      )}
     </article>
+  );
+}
+
+/** "What's wrong with this question?" sheet. The student's score does not change. */
+function ReportSheet({ questionId, attemptId, onClose, onSent }: { questionId: string; attemptId: string; onClose: () => void; onSent: () => void }) {
+  const [reason, setReason] = useState<ReportReason>("wrong_answer");
+  const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
+  const first = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    first.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [onClose]);
+  const send = async () => {
+    setSending(true);
+    try {
+      await reportQuestion(questionId, { reason, note, attemptId });
+      onSent();
+    } catch (err) {
+      toast.error(errorMessage(err));
+      setSending(false);
+    }
+  };
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col justify-end bg-[rgba(0,38,80,0.45)]" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div role="dialog" aria-modal="true" aria-labelledby="pe-report-title" className="mx-auto flex w-full max-w-[640px] flex-col gap-3.5 rounded-t-[20px] bg-white px-4 pb-7 pt-[22px] text-[#002650]">
+        <span aria-hidden="true" className="h-1 w-10 self-center rounded-full bg-[#DBE4EE]" />
+        <h2 id="pe-report-title" className="m-0 font-['Fira_Sans',sans-serif] text-[22px] font-extrabold">
+          What's wrong with this question?
+        </h2>
+        <fieldset className="m-0 flex flex-col gap-2 border-0 p-0">
+          <legend className="sr-only">Problem</legend>
+          {REPORT_REASONS.map((r, i) => (
+            <label
+              key={r.value}
+              className={`flex min-h-[48px] items-center gap-3 rounded-xl px-3.5 text-[15px] ${reason === r.value ? "border-2 border-[#004085] bg-[#EAF0F7]" : "border border-[#DBE4EE] bg-white"}`}
+            >
+              <input ref={i === 0 ? first : undefined} type="radio" name={`why-${questionId}`} checked={reason === r.value} onChange={() => setReason(r.value)} className="h-[18px] w-[18px] accent-[#004085]" />
+              {r.label}
+            </label>
+          ))}
+        </fieldset>
+        <label className="flex flex-col gap-1.5 text-sm font-semibold">
+          <span>
+            Tell us more <span className="font-normal text-[#33669D]">(optional)</span>
+          </span>
+          <textarea
+            rows={3}
+            maxLength={1000}
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="For example, I think the answer is B because..."
+            className="resize-none rounded-xl border border-[#DBE4EE] p-3 text-[15px] font-normal"
+          />
+        </label>
+        <button type="button" onClick={send} disabled={sending} className={`${ui.btnPrimary} h-[52px] w-full`}>
+          {sending ? "Sending..." : "Send report"}
+        </button>
+        <span className="text-center text-[13px] text-[#33669D]">Our team checks every report. Your score doesn't change.</span>
+      </div>
+    </div>
   );
 }

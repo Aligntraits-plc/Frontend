@@ -5,7 +5,7 @@ import { ClipLoader } from "react-spinners";
 import { ChevronDown, ChevronLeft, ChevronUp, Clock } from "lucide-react";
 import { toast } from "react-toastify";
 import { errorMessage } from "../../../../services/roles";
-import { getExamOptions, MODE_INFO, startAttempt, subjectLabel, type ExamKind, type ExamMode, type ExamOptions } from "../../../../services/growth";
+import { getExamOptions, MODE_INFO, startAttempt, subjectLabel, type ExamMode, type ExamOptions } from "../../../../services/growth";
 import { ui } from "../../../../components/careerReport/ui";
 
 /* Practice exam, steps 2 and 3 of the approved design (3 December 2026):
@@ -15,20 +15,38 @@ import { ui } from "../../../../components/careerReport/ui";
    5 December). Mathematics and Use of English sit at the top, ticked to start (both can be unticked); subjects with questions follow,
    then the ones still waiting for questions, shown as "Coming soon".
      rules  what the practice is for and the rules, then "Start the clock"
-   The try itself is PracticeAttempt. ?subject=Biology&mode=prepared preselects (used by
-   "Practise" on a result's weak topic). */
+   The try itself is PracticeAttempt. ?subject=Biology&mode=practice preselects.
+   Quiz (approved 12 December 2026): no exam choice (every question is written to the JAMB
+   UTME syllabus, 40 seconds a question), 4 modes with how many questions each, and
+   ?subjects=Physics,Chemistry&mode=weak from a result's "Practise these topics". */
 
 const PINNED = ["Mathematics", "English"];
-const MODES: ExamMode[] = ["warmup", "prepared", "often", "exam"];
+const MODES: ExamMode[] = ["warmup", "practice", "weak", "exam"];
+const OLD: Record<string, ExamMode> = { prepared: "practice", often: "practice" };
+const exam = "JAMB" as const;
+const MAX_WEAK = 5;
+
+/** "About 2 hours 13 minutes" */
+const aboutTime = (minutes: number) => {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const hours = h ? `${h} ${h === 1 ? "hour" : "hours"}` : "";
+  const mins = m || !h ? `${m} ${m === 1 ? "minute" : "minutes"}` : "";
+  return `About ${[hours, mins].filter(Boolean).join(" ")}`;
+};
 
 export default function PracticeSetup() {
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [opts, setOpts] = useState<ExamOptions | null>(null);
   const [error, setError] = useState("");
-  const [exam, setExam] = useState<ExamKind>("JAMB");
-  const [subjects, setSubjects] = useState<string[]>(params.get("subject") ? [params.get("subject")!] : PINNED);
-  const [mode, setMode] = useState<ExamMode>((MODES.includes(params.get("mode") as ExamMode) ? params.get("mode") : "prepared") as ExamMode);
+  const [subjects, setSubjects] = useState<string[]>(
+    params.get("subjects") ? params.get("subjects")!.split(",").filter(Boolean).slice(0, 4) : params.get("subject") ? [params.get("subject")!] : PINNED
+  );
+  const [mode, setMode] = useState<ExamMode>(() => {
+    const m = params.get("mode") || "";
+    return OLD[m] ?? (MODES.includes(m as ExamMode) ? (m as ExamMode) : "practice");
+  });
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"setup" | "rules">("setup");
   const [starting, setStarting] = useState(false);
@@ -45,11 +63,11 @@ export default function PracticeSetup() {
 
   // Pinned first, then subjects with questions, then the ones coming soon.
   const available = useMemo(() => {
-    const all = opts?.subjects[exam] ?? [];
+    const all = opts?.subjects ?? [];
     const pinned = PINNED.map((p) => all.find((a) => a.subject === p)).filter(Boolean) as typeof all;
     const rest = all.filter((a) => !PINNED.includes(a.subject));
     return [...pinned, ...rest.filter((a) => a.questions > 0), ...rest.filter((a) => a.questions === 0)];
-  }, [opts, exam]);
+  }, [opts]);
   // Keep only ticked subjects this exam has questions for.
   useEffect(() => {
     if (!opts) return;
@@ -69,17 +87,34 @@ export default function PracticeSetup() {
     };
   }, [open]);
 
-  const examInfo = opts?.exams.find((e) => e.value === exam);
-  const max = examInfo?.maxSubjects ?? 4;
+  const max = opts?.maxSubjects ?? 4;
+  const seconds = opts?.secondsPerQuestion ?? 40;
+  const examInfo = { label: "JAMB UTME", secondsPerQuestion: seconds };
+  // Weak topics: the 5 weakest across the ticked subjects; a subject with none sits this one out.
+  const weakPicked = useMemo(
+    () =>
+      subjects
+        .flatMap((s) => (opts?.weak?.[s] ?? []).map((w) => ({ ...w, subject: s })))
+        .sort((a, b) => a.correct / a.total - b.correct / b.total || b.total - a.total)
+        .slice(0, MAX_WEAK),
+    [opts, subjects]
+  );
+  const counted = mode === "weak" ? subjects.filter((s) => weakPicked.some((w) => w.subject === s)) : subjects;
   const modeInfo = opts?.modes.find((m) => m.value === mode);
-  const plan = subjects.map((s) => {
-    const want = !modeInfo ? 0 : exam === "JAMB" && s === "English" ? modeInfo.perSubject.englishJamb : modeInfo.perSubject[exam];
-    const have = available.find((a) => a.subject === s)?.questions ?? 0;
-    return { subject: s, count: Math.min(want, have), short: have < want };
+  const plan = counted.map((s) => {
+    const want = !modeInfo ? 0 : s === "English" ? modeInfo.english : modeInfo.perSubject;
+    const have = available.find((a) => a.subject === s);
+    return { subject: s, count: Math.min(want, have?.questions ?? 0), short: (have?.questions ?? 0) < want, allNew: (have?.unseen ?? 0) >= want };
   });
   const total = plan.reduce((a, p) => a + p.count, 0);
-  const minutes = Math.max(1, Math.round((total * (examInfo?.secondsPerQuestion ?? 40)) / 60));
+  const minutes = Math.max(1, Math.round((total * seconds) / 60));
   const shortSubjects = plan.filter((p) => p.short).map((p) => subjectLabel(p.subject, exam));
+  const allNew = mode !== "weak" && plan.length > 0 && plan.every((p) => p.allNew);
+  const modeCount = (m: ExamMode) => {
+    const info = opts?.modes.find((x) => x.value === m);
+    if (!info) return "";
+    return info.english !== info.perSubject ? `${info.perSubject} questions a subject, ${info.english} for Use of English` : `${info.perSubject} questions a subject`;
+  };
 
   const toggle = (s: string) =>
     setSubjects((cur) => {
@@ -94,7 +129,7 @@ export default function PracticeSetup() {
   const start = async () => {
     setStarting(true);
     try {
-      const { id } = await startAttempt({ exam, subjects, mode });
+      const { id } = await startAttempt({ subjects, mode });
       navigate(`/dashboard/workshop/practice/${id}`, { replace: true });
     } catch (err) {
       toast.error(errorMessage(err));
@@ -113,7 +148,7 @@ export default function PracticeSetup() {
           <ChevronLeft size={22} aria-hidden="true" />
         </Link>
       )}
-      <span className="text-base font-semibold">{step === "rules" ? `${examInfo?.label ?? exam} · ${MODE_INFO[mode].label}` : "Practice exam"}</span>
+      <span className="text-base font-semibold">{step === "rules" ? `${examInfo.label} · ${MODE_INFO[mode].label}` : "Practice exam"}</span>
     </header>
   );
 
@@ -141,9 +176,9 @@ export default function PracticeSetup() {
               What this practice is for
             </h2>
             <ul className="m-0 flex flex-col gap-1.5 pl-[18px] text-sm leading-normal">
-              <li>{mode === "warmup" ? "Get going with easier questions, at your own pace." : `Get used to the time: ${examInfo?.secondsPerQuestion} seconds a question.`}</li>
+              <li>{mode === "warmup" ? "Get going with easier questions, at your own pace." : `Get used to the time: ${examInfo.secondsPerQuestion} seconds a question.`}</li>
               <li>Find the topics you keep missing.</li>
-              {exam === "JAMB" && <li>See roughly where your score sits against your course's cut-off.</li>}
+              <li>See roughly where your score sits against your course's cut-off.</li>
             </ul>
           </section>
           <section aria-labelledby="pe-rules" className="flex flex-col gap-3">
@@ -176,30 +211,14 @@ export default function PracticeSetup() {
       <main className="flex flex-col gap-[22px] px-4 pb-24 pt-5">
         <div className="flex flex-col gap-2">
           <h1 className="m-0 font-['Fira_Sans',sans-serif] text-[28px] font-bold leading-tight">Practise like it's exam day</h1>
-          <p className={`m-0 ${ui.muted}`}>Questions are drawn from a large bank and shuffled for you, so each try is different. Your score is for practice only and does not predict your real result.</p>
+          <p className={`m-0 ${ui.muted}`}>
+            Questions are drawn from a large bank written to the JAMB UTME syllabus, so each try is different. They are not past questions. Your score is for practice only and does not predict your real result.
+          </p>
         </div>
-
-        <label className="flex flex-col gap-2 text-[15px] font-bold">
-          1. Exam
-          <span className="relative">
-            <select
-              value={exam}
-              onChange={(e) => setExam(e.target.value as ExamKind)}
-              className="h-[52px] w-full appearance-none rounded-xl border border-[#99B3CE] bg-white px-3.5 text-[15px] font-medium text-[#002650]"
-            >
-              {opts.exams.map((e) => (
-                <option key={e.value} value={e.value}>
-                  {e.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={18} className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
-          </span>
-        </label>
 
         <div className="relative flex flex-col gap-2" ref={panel}>
           <span id="pe-subjects" className="text-[15px] font-bold">
-            2. Subjects
+            1. Subjects
           </span>
           <button
             type="button"
@@ -211,6 +230,9 @@ export default function PracticeSetup() {
             <span id="pe-subjects-value" className="truncate">{subjects.length ? subjects.map((s) => subjectLabel(s, exam)).join(", ") : "Pick your subjects"}</span>
             {open ? <ChevronUp size={18} aria-hidden="true" /> : <ChevronDown size={18} aria-hidden="true" />}
           </button>
+          <span className="text-[13px] font-normal text-[#33669D]">
+            Up to {max} subjects. {available.filter((a) => a.questions > 0).length} subjects to choose from.
+          </span>
           {open && (
             <div role="group" aria-label="Pick subjects" className="flex max-h-[254px] flex-col overflow-y-auto overscroll-contain rounded-xl border border-[#DBE4EE] bg-white py-1.5 shadow-[0_10px_24px_rgba(0,38,80,0.10)]">
               {available.length === 0 && <p className="m-0 px-3.5 py-2 text-sm text-[#33669D]">No subjects for this exam yet.</p>}
@@ -229,22 +251,35 @@ export default function PracticeSetup() {
         </div>
 
         <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-          <legend className="mb-2.5 p-0 text-[15px] font-bold">3. Mode</legend>
-          {MODES.map((m) => (
-            <button
-              key={m}
-              type="button"
-              aria-pressed={mode === m}
-              onClick={() => setMode(m)}
-              className={`flex flex-col gap-1 rounded-[14px] px-4 py-3.5 text-left text-[#002650] ${mode === m ? "border-2 border-[#004085] bg-[#E6ECF3]" : "border border-[#DBE4EE] bg-white"}`}
-            >
-              <span className="flex w-full items-center justify-between">
-                <span className="text-[15px] font-bold">{MODE_INFO[m].label}</span>
-                {mode === m && <span className="text-xs font-bold text-[#004085]">SELECTED</span>}
-              </span>
-              <span className="text-[13px] leading-snug text-[#33669D]">{MODE_INFO[m].text}</span>
-            </button>
-          ))}
+          <legend className="mb-2.5 p-0 text-[15px] font-bold">2. Mode</legend>
+          {MODES.map((m) => {
+            const off = m === "weak" && weakPicked.length === 0;
+            const sel = mode === m;
+            return (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={sel}
+                disabled={off}
+                onClick={() => setMode(m)}
+                className={`flex flex-col gap-1 rounded-[14px] px-4 py-3.5 text-left text-[#002650] disabled:opacity-60 ${sel ? "border-2 border-[#004085] bg-[#E6ECF3]" : "border border-[#DBE4EE] bg-white"}`}
+              >
+                <span className="flex w-full items-center justify-between">
+                  <span className="text-[15px] font-bold">{MODE_INFO[m].label}</span>
+                  {sel && <span className="text-xs font-bold text-[#004085]">SELECTED</span>}
+                </span>
+                <span className="text-[13px] font-semibold text-[#004085]">{modeCount(m)}</span>
+                <span className="text-[13px] leading-snug text-[#33669D]">{MODE_INFO[m].text}</span>
+                {m === "weak" && (
+                  <span className="mt-1 self-start rounded-full bg-[#FEF6DD] px-2.5 py-1 text-xs font-bold text-[#6B4E00]">
+                    {off
+                      ? "No topics to work on yet. Finish a Practice or Exam try first."
+                      : `${weakPicked.length} ${weakPicked.length === 1 ? "topic" : "topics"} to work on from your last tries`}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </fieldset>
 
         {subjects.length > 0 && (
@@ -253,11 +288,12 @@ export default function PracticeSetup() {
               <Clock size={22} color="#004085" aria-hidden="true" />
             </span>
             <div className="flex flex-col gap-0.5">
-              <span className="text-base font-bold">{mode === "warmup" ? "No clock" : `About ${minutes} minutes`}</span>
+              <span className="text-base font-bold">{mode === "warmup" ? "No clock" : aboutTime(minutes)}</span>
               <span className="text-[13px] text-[#33669D]">
-                {subjects.length} {subjects.length === 1 ? "subject" : "subjects"} · {total} questions
-                {mode !== "warmup" && ` · ${examInfo?.secondsPerQuestion} seconds each, like ${exam}`}
+                {plan.length} {plan.length === 1 ? "subject" : "subjects"} · {total} questions
+                {mode !== "warmup" && ` · ${examInfo.secondsPerQuestion} seconds each, like ${exam}`}
               </span>
+              {allNew && <span className="text-[13px] text-[#33669D]">All new questions for you this time.</span>}
               {shortSubjects.length > 0 && <span className="text-[13px] text-[#33669D]">We're still adding questions for {shortSubjects.join(", ")}, so this try is shorter than the real paper.</span>}
             </div>
           </div>

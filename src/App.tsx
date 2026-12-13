@@ -65,6 +65,7 @@ const MyApplications = lazy(() => import("./pages/dashboard/apply/MyApplications
 const Ambassadors = lazy(() => import("./pages/admin/Ambassadors"));
 const Requests = lazy(() => import("./pages/admin/Requests"));
 const AdmissionData = lazy(() => import("./pages/admin/AdmissionData"));
+const Quiz = lazy(() => import("./pages/admin/Quiz"));
 const AcceptInvite = lazy(() => import("./pages/invite/AcceptInvite"));
 const ParentReport = lazy(() => import("./pages/ParentReport"));
 const PortalLayout = lazy(() => import("./pages/school-portal/PortalLayout"));
@@ -309,6 +310,7 @@ const router = createBrowserRouter([
           { path: "referral-partners/:id", element: <RequireRole roles={ADMINS}><ReferralPartnerDetail /></RequireRole> },
           { path: "referral-partners/:id/statement", element: <RequireRole roles={ADMINS}><ReferralStatement /></RequireRole> },
           { path: "admission-data", element: <RequireRole roles={ADMINS}><AdmissionData /></RequireRole> },
+          { path: "quiz", element: <RequireRole roles={CONTENT_TEAM}><Quiz /></RequireRole> },
           { path: "ambassadors", element: <RequireRole roles={ADMINS}><Ambassadors /></RequireRole> },
           { path: "bulk-center", element: <RequireRole roles={CONTENT_TEAM}><BulkCenter /></RequireRole> },
           { path: "loans", element: <RequireRole roles={ADMINS}><Loans /></RequireRole> },

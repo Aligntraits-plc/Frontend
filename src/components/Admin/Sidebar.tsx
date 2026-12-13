@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { LuSchool } from "react-icons/lu";
-import { FiAward, FiBarChart2, FiBell, FiGrid, FiKey, FiLogOut, FiMessageSquare, FiShare2, FiX } from "react-icons/fi";
+import { FiAward, FiBarChart2, FiBell, FiCheckSquare, FiGrid, FiKey, FiLogOut, FiMessageSquare, FiShare2, FiX } from "react-icons/fi";
 import { PiTextAlignCenterFill } from "react-icons/pi";
 import { TbMoneybag } from "react-icons/tb";
 import { TiGroupOutline } from "react-icons/ti";
@@ -30,6 +30,7 @@ const SideBar = ({ open, setOpen }: { open: boolean; setOpen: React.Dispatch<Rea
     { to: "/admin/partner-schools", label: "Partner schools", icon: MdOutlineSchool, roles: ADMINS },
     { to: "/admin/partner-universities", label: "Partner universities", icon: LuSchool, roles: ADMINS },
     { to: "/admin/admission-data", label: "Admission data", icon: FiBarChart2, roles: ADMINS },
+    { to: "/admin/quiz", label: "Quiz", icon: FiCheckSquare, roles: CONTENT_TEAM },
     { to: "/admin/school-codes", label: "School codes", icon: FiKey, roles: ADMINS },
     { to: "/admin/ambassadors", label: "Ambassadors", icon: MdOutlineStars, roles: ADMINS },
     { to: "/admin/referral-partners", label: "Referral partners", icon: FiShare2, roles: ADMINS },

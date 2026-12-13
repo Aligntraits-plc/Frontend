@@ -101,23 +101,47 @@ export const TOPIC_LABEL: Record<string, string> = { education: "Education", car
 /* ----------------------------- Practice exams ----------------------------- */
 
 export type ExamKind = "JAMB" | "WAEC";
-export type ExamMode = "warmup" | "prepared" | "often" | "exam";
+/** warmup | practice | weak | exam. prepared and often: tries made before 13 December 2026. */
+export type ExamMode = "warmup" | "practice" | "weak" | "exam" | "prepared" | "often";
+export type WeakTopic = { subject?: string; section: string; topic: string; level: "topic" | "section"; correct: number; total: number; study?: string };
 export type ExamOptions = {
-  exams: { value: ExamKind; label: string; maxSubjects: number; secondsPerQuestion: number }[];
-  subjects: Record<ExamKind, { subject: string; questions: number }[]>;
-  modes: { value: ExamMode; perSubject: { JAMB: number; WAEC: number; englishJamb: number } }[];
+  maxSubjects: number;
+  secondsPerQuestion: number;
+  subjects: { subject: string; questions: number; unseen: number }[];
+  modes: { value: ExamMode; perSubject: number; english: number }[];
+  weak: Record<string, WeakTopic[]>;
 };
 export const getExamOptions = () => data<ExamOptions>(api.get("/exams/options"));
-export const startAttempt = (body: { exam: ExamKind; subjects: string[]; mode: ExamMode }) => data<{ id: string }>(api.post("/exams/attempts", body));
+export const startAttempt = (body: { subjects: string[]; mode: ExamMode }) => data<{ id: string }>(api.post("/exams/attempts", body));
 
-export type AttemptQuestion = { id: string; subject: string; topic: string; stem: string; options: string[]; chosen?: number | null; correct?: number; explanation?: string; flagged?: boolean };
+export type AttemptQuestion = {
+  id: string;
+  subject: string;
+  section?: string;
+  topic: string;
+  stem: string;
+  passage?: string;
+  options: string[];
+  missedBefore?: boolean;
+  chosen?: number | null;
+  correct?: number;
+  explanation?: string;
+  trap?: string;
+  objective?: string;
+  flagged?: boolean;
+  reported?: boolean;
+};
+export type DrillTopic = { subject: string; section: string; topic: string; level: "topic" | "section"; before: { correct: number; total: number }; now: { correct: number; total: number }; better: boolean };
 export type AttemptResult = {
   correct: number;
   total: number;
   perSubject: { subject: string; correct: number; total: number; score100: number }[];
+  perSection?: { subject: string; section: string; correct: number; total: number }[];
   practiceScore: number;
   scaleMax: number;
   weakTopics: { subject: string; topic: string; correct: number; total: number }[];
+  topicsToWork?: (WeakTopic & { subject: string })[];
+  drill?: DrillTopic[];
   usedSeconds: number;
 };
 export type Attempt = {
@@ -140,12 +164,22 @@ export const getAttempt = (id: string) => data<Attempt>(api.get(`/exams/attempts
 export const saveAttempt = (id: string, body: { answers: Record<string, number | null>; flags: string[] }) => api.put(`/exams/attempts/${id}`, body);
 export const checkAnswer = (id: string, questionId: string) => data<{ correct: number; explanation: string }>(api.post(`/exams/attempts/${id}/check`, { questionId }));
 export const finishAttempt = (id: string) => data<Attempt>(api.post(`/exams/attempts/${id}/finish`));
+export type ReportReason = "wrong_answer" | "unclear" | "typo" | "other";
+export const REPORT_REASONS: { value: ReportReason; label: string }[] = [
+  { value: "wrong_answer", label: "The marked answer is wrong" },
+  { value: "unclear", label: "The question is unclear" },
+  { value: "typo", label: "There's a spelling or typing mistake" },
+  { value: "other", label: "Something else" },
+];
+export const reportQuestion = (questionId: string, body: { reason: ReportReason; note: string; attemptId: string }) => msg(api.post(`/exams/questions/${questionId}/report`, body));
 
 export const MODE_INFO: Record<ExamMode, { label: string; text: string }> = {
-  warmup: { label: "Warm up", text: "Easier questions to get going. See the answer after each one." },
+  warmup: { label: "Warm up", text: "Easier questions to get going. See the answer after each one. No clock." },
+  practice: { label: "Practice", text: "A mix of easy and hard questions from every topic in the syllabus. Timed." },
+  weak: { label: "Weak topics", text: "Only the topics you got wrong most, with what to study for each. Timed." },
+  exam: { label: "Exam", text: "The full paper, timed like the real exam. Answers only at the end." },
   prepared: { label: "Prepared", text: "A mix of easy and hard questions from every topic in the syllabus. Timed." },
   often: { label: "Often tested", text: "Topics that came up in most of the last 4 years' papers." },
-  exam: { label: "Exam", text: "The full paper, timed like the real exam. Answers only at the end." },
 };
 /** How a subject is named on screen for each exam. */
 export const subjectLabel = (subject: string, exam: ExamKind) =>
@@ -159,3 +193,59 @@ export const flagAccount = (messageId: string, reason: string) => msg(api.post("
 export type SchoolFlag = { id: string; studentId: string; name: string; joinedBy: string; usedCode: boolean; reason: string; createdAt: string };
 export const getPortalFlags = () => data<SchoolFlag[]>(api.get("/school-portal/flags"));
 export const resolveFlag = (id: string, decision: "keep" | "remove") => msg(api.post(`/school-portal/flags/${id}`, { decision }));
+
+/* ----------------------------- Quiz admin (13 December 2026) ----------------------------- */
+
+export type QuizSubjectRow = {
+  subject: string;
+  questions: number;
+  easy: number;
+  medium: number;
+  hard: number;
+  topics: number;
+  tries30: number;
+  averageRight: number | null;
+  openReports: number;
+  live: boolean;
+};
+export type QuizSubjects = { subjects: QuizSubjectRow[]; totals: { live: number; questions: number; comingSoon: number; openReports: number } };
+export type QuizQuestionRow = { id: string; code: string; topic: string; difficulty: string; answered: number; rightPct: number | null; low: boolean; reports: number; active: boolean };
+export type QuizQuestionList = { questions: QuizQuestionRow[]; total: number; page: number; pages: number; topics: string[] };
+export type QuizQuestion = {
+  id: string;
+  code: string;
+  subject: string;
+  section: string;
+  topic: string;
+  objective: string;
+  difficulty: string;
+  passage: string;
+  stem: string;
+  options: string[];
+  answer: number;
+  explanation: string;
+  trap: string;
+  active: boolean;
+  answered: number;
+  rightPct: number | null;
+  low: boolean;
+  openReports: number;
+  topWrong: { letter: string; text: string; pct: number } | null;
+  topics: { topic: string; section: string }[];
+};
+export type QuizReportRow = { id: string; kind: "report" | "low"; questionId: string; code: string; subject: string; problem: string; note: string; reports: number; rightPct: number | null };
+export type QuizUploadCheck = { rows: number; ready: number; added: number; updated: number; skipped: number; subjects: number; issues: { row: number; code: string; message: string }[]; saved: number };
+
+export const getQuizSubjects = () => data<QuizSubjects>(api.get("/admin/quiz/subjects"));
+export const getQuizQuestions = (q: { subject: string; topic?: string; difficulty?: number; show?: string; q?: string; page?: number }) =>
+  data<QuizQuestionList>(api.get("/admin/quiz/questions", { params: q }));
+export const getQuizQuestion = (id: string) => data<QuizQuestion>(api.get(`/admin/quiz/questions/${id}`));
+export const saveQuizQuestion = (id: string, body: Partial<QuizQuestion>) => data<QuizQuestion>(api.put(`/admin/quiz/questions/${id}`, body));
+export const setQuizQuestionActive = (id: string, active: boolean) => msg(api.post(`/admin/quiz/questions/${id}/active`, { active }));
+export const getQuizReports = () => data<{ reports: QuizReportRow[]; open: number }>(api.get("/admin/quiz/reports"));
+export const closeQuizReport = (id: string) => msg(api.post(`/admin/quiz/reports/${id}/close`));
+export const uploadQuizQuestions = (csv: string, confirm: boolean) => {
+  const form = new FormData();
+  form.append("file", new Blob([csv], { type: "text/csv" }), "questions.csv");
+  return data<QuizUploadCheck>(api.post(`/admin/quiz/upload${confirm ? "?confirm=1" : ""}`, form, { headers: { "Content-Type": "multipart/form-data" } }));
+};
