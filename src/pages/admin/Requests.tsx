@@ -87,7 +87,7 @@ export default function Requests() {
         items={[
           { value: "school", label: "School partnerships", count: newCounts?.school },
           { value: "ambassador", label: "Ambassador applications", count: newCounts?.ambassador },
-          { value: "loan", label: "Loan interest", count: newCounts?.loan },
+          { value: "loan", label: "Funding interest", count: newCounts?.loan },
           { value: "listing", label: "Schools to invite", count: newCounts?.listing },
           { value: "events", label: "Events to approve", count: summary?.eventsToApprove },
           { value: "chats", label: "Reported chats", count: summary?.chatsReported },

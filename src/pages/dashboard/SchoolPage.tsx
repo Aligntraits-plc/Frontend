@@ -12,7 +12,7 @@ import CourseCard from "../../components/dashboard/CourseCard";
 import countriesData from "../../data/countries_states.json";
 import fileIcon from "../../assets/IconWrap.svg";
 import { getCoursesWithoutToken } from "../../services/schools";
-import CourseDetails from "../../components/dashboard/CourseDetails";
+import CoursePage from "../../components/careerReport/CoursePage";
 // import { getCoursesCategories } from "../services/schools";
 // import { toast } from "react-toastify";
 import { courseCategoryList } from "../../data/courseCategories";
@@ -264,10 +264,12 @@ export default function SchoolPage() {
   return (
     <div className="relative w-full bg-[white]">
       {showDetails ? (
-        <CourseDetails
-          courseItem={courseDetails}
-          setShowDetails={setShowDetails}
-        />
+        courseDetails ? (
+          // One course page for "View Details" (17 December 2026).
+          <main className="mx-auto box-border w-full max-w-[1120px] px-4 pb-24 pt-6 sm:px-8 sm:pt-8">
+            <CoursePage course={courseDetails} onBack={() => setShowDetails(false)} backLabel="Back to courses" />
+          </main>
+        ) : null
       ) : (
         <div className="w-full">
           <div className="border-b border-b-[#EAECF0] w-[100%]">

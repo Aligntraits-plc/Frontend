@@ -373,7 +373,14 @@ export default function Dashboard() {
                       .join("") || "U"}
                   </span>
                   <div className={h.itemMain}>
-                    <p className={h.itemTitle}>{a.school}</p>
+                    <p className={h.itemTitle}>
+                      {a.school}
+                      {a.tier && a.tierLabel && (
+                        <span className={`${h.pill} ${TIER_PILL[a.tier]}`} style={{ marginLeft: 8, verticalAlign: "middle" }}>
+                          {a.tierLabel}
+                        </span>
+                      )}
+                    </p>
                     <p className={h.itemMeta}>{a.course}</p>
                   </div>
                   <select

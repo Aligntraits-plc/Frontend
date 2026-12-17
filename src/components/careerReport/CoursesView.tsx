@@ -102,7 +102,7 @@ function TopCard({ tier, tierLabel, match, plan, onView, career, seenRef }: Cour
           onClick={() => onView(match)}
           className="mt-auto h-11 rounded-[10px] bg-[#004085] text-white flex items-center justify-center text-sm font-semibold hover:bg-[#003366]"
         >
-          View course details
+          View Details
         </button>
       )}
       {match.partner && career && <ApplyButton m={match as PartnerMatch} career={career} wide />}

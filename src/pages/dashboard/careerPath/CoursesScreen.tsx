@@ -9,7 +9,7 @@ import PartnerCards from "../../../components/careerReport/PartnerCards";
 import { scoreLine } from "../../../components/careerReport/shared";
 import { ui } from "../../../components/careerReport/ui";
 import PaywallModal from "../../../components/Paywall/PaywallModal";
-import Details from "../../../components/CareerPathway/Details";
+import CoursePage from "../../../components/careerReport/CoursePage";
 import type { Course } from "../../../types/course.types";
 import ShareDialog from "../../../components/report/ShareDialog";
 import { clearPracticeScore, readPracticeScore } from "../workshops/practice/practiceScore";
@@ -88,7 +88,7 @@ export default function CoursesScreen({ career, mine }: { career: string; mine: 
   if (detail)
     return (
       <main className={`${ui.page} max-w-[1120px]`}>
-        <Details courseItem={detail} setShowDetails={() => setDetail(null)} />
+        <CoursePage course={detail} onBack={() => setDetail(null)} backLabel={`Back to courses for ${label}`} career={career} />
       </main>
     );
 

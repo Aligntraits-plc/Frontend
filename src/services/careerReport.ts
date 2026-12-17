@@ -200,3 +200,42 @@ export type SavedCourses = {
 export const getSavedCourses = () => data<SavedCourses>(api.get("/career/saved-courses"));
 
 export const nairaShort = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
+
+/* ---------------- One course page for "View Details" (17 December 2026) ---------------- */
+
+export type FundingType = "loan" | "income_share" | "scholarship";
+export type CoursePageChance =
+  | { state: "locked" | "noResults" }
+  | { state: "notEligible"; reason: string }
+  | { state: "ready"; chance: number; chanceLabel: string; tier: Tier | null; tierLabel: string | null; sentence: string; outOfReach: boolean };
+export type CoursePage = {
+  course: { id: string; title: string; programLevel: string; duration: string | null; tuition: number | null; acceptanceFee: number | null; yearOneCost: number | null; website: string | null; about: string | null };
+  school: { id: string; name: string; type: string; state: string | null; logo: string | null; website: string | null; ranking: { label: string; source: string } | null };
+  requirements: {
+    jamb: {
+      subjects: string[];
+      schoolCutOff: number | null;
+      cutOffIsMinimum: boolean;
+      target: number | null;
+      estimated: boolean;
+      why: string | null;
+      scale: { low: number; target: number; high: number } | null;
+    } | null;
+    olevel: { examType: string; subjects: { name: string; grade: string }[] }[];
+  };
+  access: { subscribed: boolean; results: "real" | "predicted" | null };
+  chance: CoursePageChance;
+  partner: { uniCourseId: string; university: string; closesOn: string | null; applied: string | null; canApply: boolean; reason: string | null } | null;
+  saved: { tier: Tier | null; application: string | null };
+  savedBy: number | null;
+  getReady: { subjects: string[]; workshops: { slug: string; title: string }[] };
+  others: { courseId: string; title: string; school: string; schoolType: string; tier: Tier; tierLabel: string; chance: number; yearOneCost: number | null }[];
+  funding: Record<FundingType, boolean>;
+};
+export type TierTaken = { tier: Tier; tierLabel: string; current: { courseId: string; title: string; school: string } | null; this: { courseId: string; title: string; school: string; chance: number } };
+export const getCoursePage = (courseId: string) => data<CoursePage>(api.get(`/career/course-page/${courseId}`));
+export const saveCourse = (courseId: string, replace?: boolean) =>
+  api.post(`/career/course-page/${courseId}/save`, replace === undefined ? {} : { replace }).then((r) => ({ message: r.data.message as string, data: r.data.data as { tier: Tier | null; tierLabel?: string } }));
+export const unsaveCourse = (courseId: string) => api.delete(`/career/course-page/${courseId}/save`);
+export const setFundingInterest = (courseId: string, type: FundingType, on: boolean) =>
+  on ? api.post(`/career/course-page/${courseId}/funding`, { type }) : api.delete(`/career/course-page/${courseId}/funding`, { data: { type } });

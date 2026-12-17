@@ -326,7 +326,7 @@ export type StudentHome = {
   matchesCheckedAt: string | null;
   top: HomeMatch[];
   matchCount: number;
-  applications: { id: string; courseId: string; course: string; school: string; status: string; statusLabel: string; updatedAt: string }[];
+  applications: { id: string; courseId: string; course: string; school: string; status: string; statusLabel: string; updatedAt: string; tier?: "reach" | "realistic" | "safety" | null; tierLabel?: string | null }[];
   applicationStatuses: { value: string; label: string }[];
   events: { id: string; title: string; kind: string; format: string; startsAt: string; endsAt: string | null }[];
   school: { id: string; name: string; needsNotice: boolean } | null;
