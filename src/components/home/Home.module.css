@@ -89,7 +89,7 @@
 .emptyMatch { border: 1.5px dashed var(--at-line); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 8px; color: var(--at-slate); font-size: 14.5px; line-height: 1.5; }
 
 .two { display: grid; gap: 24px; }
-.two > *, .top > *, .matches > * { min-width: 0; }
+.two > *, .top > *, .matches > *, .hero > * { min-width: 0; }
 @media (min-width: 1024px) { .two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .listCard { background: #fff; border: 1px solid var(--at-line); border-radius: 22px; overflow: hidden; }
 .item { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-bottom: 1px solid var(--at-line); }

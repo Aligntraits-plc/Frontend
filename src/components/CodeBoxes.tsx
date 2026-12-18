@@ -53,7 +53,7 @@ export default function CodeBoxes({ value, onChange, invalid, disabled }: { valu
             e.preventDefault();
             fill(e.clipboardData.getData("text"), i);
           }}
-          className={`w-12 h-14 box-border rounded-xl bg-white text-center text-2xl font-semibold text-[#101828] shadow-sm outline-none ${
+          className={`w-12 min-w-0 flex-1 max-w-[48px] h-14 box-border rounded-xl bg-white text-center text-2xl font-semibold text-[#101828] shadow-sm outline-none ${
             invalid ? "border-2 border-[#D92D20]" : "border border-[#D0D5DD] focus:border-2 focus:border-[#004085]"
           }`}
         />
