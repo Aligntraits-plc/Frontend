@@ -331,6 +331,8 @@ export type StudentHome = {
   events: { id: string; title: string; kind: string; format: string; startsAt: string; endsAt: string | null }[];
   school: { id: string; name: string; needsNotice: boolean } | null;
   ambassador: boolean;
+  /** Results added but no parent or guardian email saved yet (20 Dec 2026). */
+  guardianPrompt?: boolean;
 };
 export const getStudentHome = () => data<StudentHome>(api.get("/student/home"));
 export const saveShortlist = (courseId: string) => api.post("/student/shortlist", { courseId }).then((r) => r.data as { message: string });

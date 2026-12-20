@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "../../../../contexts/useAuth";
+import PaywallModal from "../../../../components/Paywall/PaywallModal";
+import { hasActiveAccess } from "../../../../services/utils";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { ClipLoader } from "react-spinners";
 import { ChevronDown, ChevronLeft, ChevronUp, Clock } from "lucide-react";
@@ -50,8 +52,10 @@ export default function PracticeSetup() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState<"setup" | "rules">("setup");
   const [starting, setStarting] = useState(false);
+  // Practice exams are part of every plan (20 Dec 2026): the plan cards open before question 1.
+  const [paywall, setPaywall] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
-  const { setPageDesc } = useAuth();
+  const { setPageDesc, user } = useAuth();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => setPageDesc({ title: "Workshop", desc: "" }), []);
 
@@ -126,14 +130,19 @@ export default function PracticeSetup() {
       return [...cur, s];
     });
 
-  const start = async () => {
+  const start = async (afterPaying = false) => {
+    if (!afterPaying && user && (user as { role?: string }).role === "USER" && !hasActiveAccess(user)) {
+      setPaywall(true);
+      return;
+    }
     setStarting(true);
     try {
       const { id } = await startAttempt({ subjects, mode });
       navigate(`/dashboard/workshop/practice/${id}`, { replace: true });
     } catch (err) {
-      toast.error(errorMessage(err));
       setStarting(false);
+      if ((err as { response?: { data?: { code?: string } } })?.response?.data?.code === "SUBSCRIBE") setPaywall(true);
+      else toast.error(errorMessage(err));
     }
   };
 
@@ -198,10 +207,21 @@ export default function PracticeSetup() {
               </div>
             ))}
           </section>
-          <button type="button" onClick={start} disabled={starting} className={`${ui.btnPrimary} h-[52px] w-full`}>
+          <button type="button" onClick={() => start()} disabled={starting} className={`${ui.btnPrimary} h-[52px] w-full`}>
             {starting ? "Getting your paper ready..." : mode === "warmup" ? "Start" : "Start the clock"}
           </button>
         </main>
+        {paywall && (
+          <PaywallModal
+            title="Your paper is ready. Subscribe to start the clock."
+            subtitle="Your subjects and mode stay saved. The paper starts as soon as you subscribe or enter your school code."
+            onClose={() => setPaywall(false)}
+            onUnlocked={() => {
+              setPaywall(false);
+              start(true);
+            }}
+          />
+        )}
       </div>
     );
 

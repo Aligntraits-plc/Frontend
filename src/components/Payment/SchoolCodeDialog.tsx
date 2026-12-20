@@ -212,7 +212,7 @@ export default function SchoolCodeDialog({ open, onClose, visitor = null, doneLa
             <button type="button" className={s.primary} disabled={!complete || sending} onClick={submit}>
               {sending ? <BeatLoader size={8} color="#FFFFFF" /> : "Verify code"}
             </button>
-            <p className={s.footnote}>No code? Ask your school, or choose a monthly plan.</p>
+            <p className={s.footnote}>No code? Ask your school, or choose a plan.</p>
           </>
         )}
       </div>

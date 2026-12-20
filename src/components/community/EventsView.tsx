@@ -32,7 +32,8 @@ const readView = (): View => {
   } catch {
     /* storage may be blocked */
   }
-  return typeof window !== "undefined" && window.innerWidth < 1024 ? "progress" : "calendar";
+  // Progress line opens first for everyone (20 Dec 2026). A student who picks Calendar keeps it.
+  return "progress";
 };
 
 /** Calendar cells (Monday first) for a Lagos month. */
@@ -112,13 +113,13 @@ export default function EventsView() {
           <p className={e.subtitle}>Live sessions, workshops, meetups and deadlines</p>
         </div>
         <div className={e.toggle} role="tablist" aria-label="Events view">
-          <button type="button" role="tab" aria-selected={view === "calendar"} className={view === "calendar" ? e.toggleOn : ""} onClick={() => switchView("calendar")}>
-            <CalendarDays size={17} aria-hidden="true" />
-            Calendar
-          </button>
           <button type="button" role="tab" aria-selected={view === "progress"} className={view === "progress" ? e.toggleOn : ""} onClick={() => switchView("progress")}>
             <GitCommitVertical size={17} aria-hidden="true" />
             Progress line
+          </button>
+          <button type="button" role="tab" aria-selected={view === "calendar"} className={view === "calendar" ? e.toggleOn : ""} onClick={() => switchView("calendar")}>
+            <CalendarDays size={17} aria-hidden="true" />
+            Calendar
           </button>
         </div>
       </header>

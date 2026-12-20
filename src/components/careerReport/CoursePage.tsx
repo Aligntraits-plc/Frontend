@@ -138,15 +138,58 @@ export default function CoursePage({
         </button>
       </div>
     );
-  if (!page)
+  if (!page) {
+    // Shown straight away from the card that was tapped (20 Dec 2026), while the rest loads.
+    const schoolName = course.university?.name || course.school || "";
+    const bar = "animate-pulse rounded-lg bg-[#E6ECF3] motion-reduce:animate-none";
     return (
-      <div
-        className="flex min-h-[40vh] items-center justify-center text-[#33669D]"
-        role="status"
-      >
-        Loading the course...
+      <div className="flex flex-col gap-5 pb-28 text-[#002650] lg:pb-0" aria-busy="true">
+        <button type="button" onClick={onBack} className={ui.backLink}>
+          ← {backLabel}
+        </button>
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <div className="flex min-w-0 flex-col gap-5">
+            <section className={`${ui.card} flex flex-col gap-3.5 p-[18px] sm:p-[26px]`} aria-labelledby="cp-title">
+              <div className="flex items-center gap-3.5">
+                {course.university?.logo ? (
+                  <img src={course.university.logo} alt="" className="h-12 w-12 flex-none rounded-[14px] object-contain sm:h-14 sm:w-14" />
+                ) : (
+                  <span aria-hidden="true" className="flex h-12 w-12 flex-none items-center justify-center rounded-[14px] bg-[#004085] text-lg font-bold text-white sm:h-14 sm:w-14">
+                    {initials(schoolName)}
+                  </span>
+                )}
+                <span className="flex min-w-0 flex-col gap-1">
+                  {schoolName && <span className="text-sm font-semibold text-[#33669D]">{schoolName}</span>}
+                  <h1 id="cp-title" className="m-0 font-['Fira_Sans',sans-serif] text-[26px] font-extrabold leading-tight sm:text-[32px]">
+                    {course.title}
+                  </h1>
+                </span>
+              </div>
+              <span className={`${bar} h-5 w-56 max-w-full`} />
+              <span className="flex gap-2">
+                <span className={`${bar} h-7 w-24 rounded-full`} />
+                <span className={`${bar} h-7 w-20 rounded-full`} />
+              </span>
+            </section>
+            <section className={`${ui.card} flex flex-col gap-3 p-[18px] sm:p-[26px]`}>
+              <span className={`${bar} h-10 w-full`} />
+              <span className={`${bar} h-4 w-3/4`} />
+              <span className={`${bar} h-4 w-2/3`} />
+              <span className={`${bar} h-4 w-1/2`} />
+            </section>
+          </div>
+          <aside className={`${ui.card} hidden flex-col gap-3 p-[22px] lg:flex`}>
+            <span className={`${bar} h-6 w-40`} />
+            <span className={`${bar} h-24 w-full`} />
+            <span className={`${bar} h-[52px] w-full rounded-xl`} />
+          </aside>
+        </div>
+        <span className="sr-only" role="status">
+          Loading the course...
+        </span>
       </div>
     );
+  }
 
   const p = page;
   const ready = p.chance.state === "ready" ? p.chance : null;
@@ -492,6 +535,7 @@ export default function CoursePage({
       )}
       {paywall && (
         <PaywallModal
+          title={`See your chance for ${p.course.title} at ${p.school.name}`}
           onClose={() => setPaywall(false)}
           onUnlocked={() => {
             setPaywall(false);
@@ -597,7 +641,7 @@ function ChancePanel({
             onClick={onSubscribe}
             className={`${ui.btnGold} h-12 w-full text-[15px]`}
           >
-            Subscribe for {LOCAL_PRICE} a month
+            Subscribe from {LOCAL_PRICE}
           </button>
           <button
             type="button"

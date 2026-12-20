@@ -18,6 +18,11 @@ export type SettingsProfile = {
   guardianName: string;
   guardianRelation: string;
   guardianPhone: string;
+  guardianEmail: string;
+  guardian2Name: string;
+  guardian2Relation: string;
+  guardian2Phone: string;
+  guardian2Email: string;
 };
 export type UtmeRow = { subject: string; score: number | null };
 export type GradeRow = { subject: string; grade: string };

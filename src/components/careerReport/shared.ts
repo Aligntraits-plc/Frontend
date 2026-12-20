@@ -19,8 +19,8 @@ export const TIER_STYLE: Record<Tier, { pill: string; ink: string; bar: string; 
   safety: { pill: "bg-[#E8F5EE] text-[#1B7F4D]", ink: "text-[#1B7F4D]", bar: "#1B7F4D", short: "SAFETY NET" },
 };
 
-/** The Local plan price as shown on the pricing page. */
-export const LOCAL_PRICE = PLAN_LIST.find((p) => p.planKey === "LOCAL_MONTHLY")?.nairaPrice || "₦3,700";
+/** The lowest plan price (3 months) as shown on the plan page. */
+export const LOCAL_PRICE = PLAN_LIST.find((p) => p.planKey === "QUARTERLY")?.nairaPrice || "₦3,700";
 
 /**
  * The line under "Courses for ...": which score the matches use.

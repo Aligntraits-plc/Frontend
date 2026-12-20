@@ -10,6 +10,7 @@ import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 // Layouts load on demand too, so a visitor on the home page does not download the
 // dashboard and admin code (about 60 KB less on the first visit).
+import { FinanceGate } from "./landing/components/FinanceGate";
 const DashboardLayout = lazy(() => import("./layouts/DashboardLayout"));
 const AdminLayout = lazy(() => import("./layouts/admin/AdminLayout"));
 const AdminDashboardLayout = lazy(() => import("./layouts/admin/AdminDashboardLayout"));
@@ -66,6 +67,7 @@ const Ambassadors = lazy(() => import("./pages/admin/Ambassadors"));
 const Requests = lazy(() => import("./pages/admin/Requests"));
 const AdmissionData = lazy(() => import("./pages/admin/AdmissionData"));
 const Quiz = lazy(() => import("./pages/admin/Quiz"));
+const WebsiteSettings = lazy(() => import("./pages/admin/WebsiteSettings"));
 const AcceptInvite = lazy(() => import("./pages/invite/AcceptInvite"));
 const ParentReport = lazy(() => import("./pages/ParentReport"));
 const PortalLayout = lazy(() => import("./pages/school-portal/PortalLayout"));
@@ -106,7 +108,7 @@ const SelectPayment = lazy(() => import("./pages/SelectPayment"));
 const CareerPath = lazy(() => import("./pages/dashboard/careerPath/CareerPathPage"));
 const AddResults = lazy(() => import("./pages/dashboard/careerPath/AddResultsPage"));
 const PredictedResults = lazy(() => import("./pages/dashboard/careerPath/PredictedResultsPage"));
-const SchoolPage = lazy(() => import("./pages/dashboard/SchoolPage"));
+const SchoolPage = lazy(() => import("./pages/dashboard/ExploreCourses"));
 const SettingsHub = lazy(() => import("./pages/dashboard/settings/SettingsHub"));
 const MyReports = lazy(() => import("./pages/dashboard/settings/MyReports"));
 const ProfileSettings = lazy(() => import("./pages/dashboard/settings/ProfileSettings"));
@@ -217,10 +219,10 @@ const router = createBrowserRouter([
   // Public course details (protected inside component)
   // { path: "/course-details/:courseId", element: <CourseDetailsPage /> },
   { path: "/landing", element: <Navigate to="/" replace /> },
-  { path: "/finances/loans", element: <LoanPage /> },
-  { path: "/finances/scholarships", element: <ScholarshipsPage /> },
-  { path: "/finances/income-share-plan", element: <IncomeSharePage /> },
-  { path: "/finances/investors", element: <InvestorsPage /> },
+  { path: "/finances/loans", element: <FinanceGate><LoanPage /></FinanceGate> },
+  { path: "/finances/scholarships", element: <FinanceGate><ScholarshipsPage /></FinanceGate> },
+  { path: "/finances/income-share-plan", element: <FinanceGate><IncomeSharePage /></FinanceGate> },
+  { path: "/finances/investors", element: <FinanceGate><InvestorsPage /></FinanceGate> },
   { path: "/community", element: <CommunityPage /> },
   { path: "/community/ambassadors", element: <AmbassadorPage /> },
   { path: "/institutions/schools", element: <SchoolsPage /> },
@@ -314,6 +316,7 @@ const router = createBrowserRouter([
           { path: "ambassadors", element: <RequireRole roles={ADMINS}><Ambassadors /></RequireRole> },
           { path: "bulk-center", element: <RequireRole roles={CONTENT_TEAM}><BulkCenter /></RequireRole> },
           { path: "loans", element: <RequireRole roles={ADMINS}><Loans /></RequireRole> },
+          { path: "website", element: <RequireRole roles={ADMINS}><WebsiteSettings /></RequireRole> },
           { path: "data-management", element: <RequireRole roles={PANEL}><DataManagement /></RequireRole> },
           { path: "waitlist", element: <RequireRole roles={ADMINS}><Waitlist /></RequireRole> },
           { path: "school-codes", element: <RequireRole roles={ADMINS}><SchoolCodes /></RequireRole> },

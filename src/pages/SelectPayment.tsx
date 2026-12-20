@@ -96,10 +96,10 @@ export default function SelectPayment() {
         </div>
 
         <h1 className="mt-8 text-center text-[22px] font-bold leading-tight text-[#101828] sm:text-[28px]">
-          Get instant access to your results
+          See your chance at every course
         </h1>
         <p className="mx-auto mt-2 max-w-[560px] text-center text-[14px] text-[#475467] sm:text-[16px]">
-          Choose a monthly plan, or use the code from your school if it partners with AlignTraits.
+          Choose 3 months or a full year, or use the code from your school if it partners with AlignTraits.
         </p>
 
         <div className="mt-8">

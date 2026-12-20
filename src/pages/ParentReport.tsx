@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { FiPrinter } from "react-icons/fi";
+import { FiLock, FiPrinter } from "react-icons/fi";
 import { ClipLoader } from "react-spinners";
 import "../styles/dashboard-brand.css";
 import Logo from "../assets/logo.svg";
 import ReportView from "../components/careerReport/ReportView";
 import CoursesView, { PredictedBanner } from "../components/careerReport/CoursesView";
-import { LOCAL_PRICE, scoreLine } from "../components/careerReport/shared";
+import { scoreLine } from "../components/careerReport/shared";
 import { AdmissionReport, CoursesQr } from "../components/careerReport/AdmissionReport";
 import { errorCode, errorMessage, getParentReport, type ParentReport as Report } from "../services/roles";
 import { getParentCourses, startParentUnlock, type CourseMatches, type SavedCourses } from "../services/careerReport";
@@ -106,22 +106,54 @@ export default function ParentReport() {
           <ParentCourses token={token} career={career} report={report} first={first} unlocked={unlocked} onBack={() => setCareer(null)} />
         ) : (
           <>
-            {report.personality ? (
-              <ReportView
-                report={report.personality}
-                student={{ firstname: first, name: report.student.name, classLevel: report.school?.classLevel, region: report.student.region }}
-                onCareer={(key) => setCareer(key)}
-                audience="parent"
-                printExtra={
-                  report.admission?.status === "ready" ? <AdmissionReport saved={report.admission} who={first} /> : <CoursesQr link={reportLink} who={first} />
-                }
-              />
-            ) : (
-              <p className="m-0 p-6 rounded-2xl bg-white border border-[#DBE4EE] text-[15px] leading-relaxed text-[#002650]">
-                {first} hasn't taken the new career survey yet. Their personality report and careers will show here once they do.
-              </p>
+            {/*
+              Screen order for parents (20 Dec 2026): 1 career paths, 2 courses and schools with
+              chances, 3 the free personality report. Not paid: the unlock card comes first.
+              Print keeps the full report as before (the hidden copy below).
+            */}
+            {report.admission?.status === "locked" && <UnlockForm token={token} first={first} saved={report.admission} top />}
+            <div className="flex flex-col gap-6 print:hidden">
+              {report.personality && (
+                <ReportView
+                  parts="careers"
+                  eyebrow="1 · Career paths"
+                  report={report.personality}
+                  student={{ firstname: first, name: report.student.name, classLevel: report.school?.classLevel, region: report.student.region }}
+                  onCareer={(key) => setCareer(key)}
+                  audience="parent"
+                  isolatePrint={false}
+                />
+              )}
+              {report.admission && <AdmissionSection saved={report.admission} token={token} first={first} />}
+              {report.personality ? (
+                <div id="personality-report" className="scroll-mt-4">
+                  <ReportView
+                    parts="personality"
+                    eyebrow="3 · Personality report (free)"
+                    report={report.personality}
+                    student={{ firstname: first, name: report.student.name, classLevel: report.school?.classLevel, region: report.student.region }}
+                    audience="parent"
+                    isolatePrint={false}
+                  />
+                </div>
+              ) : (
+                <p className="m-0 p-6 rounded-2xl bg-white border border-[#DBE4EE] text-[15px] leading-relaxed text-[#002650]">
+                  {first} hasn't taken the new career survey yet. Their personality report and careers will show here once they do.
+                </p>
+              )}
+            </div>
+            {report.personality && (
+              <div className="hidden print:block">
+                <ReportView
+                  report={report.personality}
+                  student={{ firstname: first, name: report.student.name, classLevel: report.school?.classLevel, region: report.student.region }}
+                  audience="parent"
+                  printExtra={
+                    report.admission?.status === "ready" ? <AdmissionReport saved={report.admission} who={first} /> : <CoursesQr link={reportLink} who={first} />
+                  }
+                />
+              </div>
             )}
-            {report.admission && <AdmissionSection saved={report.admission} token={token} first={first} />}
             <div className="rounded-2xl bg-[#004085] p-5 text-white print:hidden sm:p-6">
               <p className="m-0 text-[18px] font-bold">Questions about these options?</p>
               <p className="m-0 mt-1 text-[15px] text-white/85">AlignTraits helps families choose courses and universities their child can realistically get into and afford.</p>
@@ -139,22 +171,52 @@ export default function ParentReport() {
   );
 }
 
-/** The Admission report section under the personality report, by state (agreed 30 November 2026). */
-function AdmissionSection({ saved, token, first }: { saved: SavedCourses; token: string; first: string }) {
+/** 2 · Courses and schools on the parent link, by state (order agreed 20 December 2026). */
+function AdmissionSection({ saved, token: _token, first }: { saved: SavedCourses; token: string; first: string }) {
   const box = "rounded-2xl bg-white border border-[#DBE4EE] p-6 sm:p-8 print:hidden";
+  const eyebrow = <p className="m-0 mb-3 text-xs font-bold tracking-[0.08em] uppercase text-[#0071ED]">2 · Courses and schools</p>;
   if (saved.status === "ready")
     return (
       <div className={box}>
+        {eyebrow}
         <AdmissionReport saved={saved} who={first} />
       </div>
     );
-  if (saved.status === "locked") return <UnlockForm token={token} first={first} saved={saved} />;
+  if (saved.status === "locked")
+    return (
+      <section className={`${box} text-[#002650]`} aria-labelledby="chances-title">
+        {eyebrow}
+        <h2 id="chances-title" className="m-0 font-['Fira_Sans',sans-serif] text-[22px] sm:text-[26px] font-bold">
+          {first}'s chances of admission
+        </h2>
+        <ul className="m-0 mt-3 p-0 list-none" aria-hidden="true">
+          {[0, 1, 2].map((i) => (
+            <li key={i} className="flex items-center justify-between gap-4 py-4 border-t border-[#EEF2F7] blur-[3px] select-none">
+              <span className="flex flex-col gap-2 min-w-0">
+                <span className="h-3.5 w-44 max-w-full rounded bg-[#C9D6E6]" />
+                <span className="h-3 w-60 max-w-full rounded bg-[#E1E8F1]" />
+              </span>
+              <span className="flex flex-col items-end gap-2">
+                <span className="h-4 w-20 rounded-full bg-[#DDEBDF]" />
+                <span className="h-3.5 w-10 rounded bg-[#C9D6E6]" />
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="m-0 mt-2 flex items-center gap-2 text-sm font-semibold text-[#6B4E00]">
+          <FiLock aria-hidden="true" /> Unlocks with the card at the top of this report
+        </p>
+      </section>
+    );
   return (
-    <p className={`${box} m-0 text-[15px] leading-relaxed text-[#002650]`}>
-      {saved.status === "noResults"
-        ? `Course recommendations appear once ${first} adds WAEC or JAMB results, or predicted results from school scores.`
-        : `${first} hasn't saved any courses yet. Tap a career above to see the courses ${first} can apply for.`}
-    </p>
+    <div className={box}>
+      {eyebrow}
+      <p className="m-0 text-[15px] leading-relaxed text-[#002650]">
+        {saved.status === "noResults"
+          ? `Course recommendations appear once ${first} adds WAEC or JAMB results, or predicted results from school scores.`
+          : `${first} hasn't saved any courses yet. Tap a career above to see the courses ${first} can apply for.`}
+      </p>
+    </div>
   );
 }
 
@@ -230,6 +292,11 @@ function ParentCourses({ token, career, report, first, unlocked, onBack }: { tok
   );
 }
 
+const PARENT_PLANS = [
+  { key: "QUARTERLY" as const, label: "3 months", price: "₦3,700", sub: "about ₦1,233 a month" },
+  { key: "YEARLY" as const, label: "Full year", price: "₦9,900", sub: "best value, saves ₦4,900" },
+];
+
 /**
  * "Unlock for <name>": the parent pays the student's Local plan on Paystack and comes back
  * to the same page. Used in the Admission report section and floating over locked courses.
@@ -241,6 +308,7 @@ function UnlockForm({
   counts,
   saved,
   floating = false,
+  top = false,
   onAlready,
 }: {
   token: string;
@@ -249,11 +317,15 @@ function UnlockForm({
   counts?: { top: number; others: number };
   saved?: SavedCourses;
   floating?: boolean;
+  /** First thing on the parent link when not paid (20 Dec 2026). */
+  top?: boolean;
   onAlready?: () => void;
 }) {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // 3 months or a full year, paid once (20 Dec 2026). Full year is the best value.
+  const [plan, setPlan] = useState<"QUARTERLY" | "YEARLY">("YEARLY");
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -261,7 +333,7 @@ function UnlockForm({
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Enter your email address for the receipt.");
     setBusy(true);
     try {
-      const r = await startParentUnlock(token, email.trim(), career);
+      const r = await startParentUnlock(token, email.trim(), career, plan);
       window.location.href = r.authorization_url;
     } catch (err) {
       if (errorCode(err) === "ALREADY_UNLOCKED") {
@@ -272,7 +344,9 @@ function UnlockForm({
     }
   };
 
-  const headline = counts
+  const headline = top
+    ? `See the universities ${first} can realistically get into`
+    : counts
     ? `We found ${counts.top} top ${counts.top === 1 ? "match" : "matches"}${counts.others ? ` and ${counts.others} more` : ""} for ${first}`
     : saved && saved.savedCount > 0
       ? `${first}'s Admission report is ready`
@@ -286,13 +360,30 @@ function UnlockForm({
         floating ? "shadow-[0_20px_48px_rgba(0,38,80,0.22)]" : ""
       }`}
     >
-      <h2 className="m-0 font-['Fira_Sans',sans-serif] text-[22px] leading-tight font-bold">{headline}</h2>
+      {top && <span className="self-start rounded-full bg-[#FEF6DD] px-2.5 py-1 text-xs font-bold tracking-[0.04em] text-[#6B4E00]">READY TO UNLOCK</span>}
+      <h2 className={`m-0 font-['Fira_Sans',sans-serif] ${top ? "text-[24px] sm:text-[28px]" : "text-[22px]"} leading-tight font-bold`}>{headline}</h2>
       <p className="m-0 text-[15px] leading-relaxed text-[#33669D]">
         Unlock to see which universities they are, {first}'s estimated chance at each and the year one cost, so you can plan the choice and the budget together.
       </p>
-      <p className="m-0 font-['Fira_Sans',sans-serif] text-[26px] font-bold">
-        {LOCAL_PRICE} <span className="text-[15px] font-medium text-[#33669D]">a month, {first}'s Local plan</span>
-      </p>
+      <div className="flex gap-2.5" role="radiogroup" aria-label="Choose a plan">
+        {PARENT_PLANS.map((o) => {
+          const on = plan === o.key;
+          return (
+            <button
+              key={o.key}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setPlan(o.key)}
+              className={`flex flex-1 flex-col gap-0.5 rounded-xl p-3 text-left ${on ? "border-2 border-[#004085] bg-[#F4F8FC]" : "border border-[#DBE4EE] bg-white"}`}
+            >
+              <span className="text-[13px] font-semibold text-[#33669D]">{o.label}</span>
+              <strong className="font-['Fira_Sans',sans-serif] text-[22px] text-[#002650]">{o.price}</strong>
+              <span className="text-xs text-[#33669D]">{o.sub}</span>
+            </button>
+          );
+        })}
+      </div>
       <label className="flex flex-col gap-1.5 text-sm font-semibold">
         Your email, for the receipt
         <input
@@ -311,7 +402,12 @@ function UnlockForm({
       <button type="submit" disabled={busy} className="h-[52px] rounded-xl bg-[#F6C648] text-[#002650] text-base font-bold disabled:opacity-60">
         {busy ? "Opening Paystack..." : `Unlock for ${first}`}
       </button>
-      <p className="m-0 text-[13px] leading-normal text-[#33669D] text-center">Paid securely with Paystack. It renews each month until cancelled, and your receipt goes to your email.</p>
+      <p className="m-0 text-[13px] leading-normal text-[#33669D] text-center">Pay by card, bank transfer or USSD with Paystack. One payment, no automatic renewal. The receipt goes to your email.</p>
+      {top && (
+        <a href="#personality-report" className="self-center text-sm font-semibold text-[#0071ED] no-underline">
+          Read the free personality report first ↓
+        </a>
+      )}
     </form>
   );
 }

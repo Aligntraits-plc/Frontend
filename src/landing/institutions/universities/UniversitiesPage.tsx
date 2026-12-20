@@ -1,6 +1,7 @@
 import { ArrowRight, Award, Ban, Lock, ListChecks, Scale, ShieldCheck, Signpost, Tag, Target, Users, Wallet } from 'lucide-react';
 import shared from '../../loan/components/loan/shared.module.css';
 import { SmartLink } from '../../components/ui/SmartLink';
+import { useSiteSettings } from '../../hooks/useSiteSettings';
 import { PageShell } from '../../finance/components/PageShell';
 import { CtaBandLink, FaqSection, PageHero, Pill, Steps } from '../../finance/components/Sections';
 import f from '../../finance/components/finance.module.css';
@@ -18,6 +19,7 @@ const GET_ICONS = [Target, Scale, ListChecks, Signpost, Users, Award];
 
 /** Institutions > For Universities, at /institutions/universities */
 export function UniversitiesPage() {
+  const { financesEnabled } = useSiteSettings();
   const href = pilotHref('university');
 
   return (
@@ -196,10 +198,12 @@ export function UniversitiesPage() {
               </h2>
               <p className={`${s.lead} ${s.onDarkMuted}`}>{OFFERS.p1}</p>
               <p className={`${s.lead} ${s.onDark}`}>{OFFERS.p2}</p>
-              <SmartLink href={LINKS.scholarships} className={s.goldLink}>
-                {OFFERS.link}
-                <ArrowRight size={16} />
-              </SmartLink>
+              {financesEnabled && (
+                <SmartLink href={LINKS.scholarships} className={s.goldLink}>
+                  {OFFERS.link}
+                  <ArrowRight size={16} />
+                </SmartLink>
+              )}
             </div>
             <div className={s.offerCard}>
               <div className={s.offerTop}>

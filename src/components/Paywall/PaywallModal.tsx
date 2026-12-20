@@ -10,12 +10,18 @@ import SchoolCodeDialog from "../Payment/SchoolCodeDialog";
 interface PaywallModalProps {
   onUnlocked: () => void;
   onClose?: () => void;
+  /** The heading names what the student was doing when the card opened (20 Dec 2026). */
+  title?: string;
+  /** The line under the heading. Defaults to the plan choice line. */
+  subtitle?: string;
 }
 
 const POLL_INTERVAL_MS = 4000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
 
-const PaywallModal = ({ onUnlocked, onClose }: PaywallModalProps) => {
+export const PAYWALL_SUBLINE = "Choose 3 months or a full year, or use the code from your school if it partners with AlignTraits.";
+
+const PaywallModal = ({ onUnlocked, onClose, title = "See your chance at every course", subtitle = PAYWALL_SUBLINE }: PaywallModalProps) => {
   const { user, setUser } = useAuth();
   const [loadingPlanId, setLoadingPlanId] = useState<string | null>(null);
   const [codeOpen, setCodeOpen] = useState(false);
@@ -119,8 +125,8 @@ const PaywallModal = ({ onUnlocked, onClose }: PaywallModalProps) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-3 sm:p-4">
-      <div className="bg-white rounded-2xl max-w-5xl w-full relative max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 bg-[#002650]/55 flex items-end sm:items-center justify-center z-50 sm:p-4">
+      <div role="dialog" aria-modal="true" aria-label={title} className="bg-white rounded-t-[20px] sm:rounded-2xl max-w-5xl w-full relative max-h-[92vh] overflow-y-auto pb-[env(safe-area-inset-bottom)]">
         {onClose && !awaitingPayment && (
           <button
             onClick={onClose}
@@ -131,10 +137,9 @@ const PaywallModal = ({ onUnlocked, onClose }: PaywallModalProps) => {
         )}
 
         {/* Header – matches second image */}
-        <div className="pt-8 pb-2 text-center px-6">
-          <h2 className="text-xl md:text-2xl font-bold text-[#1C1C1C]">
-            Get instant access to your results
-          </h2>
+        <div className="pt-8 pb-2 text-center px-6 sm:px-12">
+          <h2 className="text-xl md:text-[28px] md:leading-tight font-bold text-[#101828]">{title}</h2>
+          <p className="mx-auto mt-2 max-w-[540px] text-[15px] leading-relaxed text-[#475467] md:text-base">{subtitle}</p>
         </div>
 
         {awaitingPayment ? (

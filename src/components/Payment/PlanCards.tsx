@@ -4,7 +4,7 @@ import { PLAN_LIST, SCHOOL_PLAN, type PlanDetail } from "../../data/planData";
 import s from "./PlanCards.module.css";
 
 interface PlanCardsProps {
-  /** Starts payment for a monthly plan. */
+  /** Starts payment for a plan (3 months or a full year). */
   onSelectPlan: (planKey: string) => void;
   /** Opens the school code step. */
   onProvideCode: () => void;
@@ -15,7 +15,7 @@ interface PlanCardsProps {
   plans?: PlanDetail[];
 }
 
-// The two monthly plans plus the School card, used on the plan page, in the
+// The two plans (3 months, Full year) plus the School card, used on the plan page, in the
 // dashboard's Subscription tab and in the paywall pop-up.
 export default function PlanCards({
   onSelectPlan,
@@ -36,11 +36,11 @@ export default function PlanCards({
             <article
               key={plan.planKey}
               className={[s.card, plan.highlighted ? s.featured : "", isCurrent ? s.current : ""].join(" ")}
-              aria-label={`${plan.title}, ${plan.nairaPrice} per month`}
+              aria-label={`${plan.title}, ${plan.nairaPrice} ${plan.per || "per month"}`}
             >
               <span className={s.label}>{plan.label}</span>
               <h3 className={s.title}>{plan.title}</h3>
-              <p className={s.tier}>{plan.tier}</p>
+              <p className={s.tier}>{plan.subtitle || plan.tier}</p>
               <div className={s.divider} />
               <ul className={s.benefits}>
                 {plan.benefits.map((benefit) => (
@@ -52,8 +52,11 @@ export default function PlanCards({
               </ul>
               <div className={s.price}>
                 <span className={s.amount}>{plan.nairaPrice}</span>
-                <span className={s.per}>per month · {plan.dollarPrice}</span>
+                <span className={s.per}>
+                  {plan.per || "per month"} · {plan.dollarPrice}
+                </span>
               </div>
+              {plan.note && <p className={s.note}>{plan.note}</p>}
               <button
                 type="button"
                 className={s.button}
@@ -65,7 +68,7 @@ export default function PlanCards({
                 ) : isCurrent ? (
                   "Your current plan"
                 ) : (
-                  `Choose ${plan.tier}`
+                  plan.choose || `Choose ${plan.tier}`
                 )}
               </button>
             </article>
@@ -96,6 +99,7 @@ export default function PlanCards({
           </button>
         </article>
       </div>
+      <p className={s.methods}>Paid securely with Paystack: card, bank transfer or USSD.</p>
     </div>
   );
 }

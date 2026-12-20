@@ -3,6 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import { useId, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { NAV, NAV_CTA, NAV_LOGIN } from '../data/landing-content.ts';
+import { useSiteSettings } from '../hooks/useSiteSettings.ts';
 import type { LinkItem } from '../data/types.ts';
 import { useActiveRoute } from '../hooks/useActiveRoute.ts';
 import { useDrawerA11y } from '../hooks/useDrawerA11y.ts';
@@ -85,6 +86,7 @@ function DrawerGroup({ label, items, onNavigate }: DrawerGroupProps) {
 export function MobileNavDrawer({ open, onClose, toggleRef, id }: MobileNavDrawerProps) {
   const drawerRef = useRef<HTMLDivElement>(null);
   const isActive = useActiveRoute();
+  const { financesEnabled } = useSiteSettings();
   useDrawerA11y({ open, onClose, drawerRef, toggleRef });
 
   if (!open) return null;
@@ -97,7 +99,7 @@ export function MobileNavDrawer({ open, onClose, toggleRef, id }: MobileNavDrawe
     >
       <nav aria-label="Mobile" className="flex-1 overflow-y-auto overscroll-contain px-4 pt-2 sm:px-6">
         <ul>
-          {NAV.map((entry) =>
+          {(financesEnabled ? NAV : NAV.filter((entry) => entry.label !== 'Finances')).map((entry) =>
             entry.kind === 'menu' ? (
               <DrawerGroup key={entry.label} label={entry.label} items={entry.items} onNavigate={onClose} />
             ) : (

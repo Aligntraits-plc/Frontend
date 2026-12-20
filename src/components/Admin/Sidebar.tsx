@@ -1,6 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import { LuSchool } from "react-icons/lu";
-import { FiAward, FiBarChart2, FiBell, FiCheckSquare, FiGrid, FiKey, FiLogOut, FiMessageSquare, FiShare2, FiX } from "react-icons/fi";
+import { FiAward, FiBarChart2, FiBell, FiCheckSquare, FiGlobe, FiGrid, FiKey, FiLogOut, FiMessageSquare, FiShare2, FiX } from "react-icons/fi";
 import { PiTextAlignCenterFill } from "react-icons/pi";
 import { TbMoneybag } from "react-icons/tb";
 import { TiGroupOutline } from "react-icons/ti";
@@ -41,6 +41,7 @@ const SideBar = ({ open, setOpen }: { open: boolean; setOpen: React.Dispatch<Rea
     { to: "/admin/bulk-center", label: "Bulk center", icon: PiTextAlignCenterFill, roles: CONTENT_TEAM },
     { to: "/admin/data-management", label: "Data management", icon: FaDatabase, roles: PANEL },
     { to: "/admin/loans", label: "Loans", icon: TbMoneybag, roles: ADMINS },
+    { to: "/admin/website", label: "Website", icon: FiGlobe, roles: ADMINS },
     { to: "/admin/team", label: "Team", icon: FaUserFriends, roles: ["SUPER_ADMIN"] },
     { to: "/admin/accounts", label: "My account", icon: TiGroupOutline, roles: PANEL },
   ];

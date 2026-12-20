@@ -67,7 +67,7 @@ const AvailablePlans: React.FC = () => {
       <div className="mb-6">
         <h2 className="text-[20px] sm:text-2xl font-bold text-gray-900 mb-1">Choose your plan</h2>
         <p className="text-[14px] sm:text-base text-gray-600">
-          Pick a monthly plan, or use the code from your school if it partners with AlignTraits.
+          Choose 3 months or a full year, or use the code from your school if it partners with AlignTraits.
         </p>
       </div>
 

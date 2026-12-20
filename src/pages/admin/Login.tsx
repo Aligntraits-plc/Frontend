@@ -1,14 +1,12 @@
 import React, { useState } from "react";
 // import AdminAuth from "../../assets/admin/adminAuth.png";
-import Logo from "../../assets/logo.svg";
-import LogoTwo from "../../assets/image2.png";
 import { AiOutlineEye, AiOutlineEyeInvisible } from "react-icons/ai";
 import { LoginCredentials, AuthResponse } from "../../types/auth.types";
 import { adminLogin, setToken, getAdminDetails } from "../../services/auth.service";
 import BeatLoader from "react-spinners/BeatLoader";
-import { useNavigate, Navigate } from "react-router-dom";
+import { useNavigate, Navigate, Link } from "react-router-dom";
 import { useAuth } from "../../contexts/useAuth";
-import { IoIosStar } from "react-icons/io";
+import AuthShell, { authButton, authInput, authLabel, authLead, authTitle } from "../../components/auth/AuthShell";
 import { toast } from "react-toastify";
 
 
@@ -114,127 +112,87 @@ const { token, setToken: setSessionToken } = useAuth()
   })();
 
   if (token == undefined || signedInRole === "COUNSELLOR" || signedInRole === "UNIVERSITY") {
-     return (
-    <div className="flex h-screen p-0 m-0 w-full ">
-      <div className="w-full h-screen p-5 lg:p-10  md:basis-[50%] space-y-14 relative">
-        <div className="flex justify-between  w-full p-0">
-          <img src={Logo} alt="" className="p-0 w-40" />
-          {/* <h2 className="text-[#999999] text-[14px]">
-            Not an admin?{" "}
-            <span className="text-[#004085] font-[400]">Create an account</span>
-          </h2> */}
+    // Layout and words agreed 20 December 2026: the same split layout as the portal sign in pages.
+    return (
+      <AuthShell
+        eyebrow="ALIGNTRAITS TEAM"
+        headline="Keep the data families rely on accurate"
+        sub="Schools, courses, requirements and partners. Access is restricted to authorised staff."
+        points={["Confidential: student data stays inside the admin panel", "Changes are recorded and traceable"]}
+        foot="Restricted area"
+      >
+        <div className="flex flex-col gap-1.5">
+          <h2 className={authTitle}>Team sign in</h2>
+          <p className={authLead}>For AlignTraits staff only. Every change is recorded with your name.</p>
         </div>
-        <div className="flex flex-col justify-center items-center space-y-7">
-          <div className="mx-auto space-y-4">
-            <h1 className="text-[30px] md:w-[80%] xl:w-[70%] mx-auto leading-[40px]">
-              Access is restricted to authorized personnel only
-            </h1>
-            <p className="text-[16px] md:w-[80%] xl:w-[70%] mx-auto text-[#737373]">
-              By logging in, you agree to uphold strict confidentiality
-              regarding all data you access, changes are recorded and traceable.
+        <form className="flex flex-col gap-[18px]" onSubmit={(e) => handleSubmit(e)} noValidate>
+          <label className={authLabel}>
+            Work email
+            <input
+              id="email"
+              type="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              required
+              aria-invalid={adminError ? true : undefined}
+              className={`${authInput} ${adminError ? "border-[#FDA29B]" : ""}`}
+              placeholder="name@aligntraits.com"
+              value={credentials.email}
+              onChange={(e) => setCredentials({ ...credentials, email: e.target.value })}
+            />
+          </label>
+          {adminError && (
+            <p role="alert" className="m-0 -mt-2 text-sm text-[#B42318]">
+              {adminError}
             </p>
-          </div>
-
-          <form
-            className="md:w-[80%] xl:w-[70%] space-y-4 lg:space-y-4"
-            onSubmit={(e) => handleSubmit(e)}
-          >
-            <div className="space-y-2">
-              <label htmlFor="email" className="text-[14px] text-[#00162F]">
-                Email*
-              </label>
-              <input
-                id="email"
-                type="email"
-                required
-                className={`w-full h-[44px] rounded-md focus:outline-none border ${adminError ? "border-[#FDA29B]" : "border-[#D0D5DD]"} px-3 py-2 text-[14px]`}
-                placeholder="Email"
-                value={credentials.email}
-                onChange={(e) =>
-                  setCredentials({ ...credentials, email: e.target.value })
-                }
-              />
-              {adminError && (
-                <p className="text-[12px] text-red-500 rounded">{adminError}</p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <label htmlFor="password" className="text-[14px] text-[#00162F]">
-                Password*
-              </label>
-              <div className="relative">
+          )}
+          <div className="flex flex-col gap-1.5">
+            <label className={authLabel}>
+              Password
+              <span className="relative">
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   required
-                  className={`w-full h-[44px] rounded-md focus:outline-none border ${passwordError ? "border-[#FDA29B]" : "border-[#D0D5DD]"} px-3 py-2 text-[14px]`}
-                  placeholder="Enter your Password"
+                  aria-invalid={passwordError ? true : undefined}
+                  className={`${authInput} pr-12 ${passwordError ? "border-[#FDA29B]" : ""}`}
+                  placeholder="Your password"
                   value={credentials.password}
-                  onChange={(e) =>
-                    setCredentials({ ...credentials, password: e.target.value })
-                  }
+                  onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center text-[#33669D]"
                 >
-                  {showPassword ? (
-                    <AiOutlineEyeInvisible size={20} />
-                  ) : (
-                    <AiOutlineEye size={20} />
-                  )}
+                  {showPassword ? <AiOutlineEyeInvisible size={20} /> : <AiOutlineEye size={20} />}
                 </button>
-              </div>
-              {passwordError && (
-                <p className="text-[12px] text-red-500 rounded">{passwordError}</p>
-              )}
-            </div>
-
-
-            <button
-              type="submit"
-              disabled={isLoading || !isFormValid()}
-              className="w-full mx-auto flex justify-center py-2 px-4 bg-[#004085] hover:bg-blue-700 text-white rounded-md disabled:opacity-50"
-            >
-              {isLoading ? <BeatLoader /> : "LOGIN"}
-            </button>
-            <p onClick={() => navigate("/admin/forgot-password")} className="text-[#999999] text-[14px] text-center cursor-pointer hover:underline hover:text-blue-600 transition-colors">Forgot password?</p>
-          </form>
-
-          <div className="flex justify-between absolute bottom-[20px] xl:w-[90%]">
-            <p className="text-[#999999] text-[14px]">© Aligntraits 2025</p>
-
-            <p className="text-[#999999] text-[14px]">© Aligntraits 2025</p>
+              </span>
+            </label>
+            {passwordError && (
+              <p role="alert" className="m-0 text-sm text-[#B42318]">
+                {passwordError}
+              </p>
+            )}
+            <Link to="/admin/forgot-password" className="self-end text-sm font-semibold text-[#0071ED] no-underline hover:underline">
+              Forgot password?
+            </Link>
           </div>
-        </div>
-      </div>
-      <div className="hidden md:flex w-full basis-[50%] bg-[#E6ECF3] flex-col pl-[20px] relative overflow-hidden">
-        {/* <img src={AdminAuth} alt="" className="h-screen w-full" /> */}
-        <p className="text-[#00162F] font-medium text-[16px] font-medium p-[30px]">
-          AlignTraits has revolutionized the way learning and development are structured. 
-          Our platform empowers individuals and organizations with tailored educational pathways, 
-          fostering growth and career success.
+          <button type="submit" disabled={isLoading || !isFormValid()} className={authButton}>
+            {isLoading ? <BeatLoader size={8} color="#ffffff" /> : "Sign in"}
+          </button>
+        </form>
+        <p className="m-0 text-[13px] leading-normal text-center text-[#33669D]">
+          Not staff?{" "}
+          <Link to="/login" className="text-[#0071ED] underline">
+            Student sign in
+          </Link>
         </p>
-        <div className="flex justify-between items-center px-[30px] relative">
-          <div>
-            <p className="text-[#00162F] text-[16px] font-medium">— Oluwaseun Sokeye</p>
-            <p className="text-[#999999] text-[16px] font-medium">Co-Founder, Aligntraits</p>
-          </div>
-
-          <div className="flex h-15 w-15 gap-1">
-            {[1, 2, 3, 4, 5].map((elem) => <IoIosStar className="text-[#F6C648]" key={elem} />)}
-          </div>
-        </div>
-
-        <div className="mt-20 absolute right-[0px] bottom-[0px] w-[88%] max-w-[620px] rounded-tl-lg border-l-[4px] border-t-[4px] border-[#101828] pointer-events-none">
-          <img src={LogoTwo} alt="" className="w-full h-auto max-h-[450px] object-cover object-left-top rounded-tl-lg " />
-        </div>
-      </div>
-    </div>
-  );
+      </AuthShell>
+    );
   } else {
     return <Navigate to="/admin" />;
   }
- 
 }

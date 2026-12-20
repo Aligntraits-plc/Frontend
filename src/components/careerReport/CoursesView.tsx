@@ -365,7 +365,7 @@ export function SubscribePanel({ m, onSubscribe, onAskParent, onBack }: { m: Cou
       </ul>
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 pt-1">
         <button type="button" onClick={onSubscribe} className="inline-flex items-center justify-center h-[52px] px-6 rounded-xl bg-[#F6C648] text-[#002650] text-base font-bold hover:bg-[#F3B91A]">
-          Subscribe for {LOCAL_PRICE} a month
+          Subscribe from {LOCAL_PRICE}
         </button>
         <button type="button" onClick={onAskParent} className="bg-transparent text-[15px] font-semibold text-[#0071ED] hover:underline">
           Ask a parent to unlock it

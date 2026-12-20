@@ -149,8 +149,8 @@ export const waecGrade = (avg: number) =>
 
 export const getParentCourses = (token: string, career: string) =>
   withCode<CourseMatches>(api.get(`/reports/parent/${encodeURIComponent(token)}/courses`, { params: { career } }));
-export const startParentUnlock = (token: string, email: string, career?: string | null) =>
-  data<{ authorization_url: string; reference: string }>(api.post(`/reports/parent/${encodeURIComponent(token)}/unlock`, { email, career: career || undefined }));
+export const startParentUnlock = (token: string, email: string, career?: string | null, plan: "QUARTERLY" | "YEARLY" = "QUARTERLY") =>
+  data<{ authorization_url: string; reference: string }>(api.post(`/reports/parent/${encodeURIComponent(token)}/unlock`, { email, career: career || undefined, plan }));
 
 /* ---------------- Admin: admission data ---------------- */
 
@@ -239,3 +239,54 @@ export const saveCourse = (courseId: string, replace?: boolean) =>
 export const unsaveCourse = (courseId: string) => api.delete(`/career/course-page/${courseId}/save`);
 export const setFundingInterest = (courseId: string, type: FundingType, on: boolean) =>
   on ? api.post(`/career/course-page/${courseId}/funding`, { type }) : api.delete(`/career/course-page/${courseId}/funding`, { data: { type } });
+
+/* School tab, Explore courses (20 Dec 2026). */
+export type ExploreChance =
+  | { state: "locked" | "noResults" | "notFit" }
+  | { state: "ready"; tier: Tier; tierLabel: string; chance: number };
+export type ExploreItem = {
+  courseId: string;
+  title: string;
+  school: { id: string; name: string; initials: string; logo: string | null; type: string; state: string | null };
+  ranking: { label: string; source: string } | null;
+  yearOneCost: number | null;
+  partner: boolean;
+  saved: Tier | null;
+  chance: ExploreChance;
+};
+export type ExploreResult = {
+  total: number;
+  page: number;
+  pageSize: number;
+  sort: "chance" | "cost" | "ranking" | "name";
+  items: ExploreItem[];
+  access: { subscribed: boolean; results: "real" | "predicted" | null };
+  options: { fields: string[]; states: string[]; types: string[]; costs: number[] };
+};
+export type ExploreQuery = {
+  q?: string;
+  field?: string;
+  state?: string;
+  type?: string[];
+  maxCost?: number | null;
+  tier?: Tier[];
+  partner?: boolean;
+  sort?: string;
+  page?: number;
+};
+export const exploreCourses = (query: ExploreQuery) =>
+  data<ExploreResult>(
+    api.get(`/career/explore`, {
+      params: {
+        q: query.q || undefined,
+        field: query.field || undefined,
+        state: query.state || undefined,
+        type: query.type?.length ? query.type.join(",") : undefined,
+        maxCost: query.maxCost || undefined,
+        tier: query.tier?.length ? query.tier.join(",") : undefined,
+        partner: query.partner ? "true" : undefined,
+        sort: query.sort || undefined,
+        page: query.page || undefined,
+      },
+    }),
+  );

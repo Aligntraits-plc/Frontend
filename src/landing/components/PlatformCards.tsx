@@ -4,6 +4,7 @@ import type { LucideIcon } from 'lucide-react';
 import { PLATFORM } from '../data/landing-content.ts';
 import type { PlatformIcon } from '../data/types.ts';
 import { focusDark, pageColumn } from '../lib/styles.ts';
+import { useSiteSettings } from '../hooks/useSiteSettings.ts';
 import { SmartLink } from './ui/SmartLink.tsx';
 
 const ICONS: Record<PlatformIcon, LucideIcon> = {
@@ -14,6 +15,10 @@ const ICONS: Record<PlatformIcon, LucideIcon> = {
 };
 
 export function PlatformCards() {
+  const { financesEnabled } = useSiteSettings();
+  // Finances switched off in Admin, Website: three cards, one row of three on wide screens.
+  const cards = financesEnabled ? PLATFORM.cards : PLATFORM.cards.filter((card) => card.id !== 'finances');
+  const three = cards.length === 3;
   return (
     <section aria-labelledby="platform-heading" className="bg-at-ink text-white">
       <div className={cx(pageColumn, 'pb-14 pt-14 sm:pb-16 sm:pt-16 xl:pb-[112.3px] xl:pt-[112.7px]')}>
@@ -30,11 +35,11 @@ export function PlatformCards() {
           </p>
         </div>
 
-        <ul className="mt-8 grid gap-5 sm:mt-10 md:grid-cols-2 xl:mt-[54.6px] xl:gap-y-[20.3px]">
-          {PLATFORM.cards.map((card) => {
+        <ul className={cx('mt-8 grid gap-5 sm:mt-10 md:grid-cols-2 xl:mt-[54.6px] xl:gap-y-[20.3px]', three && 'lg:grid-cols-3')}>
+          {cards.map((card, i) => {
             const Icon = ICONS[card.icon];
             return (
-              <li key={card.id} className="flex">
+              <li key={card.id} className={cx('flex', three && i === 2 && 'md:col-span-2 lg:col-span-1')}>
                 <article className="flex w-full flex-col rounded-[20px] bg-at-panel p-6 ring-1 ring-white/10 sm:rounded-[24px] sm:p-[33px] sm:pb-[32.58px]">
                   <Icon size={24} strokeWidth={2} aria-hidden="true" className="text-at-amber" />
                   <h3 className="mt-5 font-at-head text-[24px] font-semibold leading-[1.4]">{card.title}</h3>

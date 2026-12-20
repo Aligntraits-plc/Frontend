@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { User, X } from "lucide-react";
+import { Plus, Trash2, User, X } from "lucide-react";
 import { useAuth } from "../../../contexts/useAuth";
 import { fieldErrors, getStudentSettings, saveStudentProfile, type ProfileInput, type StudentSettings } from "../../../services/settings";
 import { Field, Loading, Problem, SaveStatus, Section, SettingsPage, Toggle } from "../../../components/profile-settings/parts";
@@ -29,6 +29,8 @@ export default function ProfileSettings() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [failed, setFailed] = useState(false);
   const [schoolOpen, setSchoolOpen] = useState(false);
+  // Parents and guardians (20 Dec 2026): a second one is optional, up to two in all.
+  const [secondOpen, setSecondOpen] = useState(false);
   const formRef = useRef<ProfileInput | null>(null);
   formRef.current = form;
 
@@ -38,7 +40,17 @@ export default function ProfileSettings() {
       .then((d) => {
         setData(d);
         const { email: _e, emailVerified: _v, ...rest } = d.profile;
-        setForm({ ...rest, phone: prettyPhone(rest.phone), guardianPhone: prettyPhone(rest.guardianPhone) });
+        setForm({
+          ...rest,
+          guardianEmail: rest.guardianEmail ?? "",
+          guardian2Name: rest.guardian2Name ?? "",
+          guardian2Relation: rest.guardian2Relation ?? "",
+          guardian2Email: rest.guardian2Email ?? "",
+          phone: prettyPhone(rest.phone),
+          guardianPhone: prettyPhone(rest.guardianPhone),
+          guardian2Phone: prettyPhone(rest.guardian2Phone ?? ""),
+        });
+        setSecondOpen(!!(rest.guardian2Name || rest.guardian2Phone || rest.guardian2Email));
       })
       .catch(() => setFailed(true));
   };
@@ -68,7 +80,23 @@ export default function ProfileSettings() {
     setForm((f) => (f ? { ...f, [key]: value } : f));
     mark();
   };
+  const removeSecond = () => {
+    setForm((f) => (f ? { ...f, guardian2Name: "", guardian2Relation: "", guardian2Phone: "", guardian2Email: "" } : f));
+    setSecondOpen(false);
+    mark();
+  };
   const refreshSchool = () => getStudentSettings().then((d) => setData(d)).catch(() => undefined);
+
+  // From the dashboard card "Add in settings": go to Parents and guardians, email box ready.
+  useEffect(() => {
+    if (!form || window.location.hash !== "#parents") return;
+    const t = setTimeout(() => {
+      document.getElementById("parents")?.scrollIntoView({ block: "start" });
+      (document.getElementById("pf-guardianEmail") as HTMLInputElement | null)?.focus({ preventScroll: true });
+    }, 100);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [!!form]);
 
   useEffect(() => {
     if (!schoolOpen) return;
@@ -184,18 +212,55 @@ export default function ProfileSettings() {
             </div>
           </Section>
 
-          <Section title="Parent or guardian" desc="The person you share your parent report with.">
-            <div className={`${s.grid} ${s.cols3}`}>
-              <Field id="pf-guardianName" label="Full name" error={errors.guardianName}>
-                {input("guardianName", { autoComplete: "off" })}
-              </Field>
-              <Field id="pf-guardianRelation" label="Relationship" error={errors.guardianRelation}>
-                {select("guardianRelation", opts.relations, "Choose")}
-              </Field>
-              <Field id="pf-guardianPhone" label="Phone number" error={errors.guardianPhone}>
-                {input("guardianPhone", { type: "tel", inputMode: "tel", autoComplete: "off", placeholder: "0802 441 7720" })}
-              </Field>
+          <div id="parents" className="scroll-mt-24" />
+          <Section title="Parents and guardians" desc="The people you share your parent report with. Add up to two.">
+            <div className={s.guardian}>
+              <p className={s.guardianTitle}>Parent or guardian 1</p>
+              <div className={`${s.grid} ${s.cols2} ${s.guardianGrid}`}>
+                <Field id="pf-guardianName" label="Full name" error={errors.guardianName}>
+                  {input("guardianName", { autoComplete: "off" })}
+                </Field>
+                <Field id="pf-guardianRelation" label="Relationship" error={errors.guardianRelation}>
+                  {select("guardianRelation", opts.relations, "Choose")}
+                </Field>
+                <Field id="pf-guardianPhone" label="Phone number" error={errors.guardianPhone}>
+                  {input("guardianPhone", { type: "tel", inputMode: "tel", autoComplete: "off", placeholder: "0802 441 7720" })}
+                </Field>
+                <Field id="pf-guardianEmail" label="Email address" error={errors.guardianEmail} hint="Optional. We send the parent report and payment receipts here when you share them. Never used for adverts.">
+                  {input("guardianEmail", { type: "email", inputMode: "email", autoComplete: "off", autoCapitalize: "none", placeholder: "parent@example.com" })}
+                </Field>
+              </div>
             </div>
+            {secondOpen && (
+              <div className={s.guardian}>
+                <div className={s.guardianHead}>
+                  <p className={s.guardianTitle}>Parent or guardian 2</p>
+                  <button type="button" className={s.guardianRemove} onClick={removeSecond}>
+                    <Trash2 size={18} aria-hidden="true" />
+                    Remove
+                  </button>
+                </div>
+                <div className={`${s.grid} ${s.cols2} ${s.guardianGrid}`}>
+                  <Field id="pf-guardian2Name" label="Full name" error={errors.guardian2Name}>
+                    {input("guardian2Name", { autoComplete: "off" })}
+                  </Field>
+                  <Field id="pf-guardian2Relation" label="Relationship" error={errors.guardian2Relation}>
+                    {select("guardian2Relation", opts.relations, "Choose")}
+                  </Field>
+                  <Field id="pf-guardian2Phone" label="Phone number" error={errors.guardian2Phone}>
+                    {input("guardian2Phone", { type: "tel", inputMode: "tel", autoComplete: "off", placeholder: "0803 555 0192" })}
+                  </Field>
+                  <Field id="pf-guardian2Email" label="Email address" error={errors.guardian2Email} hint="Optional. We send the parent report and payment receipts here when you share them. Never used for adverts.">
+                    {input("guardian2Email", { type: "email", inputMode: "email", autoComplete: "off", autoCapitalize: "none", placeholder: "parent@example.com" })}
+                  </Field>
+                </div>
+              </div>
+            )}
+            <button type="button" className={s.guardianAdd} onClick={() => setSecondOpen(true)} disabled={secondOpen}>
+              <Plus size={18} aria-hidden="true" />
+              Add another parent or guardian
+            </button>
+            {secondOpen && <p className={s.hint}>You can add up to two. Remove one to add someone else.</p>}
           </Section>
         </div>
       )}

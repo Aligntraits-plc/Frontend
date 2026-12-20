@@ -219,3 +219,22 @@
   outline: 3px solid #0071ed;
   outline-offset: 2px;
 }
+
+/* 20 Dec 2026: monthly cost and saving under the price, and how families can pay. */
+.note {
+  margin: 6px 0 0;
+  color: #027a48;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.featured .note {
+  color: #f6c648;
+}
+
+.methods {
+  margin: 16px 0 0;
+  color: #475467;
+  font-size: 14px;
+  text-align: center;
+}

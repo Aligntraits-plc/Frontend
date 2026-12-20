@@ -135,3 +135,16 @@
 .skeleton { background: linear-gradient(90deg, var(--at-mist), #fff, var(--at-mist)); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 22px; }
 @keyframes shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+/* "Add a parent or guardian" (20 Dec 2026) */
+.guardian { background: #ffffff; border: 1px solid var(--at-line, #dbe4ee); border-left: 4px solid #f6c648; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.guardianHead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.guardianTitle { margin: 0; font-family: 'Fira Sans', sans-serif; font-size: 19px; font-weight: 800; line-height: 1.25; color: #002650; }
+.guardianClose { width: 44px; height: 44px; margin: -10px -10px 0 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 10px; background: transparent; color: #002650; cursor: pointer; flex: none; }
+.guardianText { margin: 0; font-size: 15px; line-height: 1.55; color: #33669d; max-width: 640px; }
+.guardianActions { display: flex; gap: 10px; flex-wrap: wrap; }
+.guardianAdd, .guardianLaterBtn { flex: 1 1 140px; height: 46px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+.guardianAdd { background: #004085; color: #ffffff; border: 0; }
+.guardianLaterBtn { background: #ffffff; color: #004085; border: 1.5px solid #004085; }
+@media (min-width: 640px) { .guardianAdd, .guardianLaterBtn { flex: 0 0 auto; min-width: 160px; padding: 0 22px; } }
+.guardianClose:focus-visible, .guardianAdd:focus-visible, .guardianLaterBtn:focus-visible { outline: 3px solid rgba(0, 113, 237, 0.35); outline-offset: 2px; }

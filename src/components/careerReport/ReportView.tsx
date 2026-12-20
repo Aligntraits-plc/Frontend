@@ -29,6 +29,13 @@ type Props = {
   isolatePrint?: boolean;
   /** Printed after the careers: the Admission report or a QR code. */
   printExtra?: ReactNode;
+  /**
+   * Which part to show (20 Dec 2026, parent link order): "all" (default), only the careers,
+   * or only the personality report. Split parts are for the screen; print uses "all".
+   */
+  parts?: "all" | "careers" | "personality";
+  /** Small label above a split part, for example "1 · Career paths". */
+  eyebrow?: string;
 };
 
 /* On the student's page only the report prints. Every ancestor loses its positioning,
@@ -46,7 +53,32 @@ const listNames = (names: string[]) => (names.length <= 1 ? names[0] || "" : `${
 const h2 = "m-0 font-['Fira_Sans',sans-serif] text-[22px] sm:text-[26px] font-bold";
 const muted = "m-0 text-[15px] leading-relaxed text-[#33669D]";
 
-export default function ReportView({ report, student, onCareer, audience = "student", isolatePrint = true, printExtra }: Props) {
+const eyebrowClass = "m-0 text-xs font-bold tracking-[0.08em] uppercase text-[#0071ED]";
+
+export default function ReportView({ report, student, onCareer, audience = "student", isolatePrint = true, printExtra, parts = "all", eyebrow }: Props) {
+  if (parts === "careers")
+    return (
+      <article className="bg-white border border-[#DBE4EE] rounded-2xl px-5 py-8 sm:px-10 lg:px-14 sm:py-10 flex flex-col gap-4 text-[#002650]">
+        {eyebrow && <p className={eyebrowClass}>{eyebrow}</p>}
+        <Careers report={report} firstname={student.firstname} audience={audience} onCareer={onCareer} bare />
+      </article>
+    );
+  if (parts === "personality")
+    return (
+      <article className="bg-white border border-[#DBE4EE] rounded-2xl px-5 py-8 sm:px-10 lg:px-14 sm:py-12 flex flex-col gap-10 sm:gap-12 text-[#002650]">
+        {eyebrow && <p className={`${eyebrowClass} -mb-6 sm:-mb-8`}>{eyebrow}</p>}
+        <ReportHeader createdAt={report.createdAt} />
+        <Hero report={report} student={student} />
+        <Breakdown report={report} audience={audience} />
+        <WhoIs report={report} firstname={student.firstname} />
+        <StrengthsAndGrowth report={report} />
+        <NextSteps />
+        <p className="m-0 pt-6 border-t border-[#DBE4EE] text-[13px] leading-relaxed text-[#33669D]">
+          A starting point, not a fixed label. Personality is one part of a career decision; interests, skills and circumstances matter too. Course guidance is not an
+          offer of admission, and admission is never guaranteed.
+        </p>
+      </article>
+    );
   return (
     <article id="career-report" className="bg-white border border-[#DBE4EE] rounded-2xl px-5 py-8 sm:px-10 lg:px-14 sm:py-12 flex flex-col gap-10 sm:gap-12 text-[#002650]">
       {isolatePrint && <style>{ISOLATE_PRINT_CSS}</style>}
@@ -188,7 +220,7 @@ const GLARE_REPLAY_MS = 8000; // replay once if no career was tapped by then
  * The four careers. When they scroll into view a glare crosses each card (see careerReport.css),
  * and once more after 8 seconds if nothing was tapped. The best fit has a stronger border.
  */
-function Careers({ report, firstname, audience, onCareer }: { report: CareerReport; firstname: string; audience: "student" | "parent"; onCareer?: (key: string) => void }) {
+function Careers({ report, firstname, audience, onCareer, bare = false }: { report: CareerReport; firstname: string; audience: "student" | "parent"; onCareer?: (key: string) => void; bare?: boolean }) {
   const grid = useRef<HTMLDivElement>(null);
   const [glare, setGlare] = useState<0 | 1 | 2>(0);
 
@@ -212,7 +244,7 @@ function Careers({ report, firstname, audience, onCareer }: { report: CareerRepo
   }, [onCareer]);
 
   return (
-    <section className="flex flex-col gap-5 pt-10 border-t border-[#DBE4EE]" aria-labelledby="careers-title">
+    <section className={`flex flex-col gap-5 ${bare ? "" : "pt-10 border-t border-[#DBE4EE]"}`} aria-labelledby="careers-title">
       <div className="flex flex-col gap-1.5">
         <h2 id="careers-title" className={h2}>
           Careers worth exploring

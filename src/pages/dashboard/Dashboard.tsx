@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
-import { ArrowRight, Bookmark, CalendarPlus, Check, FileText, MapPin, Plus, School, Send, ShieldCheck, Star, Trash2 } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarPlus, Check, FileText, MapPin, Plus, School, Send, ShieldCheck, Star, Trash2, X } from "lucide-react";
 import { useAuth } from "../../contexts/useAuth";
 import {
   errorMessage,
@@ -126,6 +126,25 @@ export default function Dashboard() {
     }
   };
 
+  // "Add a parent or guardian" (20 Dec 2026): "Later" or the cross hides it for 7 days.
+  const GUARDIAN_LATER_KEY = "at.home.guardianLater";
+  const [guardianLater, setGuardianLater] = useState(() => {
+    try {
+      const at = Number(localStorage.getItem(GUARDIAN_LATER_KEY) || 0);
+      return at > 0 && Date.now() - at < 7 * 24 * 3600 * 1000;
+    } catch {
+      return false;
+    }
+  });
+  const laterGuardian = () => {
+    try {
+      localStorage.setItem(GUARDIAN_LATER_KEY, String(Date.now()));
+    } catch {
+      /* storage may be blocked */
+    }
+    setGuardianLater(true);
+  };
+
   const dismissNotice = async () => {
     try {
       await schoolNoticeSeen();
@@ -186,6 +205,28 @@ export default function Dashboard() {
             Got it
           </button>
         </div>
+      )}
+
+      {home.guardianPrompt && !guardianLater && (
+        <section className={h.guardian} aria-labelledby="guardian-prompt">
+          <div className={h.guardianHead}>
+            <h2 id="guardian-prompt" className={h.guardianTitle}>
+              Add a parent or guardian
+            </h2>
+            <button type="button" className={h.guardianClose} onClick={laterGuardian} aria-label="Hide for now">
+              <X size={20} aria-hidden="true" />
+            </button>
+          </div>
+          <p className={h.guardianText}>Add their email so you can send them your Admission report in one tap, and so they get your payment receipts.</p>
+          <div className={h.guardianActions}>
+            <Link to="/dashboard/settings/profile#parents" className={h.guardianAdd}>
+              Add in settings
+            </Link>
+            <button type="button" className={h.guardianLaterBtn} onClick={laterGuardian}>
+              Later
+            </button>
+          </div>
+        </section>
       )}
 
       {/* Next step and path */}

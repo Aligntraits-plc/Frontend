@@ -6,6 +6,7 @@ import { NAV, NAV_CTA, NAV_LOGIN } from '../data/landing-content.ts';
 import { ROUTES } from '../data/routes.ts';
 import type { LinkItem } from '../data/types.ts';
 import { useActiveRoute } from '../hooks/useActiveRoute.ts';
+import { useSiteSettings } from '../hooks/useSiteSettings.ts';
 import { focusLight } from '../lib/styles.ts';
 import { MobileNavDrawer } from './MobileNavDrawer.tsx';
 import { SmartLink } from './ui/SmartLink.tsx';
@@ -39,6 +40,17 @@ const GAP_BY_LABEL: Record<string, string> = {
   Institutions: gapBefore.institutions,
   Finances: gapBefore.finances,
 };
+
+/*
+  With Finances switched off in Admin, Website (20 Dec 2026): the three menus spread
+  evenly over the space Finances used, so Students, Login and the button keep their places.
+*/
+const GAP_NO_FINANCES: Record<string, string> = {
+  Students: '',
+  Community: 'ml-7 xl:ml-[117px]',
+  Institutions: 'ml-7 xl:ml-[117px]',
+};
+const LOGIN_GAP_NO_FINANCES = 'ml-7 xl:ml-[117px]';
 
 interface DesktopDropdownProps {
   label: string;
@@ -130,6 +142,9 @@ function DesktopDropdown({ label, items, className }: DesktopDropdownProps) {
 
 export function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const { financesEnabled } = useSiteSettings();
+  const entries = financesEnabled ? NAV : NAV.filter((entry) => entry.label !== 'Finances');
+  const gaps = financesEnabled ? GAP_BY_LABEL : GAP_NO_FINANCES;
   const isActive = useActiveRoute();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const drawerId = useId();
@@ -153,20 +168,20 @@ export function Navbar() {
         </SmartLink>
 
         <nav aria-label="Main" className="hidden items-center lg:flex xl:pr-[17.3px]">
-          {NAV.map((entry) =>
+          {entries.map((entry) =>
             entry.kind === 'menu' ? (
               <DesktopDropdown
                 key={entry.label}
                 label={entry.label}
                 items={entry.items}
-                className={GAP_BY_LABEL[entry.label]}
+                className={gaps[entry.label]}
               />
             ) : (
               <SmartLink
                 key={entry.label}
                 href={entry.href}
                 aria-current={isActive(entry.href) ? 'page' : undefined}
-                className={cx(navItem, GAP_BY_LABEL[entry.label], isActive(entry.href) && navItemActive)}
+                className={cx(navItem, gaps[entry.label], isActive(entry.href) && navItemActive)}
               >
                 {entry.label}
               </SmartLink>
@@ -175,7 +190,7 @@ export function Navbar() {
           <SmartLink
             href={NAV_LOGIN.href}
             aria-current={isActive(NAV_LOGIN.href) ? 'page' : undefined}
-            className={cx(navItem, gapBefore.login, isActive(NAV_LOGIN.href) && navItemActive)}
+            className={cx(navItem, financesEnabled ? gapBefore.login : LOGIN_GAP_NO_FINANCES, isActive(NAV_LOGIN.href) && navItemActive)}
           >
             {NAV_LOGIN.label}
           </SmartLink>
