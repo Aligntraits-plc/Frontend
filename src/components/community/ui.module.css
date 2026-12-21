@@ -420,3 +420,14 @@
   background: var(--at-navy, #004085);
   color: #fff;
 }
+
+/* Ally, the AlignTraits AI assistant (21 Dec 2026): logo picture and an "AI assistant" tag. */
+.avatarAlly {
+  background: #ffffff;
+  border: 1px solid #dbe4ee;
+  box-sizing: border-box;
+}
+.tagAlly {
+  background: #fdf3d7;
+  color: #6b4a00;
+}

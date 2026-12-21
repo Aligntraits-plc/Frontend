@@ -18,6 +18,7 @@ import { useCommunity } from "./CommunityContext";
 import { refreshCommunitySummary } from "./summaryStore";
 import { Avatar, Composer, DayDivider, MessageText, msgTime, sameGroup, useStickToBottom } from "./ChatParts";
 import NameTag, { avatarClassFor } from "./NameTag";
+import { AllyMark } from "./AllyMark";
 import { Dialog, FlagAccountDialog, ReportDialog } from "./Dialogs";
 import { flagAccount, getFlagPower } from "../../services/growth";
 import { dayKey, dayMedium, timeLabel } from "./eventUtils";
@@ -565,14 +566,26 @@ function MessageItem({
         {grouped ? (
           <span className={c.gutterTime}>{msgTime(m.createdAt)}</span>
         ) : (
-          <Avatar initials={m.author.initials} staff={m.author.staff} extraClass={avatarClassFor(m.author.badge, m.author.staff)} />
+          m.author.ally ? (
+            <span className={`${ui.avatar} ${ui.avatarAlly}`} aria-hidden="true">
+              <AllyMark size={24} />
+            </span>
+          ) : (
+            <Avatar initials={m.author.initials} staff={m.author.staff} extraClass={avatarClassFor(m.author.badge, m.author.staff)} />
+          )
         )}
       </div>
       <div className={c.msgBody}>
         {!grouped && (
           <div className={c.msgHead}>
             <span className={c.name}>{m.author.name}</span>
-            <NameTag badge={m.author.badge} staff={m.author.staff} />
+            {m.author.ally ? (
+              <span className={`${ui.tag} ${ui.tagAlly}`} title="Ally is the AlignTraits AI assistant, not a person">
+                AI assistant
+              </span>
+            ) : (
+              <NameTag badge={m.author.badge} staff={m.author.staff} />
+            )}
             <span className={c.time}>{m.pending ? "Sending..." : msgTime(m.createdAt)}</span>
             {m.pinned && <span className={c.pinnedTag}>Pinned</span>}
           </div>

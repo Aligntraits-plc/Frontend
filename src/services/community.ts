@@ -10,7 +10,7 @@ export interface ChannelMessage {
   createdAt: string;
   pinned: boolean;
   mine: boolean;
-  author: { name: string; initials: string; staff: boolean; badge?: { kind: "team" | "ambassador" | "counsellor"; label: string } | null };
+  author: { name: string; initials: string; staff: boolean; badge?: { kind: "team" | "ambassador" | "counsellor"; label: string } | null; ally?: boolean };
   reactions: Reaction[];
 }
 
