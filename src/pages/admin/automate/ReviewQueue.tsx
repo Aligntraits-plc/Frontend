@@ -37,6 +37,7 @@ const SHORT: Record<FeatureKey, string> = {
   practiceCheck: "Practice questions",
   digest: "Digest",
   parentWeekly: "Parent email",
+  allyTeam: "Team messages",
 };
 const TONE: Record<FeatureKey, "blue" | "gold" | "green" | "grey"> = {
   dataCheck: "blue",
@@ -48,6 +49,7 @@ const TONE: Record<FeatureKey, "blue" | "gold" | "green" | "grey"> = {
   practiceCheck: "blue",
   digest: "grey",
   parentWeekly: "grey",
+  allyTeam: "blue",
 };
 const LABELS: Record<string, string> = {
   newValue: "New value",

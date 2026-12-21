@@ -839,10 +839,35 @@ function ReportsTab({ onCount }: { onCount: (n: number) => void }) {
 
 /* ----------------------------- Team inbox ----------------------------- */
 
+const REASON: Record<string, string> = {
+  payment: "payment",
+  refund: "refund",
+  account: "account",
+  wellbeing: "wellbeing",
+  safety: "safety",
+  complaint: "complaint",
+  unsure: "Ally not sure",
+  person: "asked for a person",
+  other: "other",
+};
+/* Ally's tag on a conversation (21 Dec 2026). */
+function AllyTag({ ally }: { ally: InboxThread["ally"] }) {
+  if (!ally) return null;
+  if (ally.status === "ally") return <span className="inline-flex rounded-full bg-[#EEF4FB] px-2.5 py-0.5 text-[12px] font-semibold text-[#004085]">Ally answered</span>;
+  return (
+    <span className={`inline-flex rounded-full px-2.5 py-0.5 text-[12px] font-semibold ${ally.urgent ? "bg-[#FEE4E2] text-[#B42318]" : "bg-[#FDF3D7] text-[#6B4A00]"}`}>
+      {ally.urgent ? "Urgent: " : "Needs the team: "}
+      {REASON[ally.reason || "other"] || ally.reason}
+    </span>
+  );
+}
+
 function InboxTab({ onUnread }: { onUnread: (n: number) => void }) {
+  const [params] = useSearchParams();
   const [threads, setThreads] = useState<InboxThread[] | null>(null);
   const [active, setActive] = useState<string | null>(null);
-  const [thread, setThread] = useState<{ id: string; student: InboxThread["student"]; messages: TeamMessage[] } | null>(null);
+  const [filter, setFilter] = useState<"team" | "ally" | "all">("all");
+  const [thread, setThread] = useState<{ id: string; student: InboxThread["student"]; messages: TeamMessage[]; ally?: InboxThread["ally"] } | null>(null);
   const [reply, setReply] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -853,6 +878,12 @@ function InboxTab({ onUnread }: { onUnread: (n: number) => void }) {
         onUnread(t.reduce((a, b) => a + b.unread, 0));
       })
       .catch((err) => toast.error(errorMessage(err)));
+  // Emails about a handover link straight to the conversation (?tab=inbox&thread=...).
+  useEffect(() => {
+    const t = params.get("thread");
+    if (t) open(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     loadThreads();
     const id = setInterval(loadThreads, 20000);
@@ -887,7 +918,12 @@ function InboxTab({ onUnread }: { onUnread: (n: number) => void }) {
     }
   };
 
-  const sorted = useMemo(() => threads || [], [threads]);
+  const sorted = useMemo(
+    () => (threads || []).filter((t) => (filter === "all" ? true : filter === "team" ? t.ally?.status === "team" : t.ally?.status === "ally")),
+    [threads, filter],
+  );
+  const teamCount = (threads || []).filter((t) => t.ally?.status === "team").length;
+  const allyCount = (threads || []).filter((t) => t.ally?.status === "ally").length;
 
   if (!threads)
     return (
@@ -905,6 +941,28 @@ function InboxTab({ onUnread }: { onUnread: (n: number) => void }) {
     );
 
   return (
+    <div className="flex flex-col gap-4">
+    {(teamCount > 0 || allyCount > 0) && (
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ["team", `Needs the team ${teamCount}`],
+            ["ally", `Ally answered ${allyCount}`],
+            ["all", "All"],
+          ] as const
+        ).map(([k, label]) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={filter === k}
+            onClick={() => setFilter(k)}
+            className={`inline-flex min-h-[40px] items-center rounded-full border px-3.5 text-[14px] font-semibold ${filter === k ? "border-[#004085] bg-[#004085] text-white" : "border-[#DBE4EE] bg-white text-[#344054]"}`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+    )}
     <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
       <ul className={`divide-y divide-[#EAECF0] overflow-hidden rounded-2xl border border-[#EAECF0] bg-white ${active ? "hidden lg:block" : ""}`}>
         {sorted.map((t) => (
@@ -917,8 +975,13 @@ function InboxTab({ onUnread }: { onUnread: (n: number) => void }) {
                   {t.unread > 0 && <span className="rounded-full bg-[#F6C648] px-2 text-[12px] font-bold text-[#002650]">{t.unread}</span>}
                 </span>
                 <span className="block truncate text-[13px] text-[#667085]">
-                  {t.lastMessage ? `${t.lastMessage.fromStaff ? "You: " : ""}${t.lastMessage.body}` : ""}
+                  {t.lastMessage ? `${t.lastMessage.fromStaff ? "Team: " : ""}${t.lastMessage.body}` : ""}
                 </span>
+                {t.ally && (
+                  <span className="mt-1 block">
+                    <AllyTag ally={t.ally} />
+                  </span>
+                )}
               </span>
             </button>
           </li>
@@ -940,6 +1003,11 @@ function InboxTab({ onUnread }: { onUnread: (n: number) => void }) {
                 </p>
               </div>
             )}
+            {thread?.ally && (
+              <span className="ml-auto shrink-0">
+                <AllyTag ally={thread.ally} />
+              </span>
+            )}
           </div>
           <ul className="flex max-h-[520px] flex-1 flex-col gap-3 overflow-y-auto p-4">
             {!thread ? (
@@ -948,9 +1016,12 @@ function InboxTab({ onUnread }: { onUnread: (n: number) => void }) {
               </li>
             ) : (
               thread.messages.map((m) => (
-                <li key={m.id} className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.fromStaff ? "self-end bg-[#004085] text-white" : "self-start bg-[#F2F4F7] text-[#101828]"}`}>
-                  <p className={`text-[12px] ${m.fromStaff ? "text-[#CCD9E7]" : "text-[#667085]"}`}>
-                    {m.author.name} · {when(m.createdAt)}
+                <li
+                  key={m.id}
+                  className={`max-w-[85%] rounded-2xl px-4 py-2 ${m.author.ally ? "self-end border border-[#F6E3A8] bg-[#FFFBF0] text-[#1C1C1C]" : m.fromStaff ? "self-end bg-[#004085] text-white" : "self-start bg-[#F2F4F7] text-[#101828]"}`}
+                >
+                  <p className={`text-[12px] ${m.author.ally ? "text-[#6B4A00]" : m.fromStaff ? "text-[#CCD9E7]" : "text-[#667085]"}`}>
+                    {m.author.ally ? "Ally · AI assistant" : m.author.name} · {when(m.createdAt)}
                   </p>
                   <p className="whitespace-pre-wrap break-words text-[14px]">{m.body}</p>
                 </li>
@@ -973,6 +1044,7 @@ function InboxTab({ onUnread }: { onUnread: (n: number) => void }) {
           <p className="px-4 pb-3 text-[12px] text-[#667085]">The student gets an email if they're not on the page. Every admin can see this conversation.</p>
         </section>
       )}
+    </div>
     </div>
   );
 }

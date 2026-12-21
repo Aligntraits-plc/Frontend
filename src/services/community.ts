@@ -76,7 +76,7 @@ export interface TeamMessage {
   body: string;
   createdAt: string;
   fromStaff: boolean;
-  author: { name: string; initials: string };
+  author: { name: string; initials: string; ally?: boolean };
 }
 
 export interface CommunitySummaryUnread {
@@ -137,7 +137,11 @@ export const getTeamMessages = async (after?: string) =>
   (await api.get("/community/team/messages", { params: after ? { after } : {} })).data.data as {
     messages: TeamMessage[];
     serverTime: string;
+    /** Ally in team messages (21 Dec 2026): on, and whether the conversation is with a person now. */
+    ally?: { on: boolean; withTeam: boolean };
   };
+
+export const askForPerson = async () => (await api.post("/community/team/person")).data as { data: { already: boolean }; message: string };
 
 export const postTeamMessage = async (body: string) =>
   (await api.post("/community/team/messages", { body })).data.data as TeamMessage;
@@ -188,6 +192,8 @@ export interface InboxThread {
   lastMessage: { body: string; fromStaff: boolean; createdAt: string } | null;
   lastMessageAt: string;
   unread: number;
+  /** Ally's tag: "team" = needs a person (with the reason), "ally" = Ally answered. */
+  ally?: { status: "ally" | "team"; reason: string | null; urgent: boolean } | null;
 }
 
 export const adminGetEvents = async () => (await api.get("/community/admin/events")).data.data as CommunityEvent[];
@@ -219,6 +225,7 @@ export const adminGetThread = async (id: string) =>
     id: string;
     student: InboxThread["student"];
     messages: TeamMessage[];
+    ally?: InboxThread["ally"];
   };
 export const adminReply = async (id: string, body: string) =>
   (await api.post(`/community/admin/inbox/${id}`, { body })).data.data as TeamMessage;

@@ -35,6 +35,8 @@ function FeatureRow({ f, enabled, busy, onToggle, onRun }: { f: AutomationFeatur
   const usingClaude = enabled && f.on;
   const stat = !f.on
     ? "Off this month"
+    : f.event
+    ? `${f.month.answered || 0} answered, ${f.month.handedOver || 0} handed over · ${usd(f.month.cost)}`
     : [f.drafts ? `${f.month.drafts} ${f.month.drafts === 1 ? "draft" : "drafts"}${f.month.approved ? `, ${f.month.approved} approved` : ""}` : `${f.month.items} ${f.key === "parentWeekly" ? "emails" : "posts"}`, usd(f.month.cost)].join(" · ");
   return (
     <div className="grid grid-cols-1 gap-3 border-t border-[#EAECF0] px-4 py-4 sm:px-5 lg:grid-cols-[minmax(0,1fr)_220px_200px_56px] lg:items-center lg:gap-5">
@@ -60,7 +62,7 @@ function FeatureRow({ f, enabled, busy, onToggle, onRun }: { f: AutomationFeatur
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {usingClaude ? <Pill tone="blue">Claude</Pill> : <Pill>Default mode</Pill>}
-        {f.on && (enabled || f.hasDefault) && (
+        {f.on && !f.event && (enabled || f.hasDefault) && (
           <button type="button" onClick={onRun} className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 text-[13px] font-semibold text-[#004085] hover:bg-[#EEF4FF] lg:min-h-0 lg:py-1">
             <FiRefreshCw size={14} aria-hidden="true" />
             Run now
@@ -130,6 +132,7 @@ export default function AutomateTab({ onWaiting }: { onWaiting?: (n: number) => 
   const maxSpend = spendRows[0]?.month.cost || 1;
   const upcoming = data.features
     .filter((f) => f.on && (s.enabled || f.hasDefault))
+    .filter((f) => f.cron)
     .map((f) => ({ f, at: nextRun(f.cron) }))
     .filter((x) => x.at)
     .sort((a, b) => (a.at as Date).getTime() - (b.at as Date).getTime())

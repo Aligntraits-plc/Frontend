@@ -11,7 +11,8 @@ export type FeatureKey =
   | "scholarships"
   | "allyChannels"
   | "parentWeekly"
-  | "practiceCheck";
+  | "practiceCheck"
+  | "allyTeam";
 
 export type AutomationFeature = {
   key: FeatureKey;
@@ -21,10 +22,12 @@ export type AutomationFeature = {
   what: string;
   whenOff: string;
   drafts: boolean;
+  /** Runs when something happens (a student's message), not on a schedule: no Run now. */
+  event?: boolean;
   hasDefault: boolean;
   on: boolean;
   auto: boolean;
-  month: { runs: number; cost: number; items: number; drafts: number; approved: number };
+  month: { runs: number; cost: number; items: number; drafts: number; approved: number; answered?: number; handedOver?: number };
   lastRun: { at: string; status: "running" | "done" | "failed" | "stopped"; error: string | null; mode: "claude" | "default" } | null;
   waiting: number;
 };

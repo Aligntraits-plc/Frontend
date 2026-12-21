@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowDown, ArrowLeft, Lock, MessageCircle } from "lucide-react";
-import { errorMessage, getTeamMessages, postTeamMessage, type TeamMessage } from "../../services/community";
+import { askForPerson, errorMessage, getTeamMessages, postTeamMessage, type TeamMessage } from "../../services/community";
+import { AllyMark } from "./AllyMark";
 import { useCommunity } from "./CommunityContext";
 import { refreshCommunitySummary } from "./summaryStore";
 import { Avatar, Composer, DayDivider, MessageText, msgTime, sameGroup, useStickToBottom } from "./ChatParts";
@@ -19,6 +20,9 @@ export default function TeamChat() {
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState("");
+  // Ally, the AI assistant, answers first when Automate has it on (21 Dec 2026).
+  const [ally, setAlly] = useState<{ on: boolean; withTeam: boolean }>({ on: false, withTeam: false });
+  const [asking, setAsking] = useState(false);
   const newest = useRef("");
   const last = msgs[msgs.length - 1];
   const stick = useStickToBottom(last?.id ?? status);
@@ -28,6 +32,7 @@ export default function TeamChat() {
     getTeamMessages()
       .then((r) => {
         setMsgs(r.messages);
+        if (r.ally) setAlly(r.ally);
         newest.current = r.messages.length ? r.messages[r.messages.length - 1].createdAt : r.serverTime;
         setStatus("ready");
         refreshCommunitySummary();
@@ -44,7 +49,9 @@ export default function TeamChat() {
       if (document.visibilityState !== "visible") return;
       try {
         const r = await getTeamMessages(newest.current);
-        if (stopped || !r.messages.length) return;
+        if (stopped) return;
+        if (r.ally) setAlly(r.ally);
+        if (!r.messages.length) return;
         setMsgs((prev) => {
           const have = new Set(prev.map((m) => m.id));
           const fresh = r.messages.filter((m) => !have.has(m.id));
@@ -88,6 +95,29 @@ export default function TeamChat() {
     }
   };
 
+  const wantPerson = async () => {
+    setAsking(true);
+    setError("");
+    try {
+      await askForPerson();
+      setAlly((a) => ({ ...a, withTeam: true }));
+      const r = await getTeamMessages(newest.current);
+      if (r.messages.length) {
+        setMsgs((prev) => {
+          const have = new Set(prev.map((m) => m.id));
+          return [...prev, ...r.messages.filter((m) => !have.has(m.id))];
+        });
+        newest.current = r.messages[r.messages.length - 1].createdAt;
+      }
+    } catch (err) {
+      setError(errorMessage(err, "That didn't go through. Try again."));
+    } finally {
+      setAsking(false);
+    }
+  };
+  // The "I want a person" button sits under Ally's latest answer, while Ally is handling the conversation.
+  const lastAllyIdx = ally.on && !ally.withTeam && last?.author.ally ? msgs.length - 1 : -1;
+
   return (
     <div className={c.screen}>
       <header className={c.head}>
@@ -99,7 +129,7 @@ export default function TeamChat() {
         </span>
         <div className={c.headMain}>
           <h2 className={c.headTitle}>AlignTraits team</h2>
-          <p className={c.headDesc}>Usually replies within a day</p>
+          <p className={c.headDesc}>{ally.on ? "Ally replies in a minute · the team within a day" : "Usually replies within a day"}</p>
         </div>
       </header>
 
@@ -107,7 +137,11 @@ export default function TeamChat() {
         <div className={c.list} ref={stick.ref} onScroll={stick.onScroll} aria-live="polite" aria-relevant="additions">
           <div className={c.privacy}>
             <Lock size={16} aria-hidden="true" />
-            <span>Only you and the AlignTraits team can see this conversation. We'll never ask for your password or a payment here.</span>
+            <span>
+              {ally.on
+                ? "Ally, our AI assistant, replies first with quick answers. A person from the AlignTraits team reads every conversation. We'll never ask for your password or a payment here."
+                : "Only you and the AlignTraits team can see this conversation. We'll never ask for your password or a payment here."}
+            </span>
           </div>
 
           {status === "loading" ? (
@@ -147,6 +181,10 @@ export default function TeamChat() {
                     <div className={c.gutter}>
                       {grouped ? (
                         <span className={c.gutterTime}>{msgTime(m.createdAt)}</span>
+                      ) : m.author.ally ? (
+                        <span className={`${ui.avatar} ${ui.avatarAlly}`} aria-hidden="true">
+                          <AllyMark size={24} />
+                        </span>
                       ) : (
                         <Avatar initials={m.author.initials} staff={m.fromStaff} extraClass={m.fromStaff ? avatarClassFor(null, true) : ""} />
                       )}
@@ -155,11 +193,22 @@ export default function TeamChat() {
                       {!grouped && (
                         <div className={c.msgHead}>
                           <span className={c.name}>{m.fromStaff ? m.author.name : "You"}</span>
-                          {m.fromStaff && <NameTag staff />}
+                          {m.author.ally ? (
+                            <span className={`${ui.tag} ${ui.tagAlly}`} title="Ally is the AlignTraits AI assistant, not a person">
+                              AI assistant
+                            </span>
+                          ) : (
+                            m.fromStaff && <NameTag staff />
+                          )}
                           <span className={c.time}>{m.pending ? "Sending..." : msgTime(m.createdAt)}</span>
                         </div>
                       )}
                       <MessageText body={m.body} />
+                      {i === lastAllyIdx && (
+                        <button type="button" className={`${ui.secondary} ${c.personBtn}`} onClick={wantPerson} disabled={asking}>
+                          {asking ? "Asking the team..." : "I want a person"}
+                        </button>
+                      )}
                     </div>
                   </div>
                 </Fragment>
