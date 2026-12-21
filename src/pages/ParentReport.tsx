@@ -402,7 +402,7 @@ function UnlockForm({
       <button type="submit" disabled={busy} className="h-[52px] rounded-xl bg-[#F6C648] text-[#002650] text-base font-bold disabled:opacity-60">
         {busy ? "Opening Paystack..." : `Unlock for ${first}`}
       </button>
-      <p className="m-0 text-[13px] leading-normal text-[#33669D] text-center">Pay by card, bank transfer or USSD with Paystack. One payment, no automatic renewal. The receipt goes to your email.</p>
+      <p className="m-0 text-[13px] leading-normal text-[#33669D] text-center">Pay by card or bank transfer with Paystack. One payment, no automatic renewal. The receipt goes to your email.</p>
       {top && (
         <a href="#personality-report" className="self-center text-sm font-semibold text-[#0071ED] no-underline">
           Read the free personality report first ↓

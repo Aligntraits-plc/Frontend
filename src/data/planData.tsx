@@ -58,8 +58,8 @@ const GLOBAL_MONTHLY: PlanDetail = {
 };
 
 /*
-  The plans sold from 20 Dec 2026 (agreed design): one payment for a fixed time, by card,
-  bank transfer or USSD. Both include the same features; they differ only in time and saving.
+  The plans sold from 20 Dec 2026 (agreed design): one payment for a fixed time, by card or
+  bank transfer. Both include the same features; they differ only in time and saving.
   Prices MUST match PRICES in the backend (monthlyPaymentService.ts): QUARTERLY = 370000 kobo,
   YEARLY = 990000 kobo.
 */

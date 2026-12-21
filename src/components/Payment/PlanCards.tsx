@@ -99,7 +99,7 @@ export default function PlanCards({
           </button>
         </article>
       </div>
-      <p className={s.methods}>Paid securely with Paystack: card, bank transfer or USSD.</p>
+      <p className={s.methods}>Paid securely with Paystack: card or bank transfer.</p>
     </div>
   );
 }

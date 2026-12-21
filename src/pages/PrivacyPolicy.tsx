@@ -108,11 +108,6 @@ export default function PrivacyPolicy() {
                 <li><strong>Legal Authorities:</strong> When required to comply with law or enforce our Terms.</li>
                 <li><strong>Business Transfers:</strong> In the event of a merger, acquisition, or sale of assets.</li>
               </ul>
-              <div className="p-3 bg-green-50/50 rounded-lg border border-green-200/30">
-                <p className="text-sm sm:text-base leading-relaxed font-semibold text-green-800">
-                  We do not sell your personal information to third parties.
-                </p>
-              </div>
             </section>
 
             {/* 5. Data Retention */}
@@ -138,7 +133,7 @@ export default function PrivacyPolicy() {
                 <li>File a complaint with your local data protection authority.</li>
               </ul>
               <p className="text-sm sm:text-base leading-relaxed">
-                Requests can be made by contacting us at <a href="mailto:privacy@aligntraits.com" className="text-blue-600 hover:text-blue-800 underline">privacy@aligntraits.com</a>.
+                Requests can be made by contacting us at <a href="mailto:support@aligntraits.com" className="text-blue-600 hover:text-blue-800 underline">support@aligntraits.com</a>.
               </p>
             </section>
 

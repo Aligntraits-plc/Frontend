@@ -65,6 +65,7 @@ export default function TermsAndCondtion() {
                 <li>Eligibility assessments and psychometric evaluations.</li>
                 <li>Access to curated courses, training, and learning resources.</li>
                 <li>Career development insights and tools.</li>
+                <li>Funding options, including scholarships and awards, education loans from licensed lending partners, and the AlignTraits Income-Share Plan for eligible students.</li>
               </ul>
               <p className="text-sm sm:text-base leading-relaxed font-semibold text-amber-700">
                 Note: AlignTraits does not guarantee admission into educational institutions, employment opportunities, or certification acceptance by third parties.
@@ -185,8 +186,8 @@ export default function TermsAndCondtion() {
             <section>
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">14. Governing Law & Dispute Resolution</h2>
               <ul className="space-y-2 text-sm sm:text-base leading-relaxed list-disc pl-6">
-                <li>These Terms are governed by the laws of [Insert Jurisdiction].</li>
-                <li>Any disputes will be resolved through binding arbitration or the courts of [Insert Jurisdiction], unless prohibited by local law.</li>
+                <li>These Terms are governed by the laws of the Federal Republic of Nigeria.</li>
+                <li>Any disputes will be resolved through binding arbitration or the courts of Nigeria, unless prohibited by local law.</li>
                 <li>You agree to first attempt to resolve disputes informally by contacting us.</li>
               </ul>
             </section>
