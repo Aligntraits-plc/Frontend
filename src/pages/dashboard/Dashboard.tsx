@@ -20,6 +20,8 @@ import { googleCalendarUrl } from "../../components/community/eventUtils";
 import type { CommunityEvent } from "../../services/community";
 import h from "../../components/home/Home.module.css";
 import ShareDialog from "../../components/report/ShareDialog";
+import { ChangedTag, CourseChangedNote } from "../../components/careerReport/CourseChangedNote";
+import { getCourseChanges, type CourseChanges } from "../../services/careerReport";
 
 const TZ = "Africa/Lagos";
 const greeting = () => {
@@ -64,6 +66,7 @@ export default function Dashboard() {
   const [busy, setBusy] = useState<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [addCourse, setAddCourse] = useState("");
+  const [changes, setChanges] = useState<CourseChanges | null>(null);
 
   useEffect(() => {
     setPageDesc({ title: "Dashboard", desc: "" });
@@ -75,6 +78,10 @@ export default function Dashboard() {
       .catch((err) => setError(errorMessage(err, "We couldn't load your dashboard. Refresh to try again.")));
   useEffect(() => {
     load();
+    // Courses the student saved or was suggested that changed (22 Dec 2026). Quietly skipped if it fails.
+    getCourseChanges()
+      .then(setChanges)
+      .catch(() => undefined);
   }, []);
 
   const step = useMemo(() => (home ? nextStep(home) : null), [home]);
@@ -207,6 +214,18 @@ export default function Dashboard() {
         </div>
       )}
 
+      {changes && changes.count > 0 && (
+        <CourseChangedNote
+          title={changes.count === 1 ? "1 of your courses changed" : `${changes.count} of your courses changed`}
+          text={
+            changes.count === 1
+              ? `${changes.courses[0].school} updated details for ${changes.courses[0].title}, a course you saved or were suggested. Re-check your matches to see if anything moved.`
+              : "A university updated details for courses you saved or were suggested. Re-check your matches to see if anything moved."
+          }
+          onDismiss={() => setChanges(null)}
+        />
+      )}
+
       {home.guardianPrompt && !guardianLater && (
         <section className={h.guardian} aria-labelledby="guardian-prompt">
           <div className={h.guardianHead}>
@@ -266,6 +285,14 @@ export default function Dashboard() {
                   <div className={h.tierText}>
                     <p className={h.tierLabel}>{s.label}</p>
                     <p className={h.tierValue}>{s.item.school}</p>
+                    {(() => {
+                      const c = changes?.courses.find((x) => x.courseId === s.item!.courseId);
+                      return c ? (
+                        <span className="mt-1.5 block">
+                          <ChangedTag at={c.changedAt} />
+                        </span>
+                      ) : null;
+                    })()}
                   </div>
                   <Check size={18} aria-label="Saved" color="var(--at-gold)" />
                 </div>

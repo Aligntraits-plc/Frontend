@@ -11,8 +11,10 @@ import {
   type Automation,
   type Draft,
   type DraftList,
+  type DataKind,
   type FeatureKey,
 } from "../../../services/automation";
+import { approveLabel, DataPreview, EDIT_LABEL, editableFields, editsFor, editValue, KIND_LABEL, kindOf, SourceLabel } from "./DataDraft";
 import { errorMessage } from "../../../services/roles";
 import { Btn, Card, Empty, ErrorNote, Loading, Pill } from "../../../components/Admin/kit";
 import Switch from "./Switch";
@@ -24,7 +26,7 @@ import Switch from "./Switch";
 */
 const REVIEW_FEATURES: FeatureKey[] = ["dataCheck", "keyDates", "news", "scholarships", "unanswered", "allyChannels", "practiceCheck"];
 const WARN: Partial<Record<FeatureKey, { text: string; strong?: boolean }>> = {
-  dataCheck: { text: "Changes chances and costs students see. We recommend you keep reviewing these.", strong: true },
+  dataCheck: { text: "Only fees, course page links and rankings can go live on their own. Requirement, cut-off, new course and new university drafts always wait for a person.", strong: true },
   unanswered: { text: "Replies go live as Ally, labelled as AI." },
 };
 const SHORT: Record<FeatureKey, string> = {
@@ -38,6 +40,7 @@ const SHORT: Record<FeatureKey, string> = {
   digest: "Digest",
   parentWeekly: "Parent email",
   allyTeam: "Team messages",
+  allyReports: "Reports",
 };
 const TONE: Record<FeatureKey, "blue" | "gold" | "green" | "grey"> = {
   dataCheck: "blue",
@@ -50,6 +53,7 @@ const TONE: Record<FeatureKey, "blue" | "gold" | "green" | "grey"> = {
   digest: "grey",
   parentWeekly: "grey",
   allyTeam: "blue",
+  allyReports: "blue",
 };
 const LABELS: Record<string, string> = {
   newValue: "New value",
@@ -71,29 +75,10 @@ const age = (iso: string) => {
   const h = Math.floor((Date.now() - new Date(iso).getTime()) / 3600000);
   return h < 24 ? "Today" : h < 48 ? "Yesterday" : `${Math.floor(h / 24)} days`;
 };
-const naira = (n: number) => `₦${Number(n).toLocaleString("en-NG")}`;
 
-function Preview({ d }: { d: Draft }) {
+function Preview({ d, rankingsLive }: { d: Draft; rankingsLive: boolean }) {
   const p = d.payload;
-  if (d.feature === "dataCheck") {
-    const fmt = (n: number) => (p.field === "jambCutOffMark" ? String(n) : naira(n));
-    return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-xl border border-[#DBE4EE] bg-white px-4 py-3">
-          <span className="block text-[13px] text-[#475467]">In AlignTraits now</span>
-          <span className="text-[19px] font-bold text-[#667085] line-through">{fmt(p.oldValue)}</span>
-        </div>
-        <div className="rounded-xl border border-[#004085] bg-white px-4 py-3">
-          <span className="block text-[13px] text-[#475467]">Found on the official page</span>
-          <span className="text-[19px] font-bold text-[#002650]">{fmt(p.newValue)}</span>
-        </div>
-        <div className="rounded-xl border border-[#DBE4EE] bg-white px-4 py-3">
-          <span className="block text-[13px] text-[#475467]">Students who saved it</span>
-          <span className="text-[19px] font-bold text-[#002650]">{p.savers ?? 0}</span>
-        </div>
-      </div>
-    );
-  }
+  if (d.feature === "dataCheck") return <DataPreview d={d} rankingsLive={rankingsLive} />;
   const text = p.summary || p.body || p.explanation || "";
   return (
     <div className="flex flex-col gap-2">
@@ -114,7 +99,10 @@ function Preview({ d }: { d: Draft }) {
   );
 }
 
-function DraftCard({ d, onDone }: { d: Draft; onDone: () => void }) {
+function DraftCard({ d, onDone, rankingsLive }: { d: Draft; onDone: () => void; rankingsLive: boolean }) {
+  const isData = d.feature === "dataCheck";
+  const fields = isData ? editableFields(d) : d.editable;
+  const valueOf = (k: string) => (isData ? editValue(d, k) : String(d.payload[k] ?? ""));
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(false);
   const [edits, setEdits] = useState<Record<string, string>>({});
@@ -125,9 +113,13 @@ function DraftCard({ d, onDone }: { d: Draft; onDone: () => void }) {
     setBusy(kind);
     try {
       if (kind === "approve") {
-        const changed = Object.fromEntries(Object.entries(edits).filter(([k, v]) => String(d.payload[k] ?? "") !== v));
-        if ("newValue" in changed) (changed as any).newValue = Number(changed.newValue);
-        await approveDraft(d.id, editing && Object.keys(changed).length ? changed : undefined);
+        if (isData) {
+          await approveDraft(d.id, editing ? editsFor(d, edits) : undefined);
+        } else {
+          const changed = Object.fromEntries(Object.entries(edits).filter(([k, v]) => String(d.payload[k] ?? "") !== v));
+          if ("newValue" in changed) (changed as any).newValue = Number(changed.newValue);
+          await approveDraft(d.id, editing && Object.keys(changed).length ? changed : undefined);
+        }
         toast.success("Approved and live.");
       } else if (kind === "reject") {
         await rejectDraft(d.id);
@@ -153,7 +145,9 @@ function DraftCard({ d, onDone }: { d: Draft; onDone: () => void }) {
         className="grid w-full grid-cols-1 gap-2 px-4 py-4 text-left hover:bg-[#FBFCFE] sm:grid-cols-[150px_minmax(0,1fr)_110px] sm:items-center sm:gap-4 sm:px-5"
       >
         <span>
-          <Pill tone={TONE[d.feature]}>{SHORT[d.feature]}</Pill>
+          <Pill tone={isData && kindOf(d) !== "change" ? (kindOf(d) === "newCourse" || kindOf(d) === "newSchool" ? "green" : "grey") : TONE[d.feature]}>
+            {isData ? KIND_LABEL[kindOf(d)] || SHORT[d.feature] : SHORT[d.feature]}
+          </Pill>
         </span>
         <span className="flex min-w-0 flex-col gap-0.5">
           <span className="text-[15px] font-semibold text-[#002650]">{d.title}</span>
@@ -166,22 +160,22 @@ function DraftCard({ d, onDone }: { d: Draft; onDone: () => void }) {
       {open && (
         <div className="flex flex-col gap-4 bg-[#FBFCFE] px-4 pb-5 sm:px-5">
           {d.detail && live && <p className="text-[14px] text-[#475467]">{d.detail}</p>}
-          {!editing && <Preview d={d} />}
+          {!editing && <Preview d={d} rankingsLive={rankingsLive} />}
           {editing && (
             <div className="flex flex-col gap-3">
-              {d.editable.map((k) => (
+              {fields.map((k) => (
                 <label key={k} className="flex flex-col gap-1.5 text-[14px] font-semibold text-[#344054]">
-                  {LABELS[k] || k}
+                  {(isData ? EDIT_LABEL[k] : LABELS[k]) || k}
                   {LONG.has(k) ? (
                     <textarea
                       rows={k === "summary" ? 7 : 4}
-                      value={edits[k] ?? String(d.payload[k] ?? "")}
+                      value={edits[k] ?? valueOf(k)}
                       onChange={(e) => setEdits({ ...edits, [k]: e.target.value })}
                       className="rounded-lg border border-[#D0D5DD] px-3 py-2 text-[15px] font-normal leading-[22px]"
                     />
                   ) : (
                     <input
-                      value={edits[k] ?? String(d.payload[k] ?? "")}
+                      value={edits[k] ?? valueOf(k)}
                       onChange={(e) => setEdits({ ...edits, [k]: e.target.value })}
                       className="h-11 rounded-lg border border-[#D0D5DD] px-3 text-[15px] font-normal"
                     />
@@ -192,7 +186,10 @@ function DraftCard({ d, onDone }: { d: Draft; onDone: () => void }) {
           )}
           {d.sourceUrl && (
             <div className="flex flex-col gap-1.5">
-              <span className="text-[12px] font-bold tracking-[0.5px] text-[#475467]">SOURCE</span>
+              <span className="flex flex-wrap items-center gap-2.5">
+                <span className="text-[12px] font-bold tracking-[0.5px] text-[#475467]">SOURCE</span>
+                {isData && <SourceLabel source={d.payload?.source} />}
+              </span>
               <a href={d.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 break-all text-[14px] font-semibold text-[#0071ED]">
                 {d.sourceUrl.replace(/^https?:\/\/(www\.)?/, "")} <FiExternalLink size={13} className="shrink-0" aria-hidden="true" />
               </a>
@@ -203,9 +200,9 @@ function DraftCard({ d, onDone }: { d: Draft; onDone: () => void }) {
             {d.status === "pending" && (
               <>
                 <Btn busy={busy === "approve"} onClick={() => act("approve")}>
-                  {d.feature === "dataCheck" ? "Approve and update the course" : editing ? "Save and approve" : "Approve"}
+                  {isData ? (editing ? "Save and approve" : approveLabel(d)) : editing ? "Save and approve" : "Approve"}
                 </Btn>
-                {d.editable.length > 0 && !editing && (
+                {fields.length > 0 && !editing && (
                   <Btn tone="secondary" onClick={() => setEditing(true)}>
                     Edit first
                   </Btn>
@@ -232,11 +229,12 @@ export default function ReviewQueue({ onWaiting }: { onWaiting?: (n: number) => 
   const [list, setList] = useState<DraftList | null>(null);
   const [view, setView] = useState<"pending" | "auto">("pending");
   const [feature, setFeature] = useState<FeatureKey | "">("");
+  const [kind, setKind] = useState<DataKind | "">("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   const load = () => {
-    getDrafts(view, feature || undefined)
+    getDrafts(view, feature || undefined, kind || undefined)
       .then((l) => {
         setList(l);
         onWaiting?.(l.total);
@@ -248,7 +246,7 @@ export default function ReviewQueue({ onWaiting }: { onWaiting?: (n: number) => 
       .then(setAuto)
       .catch(() => undefined);
   }, []);
-  useEffect(load, [view, feature]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(load, [view, feature, kind]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const setAutoFor = async (k: FeatureKey, on: boolean) => {
     setBusy(true);
@@ -278,7 +276,7 @@ export default function ReviewQueue({ onWaiting }: { onWaiting?: (n: number) => 
     <div className="flex flex-col gap-5">
       <p className="text-[15px] leading-[23px] text-[#33669D]">
         Drafts here reach students only after someone approves them, unless Auto approve is on for that feature. Each draft shows its source. Drafts older than 14 days are
-        removed.
+        removed, except data check drafts, which wait 90 days.
       </p>
       {auto && (
         <Card>
@@ -314,16 +312,35 @@ export default function ReviewQueue({ onWaiting }: { onWaiting?: (n: number) => 
         {chip(`All ${list?.total ?? ""}`.trim(), view === "pending" && !feature, () => {
           setView("pending");
           setFeature("");
+          setKind("");
         })}
-        {REVIEW_FEATURES.filter((k) => list?.counts[k]).map((k) =>
+        {(
+          [
+            ["change", "Course data"],
+            ["newCourse", "New courses"],
+            ["newSchool", "New universities"],
+            ["ranking", "Rankings"],
+          ] as [DataKind, string][]
+        )
+          .filter(([k]) => list?.kinds?.[k])
+          .map(([k, label]) =>
+            chip(`${label} ${list?.kinds?.[k]}`, view === "pending" && feature === "dataCheck" && kind === k, () => {
+              setView("pending");
+              setFeature("dataCheck");
+              setKind(k);
+            }),
+          )}
+        {REVIEW_FEATURES.filter((k) => k !== "dataCheck" && list?.counts[k]).map((k) =>
           chip(`${SHORT[k]} ${list?.counts[k]}`, view === "pending" && feature === k, () => {
             setView("pending");
             setFeature(k);
+            setKind("");
           }),
         )}
         {chip(`Auto approved${list?.autoCount ? ` ${list.autoCount}` : ""}`, view === "auto", () => {
           setView("auto");
           setFeature("");
+          setKind("");
         })}
       </div>
 
@@ -337,7 +354,7 @@ export default function ReviewQueue({ onWaiting }: { onWaiting?: (n: number) => 
       {list && list.drafts.length > 0 && (
         <div className="overflow-hidden rounded-2xl border border-[#DBE4EE] bg-white">
           {list.drafts.map((d) => (
-            <DraftCard key={d.id} d={d} onDone={load} />
+            <DraftCard key={d.id} d={d} onDone={load} rankingsLive={!!auto?.features.find((f) => f.key === "dataCheck")?.round?.rankings.live} />
           ))}
         </div>
       )}

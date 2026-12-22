@@ -14,6 +14,7 @@ import {
 import ScholarshipInfo from "../dashboard/TabInfos/ScholarshipInfo";
 import PaywallModal from "../Paywall/PaywallModal";
 import ShareDialog from "../report/ShareDialog";
+import { changedDay, CourseChangedNote, listWords } from "./CourseChangedNote";
 import type { Course } from "../../types/course.types";
 import {
   getCoursePage,
@@ -330,6 +331,14 @@ export default function CoursePage({
       <button type="button" onClick={onBack} className={ui.backLink}>
         ← {backLabel}
       </button>
+
+      {p.changedAt && (
+        <CourseChangedNote
+          compact
+          title={`This course changed on ${changedDay(p.changedAt)}`}
+          text={`${p.school.name} updated its ${listWords(p.changedWhat || []) || "details"}. Re-check your matches to see if anything moved for you.`}
+        />
+      )}
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-5">

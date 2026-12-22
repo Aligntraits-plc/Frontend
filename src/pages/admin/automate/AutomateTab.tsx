@@ -6,6 +6,7 @@ import { errorMessage } from "../../../services/roles";
 import { Btn, Card, ErrorNote, Loading, Pill } from "../../../components/Admin/kit";
 import { AllyMark } from "../../../components/community/AllyMark";
 import Switch from "./Switch";
+import { AllyReportsCard, DataCheckCard } from "./AutomateCards";
 
 /*
   Admin, Website, Automate (21 Dec 2026): one main switch, a monthly budget, credit spent
@@ -130,10 +131,12 @@ export default function AutomateTab({ onWaiting }: { onWaiting?: (n: number) => 
   const pct = Math.min(100, Math.round((c.spentThisMonth / Math.max(0.01, c.budget)) * 100));
   const spendRows = data.features.filter((f) => f.month.cost > 0).sort((a, b) => b.month.cost - a.month.cost);
   const maxSpend = spendRows[0]?.month.cost || 1;
+  const dataCheck = data.features.find((f) => f.key === "dataCheck");
+  const allyReports = data.features.find((f) => f.key === "allyReports");
   const upcoming = data.features
     .filter((f) => f.on && (s.enabled || f.hasDefault))
     .filter((f) => f.cron)
-    .map((f) => ({ f, at: nextRun(f.cron) }))
+    .map((f) => ({ f, at: f.key === "dataCheck" && f.round ? new Date(f.round.nextRunAt) : nextRun(f.cron) }))
     .filter((x) => x.at)
     .sort((a, b) => (a.at as Date).getTime() - (b.at as Date).getTime())
     .slice(0, 3);
@@ -334,6 +337,24 @@ export default function AutomateTab({ onWaiting }: { onWaiting?: (n: number) => 
         </div>
       </Card>
 
+      {dataCheck && (
+        <DataCheckCard
+          f={dataCheck}
+          enabled={s.enabled}
+          busy={busy}
+          onToggle={(on) => save({ features: { dataCheck: { on } } }, `The data check is ${on ? "on" : "off"}.`)}
+          onRun={() => run(dataCheck)}
+        />
+      )}
+      {allyReports && (
+        <AllyReportsCard
+          f={allyReports}
+          busy={busy}
+          onToggle={(on) => save({ features: { allyReports: { on } } }, `Ally on reports is ${on ? "on" : "off"}.`)}
+          onPart={(part, on) => save({ features: { allyReports: { parts: { [part]: on } } } }, "Saved.")}
+        />
+      )}
+
       <div className="overflow-hidden rounded-2xl border border-[#DBE4EE] bg-white">
         <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-4 sm:px-5">
           <span className="text-[18px] font-bold text-[#002650]">Features</span>
@@ -345,7 +366,7 @@ export default function AutomateTab({ onWaiting }: { onWaiting?: (n: number) => 
           <span>RUNS ON</span>
           <span className="text-right">ON</span>
         </div>
-        {data.features.map((f) => (
+        {data.features.filter((f) => f.key !== "dataCheck" && f.key !== "allyReports").map((f) => (
           <FeatureRow
             key={f.key}
             f={f}

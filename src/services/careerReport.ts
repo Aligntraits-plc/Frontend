@@ -87,6 +87,8 @@ export type CourseMatch = {
   career: string;
   careerLabel: string;
   fromCareer: string | null;
+  /** Why this course suits the student, when Ally on reports picked it (22 Dec 2026). */
+  reason?: string;
   ambitious?: boolean;
   /** A partner university course (5 December 2026): always labelled "Partner university". */
   partner?: { uniCourseId: string; university: string; applied: string | null; applicationId: string | null };
@@ -209,6 +211,9 @@ export type CoursePageChance =
   | { state: "notEligible"; reason: string }
   | { state: "ready"; chance: number; chanceLabel: string; tier: Tier | null; tierLabel: string | null; sentence: string; outOfReach: boolean };
 export type CoursePage = {
+  /** When a university changed this course since the student saved it or it was suggested (22 Dec 2026). */
+  changedAt?: string | null;
+  changedWhat?: string[];
   course: { id: string; title: string; programLevel: string; duration: string | null; tuition: number | null; acceptanceFee: number | null; yearOneCost: number | null; website: string | null; about: string | null };
   school: { id: string; name: string; type: string; state: string | null; logo: string | null; website: string | null; ranking: { label: string; source: string } | null };
   requirements: {
@@ -233,6 +238,11 @@ export type CoursePage = {
   funding: Record<FundingType, boolean>;
 };
 export type TierTaken = { tier: Tier; tierLabel: string; current: { courseId: string; title: string; school: string } | null; this: { courseId: string; title: string; school: string; chance: number } };
+/* "This course changed" note (22 Dec 2026). */
+export type CourseChanges = { count: number; courses: { courseId: string; title: string; school: string; changedAt: string; what: string[] }[] };
+export const getCourseChanges = () => data<CourseChanges>(api.get("/career/changes"));
+export const markCourseChangesSeen = () => api.post("/career/changes/seen").then(() => undefined);
+
 export const getCoursePage = (courseId: string) => data<CoursePage>(api.get(`/career/course-page/${courseId}`));
 export const saveCourse = (courseId: string, replace?: boolean) =>
   api.post(`/career/course-page/${courseId}/save`, replace === undefined ? {} : { replace }).then((r) => ({ message: r.data.message as string, data: r.data.data as { tier: Tier | null; tierLabel?: string } }));

@@ -12,7 +12,8 @@ export type FeatureKey =
   | "allyChannels"
   | "parentWeekly"
   | "practiceCheck"
-  | "allyTeam";
+  | "allyTeam"
+  | "allyReports";
 
 export type AutomationFeature = {
   key: FeatureKey;
@@ -28,8 +29,23 @@ export type AutomationFeature = {
   on: boolean;
   auto: boolean;
   month: { runs: number; cost: number; items: number; drafts: number; approved: number; answered?: number; handedOver?: number };
-  lastRun: { at: string; status: "running" | "done" | "failed" | "stopped"; error: string | null; mode: "claude" | "default" } | null;
+  lastRun: { at: string; status: "running" | "done" | "failed" | "stopped"; error: string | null; mode: "claude" | "default"; items?: number; note?: string | null } | null;
   waiting: number;
+  /** Data check: this round's progress (22 Dec 2026). */
+  round?: {
+    window: { id: string; kind: "round" | "catchup"; round: number } | null;
+    round: { id: string; number: number; checked: number; total: number; completedAt: string | null };
+    changes: { found: number; approved: number; waiting: number };
+    newCourses: { found: number; schools: number; waiting: number };
+    newSchools: { found: number; waiting: number };
+    rankings: { found: number; live: boolean };
+    costThisRound: number;
+    perRunNow: number;
+    nextRunAt: string;
+  };
+  /** Ally on reports: the three switches and this month's counts. */
+  parts?: { report: boolean; careers: boolean; courses: boolean };
+  reports?: { month: { asked: number; fromRules: number; cost: number } };
 };
 
 export type Automation = {
@@ -75,19 +91,28 @@ export type Draft = {
   decidedAt: string | null;
   createdAt: string;
 };
-export type DraftList = { view: "pending" | "auto"; drafts: Draft[]; counts: Partial<Record<FeatureKey, number>>; total: number; autoCount: number };
+export type DataKind = "change" | "newCourse" | "newSchool" | "ranking";
+export type DraftList = {
+  view: "pending" | "auto";
+  drafts: Draft[];
+  counts: Partial<Record<FeatureKey, number>>;
+  /** Data check drafts waiting, by kind (22 Dec 2026). */
+  kinds?: Partial<Record<DataKind, number>>;
+  total: number;
+  autoCount: number;
+};
 
 export const getAutomation = async (): Promise<Automation> => (await api.get("/admin/automation")).data.data;
 export const saveAutomation = async (body: {
   enabled?: boolean;
   budgetUsd?: number;
   creditAddedUsd?: number;
-  features?: Partial<Record<FeatureKey, { on?: boolean; auto?: boolean }>>;
+  features?: Partial<Record<FeatureKey, { on?: boolean; auto?: boolean; parts?: Partial<Record<"report" | "careers" | "courses", boolean>> }>>;
 }): Promise<Automation> => (await api.put("/admin/automation", body)).data.data;
 export const runFeatureNow = async (key: FeatureKey): Promise<string> => (await api.post(`/admin/automation/run/${key}`)).data.message;
 
-export const getDrafts = async (view: "pending" | "auto", feature?: FeatureKey): Promise<DraftList> =>
-  (await api.get("/admin/automation/drafts", { params: { view, ...(feature ? { feature } : {}) } })).data.data;
+export const getDrafts = async (view: "pending" | "auto", feature?: FeatureKey, kind?: DataKind): Promise<DraftList> =>
+  (await api.get("/admin/automation/drafts", { params: { view, ...(feature ? { feature } : {}), ...(kind ? { kind } : {}) } })).data.data;
 export const approveDraft = async (id: string, edits?: Record<string, unknown>) => (await api.post(`/admin/automation/drafts/${id}/approve`, edits ? { edits } : {})).data;
 export const rejectDraft = async (id: string) => (await api.post(`/admin/automation/drafts/${id}/reject`)).data;
 export const undoDraft = async (id: string) => (await api.post(`/admin/automation/drafts/${id}/undo`)).data;

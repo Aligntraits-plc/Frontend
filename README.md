@@ -1,14 +1,17 @@
-# AlignTraits frontend update (21 Dec 2026, evening): Ally in team messages
+# AlignTraits frontend update (22 Dec 2026): data check twice a year, changed courses, Ally on reports
 
-Deploy after the backend zip of the same name, and after the other frontend zips of 20 and 21 Dec. Files here are the newest copies.
+Deploy after the backend zip of the same name, and after every earlier frontend zip.
 
 ## What changed
-- Student, Community, AlignTraits team chat: when Ally is on, the header reads "Ally replies in a minute · the team within a day" and the notice says Ally is an AI assistant and a person reads every conversation. Ally's replies show the AlignTraits logo and an "AI assistant" tag. An "I want a person" button sits under Ally's latest answer. When Ally is off, the page looks exactly as before.
-- Admin, Community, Team inbox: filters "Needs the team", "Ally answered" and "All", tags on each conversation (red for urgent, gold for the reason, blue for Ally answered), Ally's messages labelled in the conversation, and links from the email open the conversation directly.
-- Admin, Website, Automate: the new feature row shows answered and handed over counts and has no "Run now".
+- Admin, Website, Automate: a card for the course and university data check (the year, this round's progress, changes, new courses and universities found, what it checks, cost, last run note, Run now) and a card for Ally on reports with a switch for each part and this month's counts. They are no longer repeated in the Features list.
+- Admin, Website, Review queue: data check drafts show "We have" next to "Found", the kind of source (official university site, JAMB or NUC, ranking body, or "Unofficial source: check before approving"), and how many students follow the course. Buttons say what they do: Approve and update the course, Add the course, Add with its courses, Mark as checked. Filter chips: Course data, New courses, New universities, Rankings.
+- Student dashboard: a note when a course they saved or were shown changed, with Re-check my matches and Not now, and a "Changed" tag on that course in Your shortlist.
+- Course page: the same note at the top, naming what changed.
+- Course picks: when Ally picked a course, its reason shows on the card. No AI label.
 
 ## Files
-src/components/community/TeamChat.tsx, src/components/community/Chat.module.css, src/pages/admin/CommunityAdmin.tsx, src/pages/admin/automate/AutomateTab.tsx, src/pages/admin/automate/ReviewQueue.tsx, src/services/automation.ts, src/services/community.ts
+New: src/pages/admin/automate/AutomateCards.tsx, DataDraft.tsx; src/components/careerReport/CourseChangedNote.tsx.
+Changed: src/pages/admin/automate/AutomateTab.tsx, ReviewQueue.tsx; src/pages/dashboard/Dashboard.tsx; src/components/careerReport/CoursePage.tsx, CoursesView.tsx; src/services/automation.ts, careerReport.ts.
 
 ## Checks
-Typecheck and build pass. Browser tests: Ally in team messages 30 of 30 (phone and computer), Automate 51 of 51.
+Typecheck and build pass. Browser tests on phone and computer: new screens 50 of 50, course page 30 of 30, Automate 51, Ally in team messages 30, career path 52, records 54, growth 35.

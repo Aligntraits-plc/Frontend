@@ -81,6 +81,7 @@ function TopCard({ tier, tierLabel, match, plan, onView, career, seenRef }: Cour
         <h3 className="m-0 font-['Fira_Sans',sans-serif] text-xl font-bold">{match.school}</h3>
         {placeLine(match) && <p className="m-0 text-[13px] text-[#33669D]">{placeLine(match)}</p>}
       </div>
+      {match.reason && <p className="m-0 text-sm leading-relaxed text-[#344054]">{match.reason}</p>}
       {match.ambitious && match.chance < 50 && <p className="m-0 text-xs font-semibold text-[#94772B]">The most competitive course you qualify for</p>}
       {match.fromCareer && <p className="m-0 text-xs font-semibold text-[#0071ED]">From a related career: {match.fromCareer}</p>}
       {match.ranking && (
