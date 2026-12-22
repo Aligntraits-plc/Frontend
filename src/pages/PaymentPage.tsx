@@ -33,7 +33,7 @@ export default function PaymentPage() {
           <div className="w-[50%] h-full bg-[#EAF2FB] rounded-l-2xl flex flex-col justify-center p-10 space-y-10">
             <img
               src={alightTraitText}
-              alt="Align Traits"
+              alt="AlignTraits"
               className="w-[200px]"
             />
 
