@@ -19,7 +19,7 @@ export default function RefundPolicy() {
             </h1>
             <div className="space-y-2 text-sm sm:text-base text-gray-600">
               <p><span className="font-semibold">Effective Date:</span> 17/09/2025</p>
-              <p><span className="font-semibold">Last Updated:</span> 17/09/2025</p>
+              <p><span className="font-semibold">Last Updated:</span> 22/12/2026</p>
             </div>
           </div>
 
@@ -54,13 +54,13 @@ export default function RefundPolicy() {
               <div className="bg-green-50/50 p-4 sm:p-6 rounded-lg border border-green-200/30">
                 <ol className="space-y-3 text-sm sm:text-base leading-relaxed list-decimal pl-6">
                   <li>
-                    <strong>Duplicate Payment</strong> – If you were accidentally charged twice for the same service.
+                    <strong>Duplicate Payment</strong>: If you were accidentally charged twice for the same service.
                   </li>
                   <li>
-                    <strong>Technical Issues</strong> – If you were unable to access the purchased service due to a verified technical error on our platform.
+                    <strong>Technical Issues</strong>: If you were unable to access the purchased service due to a verified technical error on our platform.
                   </li>
                   <li>
-                    <strong>Service Unavailability</strong> – If AlignTraits permanently discontinues a paid service before the end of your subscription period.
+                    <strong>Service Unavailability</strong>: If AlignTraits permanently discontinues a paid service before the end of your subscription period.
                   </li>
                 </ol>
               </div>
@@ -76,19 +76,19 @@ export default function RefundPolicy() {
                 <ul className="space-y-2 text-sm sm:text-base leading-relaxed list-disc pl-6">
                   <li>Change of mind after purchase.</li>
                   <li>Dissatisfaction with AI-generated recommendations or assessment results (as outcomes are based on data provided and algorithms).</li>
-                  <li>Partial use of subscription (e.g., canceling mid-cycle).</li>
+                  <li>Unused time left on a plan, including when you delete your account.</li>
                   <li>Issues caused by third-party services, internet connectivity, or device limitations.</li>
                 </ul>
               </div>
             </section>
 
-            {/* 4. Subscription Cancellations */}
+            {/* 4. Plans and Renewal */}
             <section>
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">4. Subscription Cancellations</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">4. Plans and Renewal</h2>
               <ul className="space-y-2 text-sm sm:text-base leading-relaxed list-disc pl-6">
-                <li>Subscriptions may be <strong>canceled at any time</strong> via your account settings.</li>
-                <li>Cancellation will stop the next billing cycle but does not grant a refund for the current cycle.</li>
-                <li>You will continue to have access until the end of the paid period.</li>
+                <li>Plans are paid once and do not renew automatically, so there is nothing to cancel.</li>
+                <li>You keep access until the end of the period you paid for. Paying again before a plan ends adds the new time on top.</li>
+                <li>If you delete your account, your plan ends when the account is deleted.</li>
               </ul>
             </section>
 
@@ -108,7 +108,7 @@ export default function RefundPolicy() {
                   <li>Provide your order ID, payment receipt, and a brief explanation of the issue.</li>
                   <li>
                     Refunds (if approved) will be processed to the original payment method within{" "}
-                    <strong>5–10 business days</strong>.
+                    <strong>5 to 10 business days</strong>.
                   </li>
                 </ol>
               </div>

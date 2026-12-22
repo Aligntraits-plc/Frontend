@@ -4,6 +4,7 @@ import { useAuth } from "../../../contexts/useAuth";
 import { SettingsPage } from "../../../components/profile-settings/parts";
 import SecurityManagement from "../SecurityManagement";
 import Subscription from "../Subscription";
+import { DeleteAccountSection } from "../../../components/account/DeleteAccount";
 
 /* The password and plan pages, placed inside the Profile and settings frame. */
 const useSettingsTitle = () => {
@@ -20,6 +21,8 @@ export function SecuritySettings() {
       <div style={{ marginTop: 28 }}>
         <SecurityManagement />
       </div>
+      {/* 22 Dec 2026: delete your account, with 3 days to change your mind. */}
+      <DeleteAccountSection />
     </SettingsPage>
   );
 }

@@ -49,12 +49,12 @@ export const sendInvite = (body: { email: string; role: string; partnerSchoolId?
 export const resendInvite = (id: string) => api.post(`/staff/invites/${id}/resend`).then((r) => r.data as { message: string; data: Invite });
 export const cancelInvite = (id: string) => data<Invite>(api.delete(`/staff/invites/${id}`));
 
-export type InviteInfo = { email: string; role: string; roleLabel: string; schoolName: string | null; needsPassword: boolean; firstname: string; lastname: string };
+export type InviteInfo = { email: string; role: string; roleLabel: string; schoolName: string | null; needsPassword: boolean; firstname: string; lastname: string; hasStudentAccount?: boolean };
 export const readInvite = (token: string) => data<InviteInfo>(api.get(`/invites/${token}`));
 export const acceptInvite = (token: string, body: { firstname?: string; lastname?: string; password?: string }) =>
   api.post(`/invites/${token}/accept`, body).then((r) => r.data as { message: string; data: { role: string; login: string } });
 
-export type TeamMember = { id: string; firstname: string; lastname: string; email: string; contactNumber: string | null; role: StaffRole };
+export type TeamMember = { id: string; firstname: string; lastname: string; email: string; contactNumber: string | null; role: StaffRole; alsoStudent?: boolean };
 export const listTeam = () => data<TeamMember[]>(api.get("/super-admin/admin/profiles"));
 export const changeRole = (id: string, role: string) => data<TeamMember>(api.patch(`/super-admin/admin/profiles/${id}`, { role }));
 export const removeTeamMember = (id: string) => api.delete(`/super-admin/admin/profiles/${id}`).then((r) => r.data);

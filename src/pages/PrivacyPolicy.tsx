@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
             </h1>
             <div className="space-y-2 text-sm sm:text-base text-gray-600">
               <p><span className="font-semibold">Effective Date:</span> 17/09/2025</p>
-              <p><span className="font-semibold">Last Updated:</span> 17/09/2025</p>
+              <p><span className="font-semibold">Last Updated:</span> 22/12/2026</p>
             </div>
           </div>
 
@@ -83,6 +83,7 @@ export default function PrivacyPolicy() {
                 <li><strong>Analytics</strong> – improving platform performance and user experience.</li>
                 <li><strong>Communication</strong> – sending service updates, marketing (with consent), and support messages.</li>
                 <li><strong>Legal & Compliance</strong> – meeting legal obligations and preventing fraud.</li>
+                <li><strong>AI Assistance</strong>: some parts of your personality report, your career and course suggestions, and some replies and posts in Community are prepared with help from an AI service. AlignTraits' admission rules still decide which courses you qualify for. We send the AI service only what it needs, never your email address, phone number or password.</li>
               </ul>
             </section>
 
@@ -103,7 +104,7 @@ export default function PrivacyPolicy() {
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">4. Sharing of Information</h2>
               <p className="mb-3 text-sm sm:text-base leading-relaxed">We may share your information with:</p>
               <ul className="space-y-2 text-sm sm:text-base leading-relaxed list-disc pl-6 mb-4">
-                <li><strong>Service Providers:</strong> Payment processors, cloud hosting, analytics, customer support tools.</li>
+                <li><strong>Service Providers:</strong> Payment processors, cloud hosting, analytics, customer support tools, AI service providers.</li>
                 <li><strong>Educational/Training Partners:</strong> To recommend or enroll you in third-party courses (only with your consent).</li>
                 <li><strong>Legal Authorities:</strong> When required to comply with law or enforce our Terms.</li>
                 <li><strong>Business Transfers:</strong> In the event of a merger, acquisition, or sale of assets.</li>
@@ -116,7 +117,7 @@ export default function PrivacyPolicy() {
               <ul className="space-y-2 text-sm sm:text-base leading-relaxed list-disc pl-6">
                 <li>We retain your personal data only as long as necessary for the purposes outlined in this Privacy Policy.</li>
                 <li>Assessment and career data may be retained for research, analytics, and service improvement, but can be anonymized upon request.</li>
-                <li>You may request deletion of your account and associated data at any time.</li>
+                <li>You can delete your account in Settings at any time. It is deleted 3 days later unless you cancel, and we keep payment records without your name or email where the law requires.</li>
               </ul>
             </section>
 

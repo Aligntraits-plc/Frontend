@@ -11,6 +11,7 @@ import "react-datepicker/dist/react-datepicker.css";
 import EnhancedDatePicker from '../../components/dashboard/EnhancedDatePicker';
 import countriesData from "../../data/countries_states.json"
 import ImageUploadWithPreview from "./ImageUpload";
+import StudentAccount from "./StudentAccount";
 
 const countryStateData: Record<string, string[]> = {
 };
@@ -34,9 +35,11 @@ interface User {
 interface ModalProps {
   setShowModal: React.Dispatch<React.SetStateAction<boolean>>;
   userId: string;
+  /** After a super admin deletes the account: back to Students (22 Dec 2026). */
+  onDeleted?: () => void;
 }
 
-const UserDetails = ({setShowModal, userId}:ModalProps) => {
+const UserDetails = ({setShowModal, userId, onDeleted}:ModalProps) => {
   const { token } = useAuth();
   const [user, setUser] = useState<User | null>(null)
   const [imageFile, setImageFile] = useState<File | null>(null);
@@ -125,6 +128,7 @@ const UserDetails = ({setShowModal, userId}:ModalProps) => {
             <ClipLoader />
           </div>
         ) : user ?
+        <>
         <div className="mt-10 border-[1px] border-[#EAECF0] flex flex-col gap-y-[15px] lg:gap-y-[30px] shadow-md rounded-xl p-5 w-[100%] size-max">
           <div>
             <p className="text-[#212529] text-[18px] font-bold">Profile Information</p>
@@ -242,7 +246,14 @@ const UserDetails = ({setShowModal, userId}:ModalProps) => {
               />
             </div>
           </div>
-        </div> :
+        </div>
+        <StudentAccount
+          userId={userId}
+          name={`${user.firstname || ""} ${user.lastname || ""}`.trim() || "this student"}
+          email={user.email}
+          onDeleted={() => (onDeleted ? onDeleted() : setShowModal(false))}
+        />
+        </> :
         <div className="mt-10 border-[1px] border-[#EAECF0] flex flex-col gap-y-[15px] lg:gap-y-[30px] shadow-md rounded-xl p-5 w-[100%] size-max">
           <h1>No Data</h1>
         </div>

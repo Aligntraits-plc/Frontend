@@ -2,14 +2,19 @@ import { FiArrowDown } from "react-icons/fi";
 import { ClipLoader } from "react-spinners";
 import fileIcon from "../../assets/IconWrap.svg"
 import UserDetails from "./UserDetails";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 interface User {
   id: string;
   firstname:string;
   lastname: string;
   email: string;
   region: string;
-  gender: string
+  gender: string;
+  /** 22 Dec 2026: set while the student's account deletion is pending. */
+  deletingOn?: string | null;
+  /** 22 Dec 2026: a student who is also on the team. */
+  team?: boolean;
 }
 
 
@@ -24,6 +29,7 @@ interface Props {
 export default function UserTable({
   users,
   isLoading,
+  getSchool,
   // selectedCourseList,
   // setSelectedCourseList,
   children, // Accept children
@@ -31,6 +37,18 @@ export default function UserTable({
 
   const [viewModal, setViewModal] = useState(false)
   const [selectedId, setSelectedId] = useState("") 
+
+  // Team, Activity links straight to a student (22 Dec 2026).
+  const [params, setParams] = useSearchParams();
+  useEffect(() => {
+    const id = params.get("open");
+    if (id) {
+      setSelectedId(id);
+      setViewModal(true);
+      params.delete("open");
+      setParams(params, { replace: true });
+    }
+  }, []);
 
 
   
@@ -96,6 +114,14 @@ export default function UserTable({
                         }
                       </div> */}
                       <p>{user.firstname}</p>
+                      {user.deletingOn && (
+                        <span className="whitespace-nowrap rounded-full border border-[#FECDCA] bg-[#FEF3F2] px-2 py-0.5 text-[12px] font-semibold text-[#B42318]">
+                          Deleting {new Date(user.deletingOn).toLocaleDateString("en-GB", { timeZone: "Africa/Lagos", day: "numeric" })} {new Date(user.deletingOn).toLocaleDateString("en-US", { timeZone: "Africa/Lagos", month: "short" })}
+                        </span>
+                      )}
+                      {user.team && (
+                        <span className="whitespace-nowrap rounded-full bg-[#EEF4FB] px-2 py-0.5 text-[12px] font-semibold text-[#004085]">Team</span>
+                      )}
                     </td>
                     <td data-label="Lastname" className="text-[#757575] text-[14px] font-[500] p-[20px]">
                       {user.lastname}
@@ -132,6 +158,10 @@ export default function UserTable({
         <UserDetails 
           setShowModal={setViewModal}
           userId={selectedId}
+          onDeleted={() => {
+            setViewModal(false);
+            getSchool();
+          }}
         />
       }
     </>

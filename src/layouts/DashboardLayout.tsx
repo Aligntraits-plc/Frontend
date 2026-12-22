@@ -14,6 +14,7 @@ import {
 } from "../services/pendingCheck";
 import { RequirementList, SubjectGrade } from "../types/course.types";
 import "../styles/dashboard-brand.css";
+import { DeletionBanner } from "../components/account/DeleteAccount";
 import { claimPendingPartner, claimPendingReferral, pendingSchoolId } from "../services/pendingJoin";
 
 export default function DashboardLayout() {
@@ -200,6 +201,8 @@ export default function DashboardLayout() {
             <div className="flex-1 relative min-w-0">
               <Header setOpen={setOpen} hideOnMobile={chatOpen} />
               <main className="">
+                {/* While an account deletion is pending (22 Dec 2026). */}
+                <DeletionBanner />
                 <Outlet />
               </main>
             </div>

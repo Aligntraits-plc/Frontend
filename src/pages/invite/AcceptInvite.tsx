@@ -110,6 +110,11 @@ export default function AcceptInvite() {
                   You keep everything you have as a student. You also get an AlignTraits tag in Community and your own invite link to bring other students in.
                 </p>
               )}
+              {info.hasStudentAccount && info.needsPassword && (
+                <p className="text-[15px] leading-[24px] text-[#475467]">
+                  You already have an AlignTraits student account with this email. Set a password to add team access to it. You keep your results, plan and payments.
+                </p>
+              )}
               {info.needsPassword ? (
                 <>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -149,11 +154,15 @@ export default function AcceptInvite() {
                   </ul>
                 </>
               ) : (
-                <p className="text-[15px] text-[#475467]">You already have an AlignTraits account with this email. Accept to add the ambassador tools to it.</p>
+                <p className="text-[15px] text-[#475467]">
+                  {info.hasStudentAccount
+                    ? "You already have an AlignTraits student account with this email. Accept to add team access to it. You keep your results, plan and payments, and sign in to the admin panel with the same email and password."
+                    : "You already have an AlignTraits account with this email. Accept to add the ambassador tools to it."}
+                </p>
               )}
               <ErrorNote>{error}</ErrorNote>
               <Btn type="submit" busy={busy}>
-                {info.needsPassword ? (info.role === "COUNSELLOR" || info.role === "UNIVERSITY" ? "Set up my account" : "Create my account") : "Accept invitation"}
+                {info.needsPassword ? (info.role === "COUNSELLOR" || info.role === "UNIVERSITY" ? "Set up my account" : info.hasStudentAccount ? "Accept invitation" : "Create my account") : "Accept invitation"}
               </Btn>
             </form>
           )}
