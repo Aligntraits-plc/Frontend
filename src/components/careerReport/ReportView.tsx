@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowRight, Check } from "lucide-react";
+import { ArrowRight, Check, Plus } from "lucide-react";
 import Logo from "../../assets/logo.svg";
 import { TRAIT_STYLE } from "../../data/personality";
 import { TRAIT_ART } from "./shared";
@@ -23,6 +23,10 @@ type Props = {
   student: ReportStudent;
   /** Tapping a career. Leave out to show the careers without buttons (past reports). */
   onCareer?: (key: string) => void;
+  /** Opens "Add a career". Only on the student's own current report. */
+  onAddCareer?: () => void;
+  /** Takes a career the student added off the report. */
+  onRemoveCareer?: (key: string) => void;
   /** "student" talks to the student; "parent" talks about them. */
   audience?: "student" | "parent";
   /** Print only this report, hiding the page around it (default true). */
@@ -55,7 +59,7 @@ const muted = "m-0 text-[15px] leading-relaxed text-[#33669D]";
 
 const eyebrowClass = "m-0 text-xs font-bold tracking-[0.08em] uppercase text-[#0071ED]";
 
-export default function ReportView({ report, student, onCareer, audience = "student", isolatePrint = true, printExtra, parts = "all", eyebrow }: Props) {
+export default function ReportView({ report, student, onCareer, onAddCareer, onRemoveCareer, audience = "student", isolatePrint = true, printExtra, parts = "all", eyebrow }: Props) {
   if (parts === "careers")
     return (
       <article className="bg-white border border-[#DBE4EE] rounded-2xl px-5 py-8 sm:px-10 lg:px-14 sm:py-10 flex flex-col gap-4 text-[#002650]">
@@ -87,7 +91,7 @@ export default function ReportView({ report, student, onCareer, audience = "stud
       <Breakdown report={report} audience={audience} />
       <WhoIs report={report} firstname={student.firstname} />
       <StrengthsAndGrowth report={report} />
-      <Careers report={report} firstname={student.firstname} audience={audience} onCareer={onCareer} />
+      <Careers report={report} firstname={student.firstname} audience={audience} onCareer={onCareer} onAddCareer={onAddCareer} onRemoveCareer={onRemoveCareer} />
       {printExtra && <div className="hidden print:block">{printExtra}</div>}
       <NextSteps />
       <p className="m-0 pt-6 border-t border-[#DBE4EE] text-[13px] leading-relaxed text-[#33669D]">
@@ -219,8 +223,19 @@ const GLARE_REPLAY_MS = 8000; // replay once if no career was tapped by then
 /**
  * The four careers. When they scroll into view a glare crosses each card (see careerReport.css),
  * and once more after 8 seconds if nothing was tapped. The best fit has a stronger border.
+ * Careers the student added come after the four (23 Dec 2026), labelled as theirs and with no reason.
  */
-function Careers({ report, firstname, audience, onCareer, bare = false }: { report: CareerReport; firstname: string; audience: "student" | "parent"; onCareer?: (key: string) => void; bare?: boolean }) {
+type CareersProps = {
+  report: CareerReport;
+  firstname: string;
+  audience: "student" | "parent";
+  onCareer?: (key: string) => void;
+  onAddCareer?: () => void;
+  onRemoveCareer?: (key: string) => void;
+  bare?: boolean;
+};
+
+function Careers({ report, firstname, audience, onCareer, onAddCareer, onRemoveCareer, bare = false }: CareersProps) {
   const grid = useRef<HTMLDivElement>(null);
   const [glare, setGlare] = useState<0 | 1 | 2>(0);
 
@@ -291,8 +306,50 @@ function Careers({ report, firstname, audience, onCareer, bare = false }: { repo
             </button>
           );
         })}
+        {(report.added || []).map((c) => (
+          <AddedCard
+            key={c.key}
+            label={c.label}
+            tag={audience === "parent" ? `${firstname || "Student"} added this` : "You added this"}
+            onOpen={onCareer && (() => onCareer(c.key))}
+            onRemove={onRemoveCareer && (() => onRemoveCareer(c.key))}
+          />
+        ))}
       </div>
+      {onAddCareer && (
+        <button
+          type="button"
+          onClick={onAddCareer}
+          className="self-start inline-flex items-center gap-2 min-h-[44px] bg-transparent p-0 text-[15px] font-semibold text-[#0071ED] hover:underline print:hidden"
+        >
+          <Plus size={18} strokeWidth={2.2} aria-hidden="true" /> Add a career
+        </button>
+      )}
     </section>
+  );
+}
+
+/** A career the student added: the same card, tappable all over, with Remove on their own report. */
+function AddedCard({ label, tag, onOpen, onRemove }: { label: string; tag: string; onOpen?: () => void; onRemove?: () => void }) {
+  return (
+    <div className={`at-card relative flex flex-col gap-2.5 p-6 border border-[#DBE4EE] rounded-[14px] bg-white text-[#002650] ${onOpen ? "hover:bg-[#F7F9FC] hover:border-[#004085]" : ""}`}>
+      <span className="text-xs font-bold tracking-[0.04em] uppercase text-[#94772B]">{tag}</span>
+      <span className="font-['Fira_Sans',sans-serif] text-xl font-bold">{label}</span>
+      {(onOpen || onRemove) && (
+        <span className="mt-auto -my-2.5 flex justify-between items-center gap-4 print:hidden">
+          {onOpen && (
+            <button type="button" onClick={onOpen} aria-label={`See courses for ${label}`} className="inline-flex items-center gap-1.5 min-h-[44px] bg-transparent p-0 text-sm font-semibold text-[#0071ED] after:absolute after:inset-0 after:content-['']">
+              See courses <ArrowRight size={16} aria-hidden="true" />
+            </button>
+          )}
+          {onRemove && (
+            <button type="button" onClick={onRemove} aria-label={`Remove ${label}`} className="relative z-[1] min-h-[44px] bg-transparent p-0 text-sm font-semibold text-[#667085] hover:underline">
+              Remove
+            </button>
+          )}
+        </span>
+      )}
+    </div>
   );
 }
 

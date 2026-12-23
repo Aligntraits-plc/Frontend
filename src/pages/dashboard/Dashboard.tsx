@@ -40,7 +40,7 @@ function nextStep(home: StudentHome) {
   const now = home.steps.find((s) => s.current)?.key;
   switch (now) {
     case "survey":
-      return { title: "Take the career survey.", text: "14 quick questions about how you learn, decide and work. It takes about 5 minutes and shapes everything else here.", cta: "Start the survey", to: "/career-recommedation", why: "Your answers point to careers that suit you, and those careers point to the courses worth checking." };
+      return { title: "Take the career survey.", text: "30 quick questions about how you learn, decide and work. It takes about 7 minutes and shapes everything else here.", cta: "Start the survey", to: "/career-recommedation", why: "Your answers point to careers that suit you, and those careers point to the courses worth checking." };
     case "careers":
       return { title: "See your career path.", text: "Your survey results are ready. See the careers that fit you and the courses that lead to them.", cta: "See my career path", to: "/dashboard/career-pathway", why: "Knowing the careers that suit you makes it easier to pick courses you will enjoy and finish." };
     case "results":

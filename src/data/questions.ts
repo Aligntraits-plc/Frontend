@@ -1,7 +1,9 @@
+// Part 2 of the career survey. Reworded for SS2 and SS3 students on 23 December 2026. The server scores
+// answers by the exact question and answer text, so change both together (careerPathService, REWORDED).
 export const questions = [
   {
     id: "q1",
-    question: "When learning something new, do you prefer?",
+    question: "When you learn something new, what do you prefer?",
     options: [
       {
         label: "optionA",
@@ -15,7 +17,7 @@ export const questions = [
   },
   {
     id: "q2",
-    question: "When working on a group project, do you?",
+    question: "When you work on a group project, what do you do?",
     options: [
       {
         label: "optionA",
@@ -29,7 +31,7 @@ export const questions = [
   },
   {
     id: "q3",
-    question: "When making a decision, do you?",
+    question: "When you make a decision, what do you do?",
     options: [
       {
         label: "optionA",
@@ -43,7 +45,7 @@ export const questions = [
   },
   {
     id: "q4",
-    question: "Do you feel energized by?",
+    question: "What gives you energy?",
     options: [
       {
         label: "optionA",
@@ -57,7 +59,7 @@ export const questions = [
   },
   {
     id: "q5",
-    question: "How do you approach challenges at work?",
+    question: "When a group task gets difficult, what do you do?",
     options: [
       {
         label: "optionA",
@@ -79,7 +81,7 @@ export const questions = [
   },
   {
     id: "q6",
-    question: "When managing a project, you prefer?",
+    question: "When you lead a school project, what do you prefer?",
     options: [
       {
         label: "optionA",
@@ -101,7 +103,7 @@ export const questions = [
   },
   {
     id: "q7",
-    question: "Which of these job features is most important to you?",
+    question: "What matters most to you in a future job?",
     options: [
       {
         label: "optionA",
@@ -123,7 +125,7 @@ export const questions = [
   },
   {
     id: "q8",
-    question: "If you had to choose between two job offers, you would pick?",
+    question: "Which kind of job would you choose in future?",
     options: [
       {
         label: "optionA",
@@ -137,7 +139,7 @@ export const questions = [
   },
   {
     id: "q9",
-    question: "When you receive negative feedback, you:",
+    question: "When a teacher corrects your work, what do you do?",
     options: [
       {
         label: "optionA",
@@ -155,7 +157,7 @@ export const questions = [
   },
   {
     id: "q10",
-    question: "How do you handle workplace conflict?",
+    question: "What do you do when classmates disagree?",
     options: [
       {
         label: "optionA",
@@ -212,24 +214,6 @@ export const questions = [
     ]
   },
   {
-    id: "q13",
-    question: "Motivation & Career Drive	If faced with a major career setback, what would you do?",
-    options: [
-      {
-        label: "optionA",
-        value: "Work even harder and find another way"
-      },
-      {
-        label: "optionB",
-        value: "Reevaluate my options and adjust my plans"
-      },
-      {
-        label: "optionC",
-        value: "Feel discouraged and consider quitting"
-      },
-    ]
-  },
-  {
     id: "q14",
     question: "What type of work environment suits you best?",
     options: [
@@ -245,6 +229,56 @@ export const questions = [
         label: "optionC",
         value: "Low-stress, stable careers"
       },
+    ]
+  },
+  // Added 23 December 2026, in place of the career setback question (q13). Together with part 1
+  // the survey has 30 questions. The server scores these by their exact text (careerPathService).
+  {
+    id: "q15",
+    question: "Which subjects do you enjoy most?",
+    options: [
+      {
+        label: "optionA",
+        value: "Biology and Chemistry"
+      },
+      {
+        label: "optionB",
+        value: "Mathematics and Physics"
+      },
+      {
+        label: "optionC",
+        value: "Literature, Government or History"
+      },
+      {
+        label: "optionD",
+        value: "Economics, Commerce or Accounting"
+      }
+    ]
+  },
+  {
+    id: "q16",
+    question: "Which would you most like to do every day?",
+    options: [
+      {
+        label: "optionA",
+        value: "Treat sick people and help them get better"
+      },
+      {
+        label: "optionB",
+        value: "Prepare medicines, or test samples in a lab"
+      },
+      {
+        label: "optionC",
+        value: "Design, build or fix things, or write code"
+      },
+      {
+        label: "optionD",
+        value: "Argue a case, advise people, or speak for them"
+      },
+      {
+        label: "optionE",
+        value: "Plan money, sell, or run a business"
+      }
     ]
   }
 ]

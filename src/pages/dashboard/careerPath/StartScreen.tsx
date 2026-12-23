@@ -11,7 +11,7 @@ import { ui } from "../../../components/careerReport/ui";
 
 const PARTS = [
   { n: "1", title: "About you", sub: "15 short statements · about 3 minutes" },
-  { n: "2", title: "What you enjoy", sub: "14 questions about the work you like · about 4 minutes" },
+  { n: "2", title: "What you enjoy", sub: "15 questions about the work you like · about 4 minutes" },
 ];
 
 export default function StartScreen({ firstname, oldResult }: { firstname: string; oldResult: boolean }) {

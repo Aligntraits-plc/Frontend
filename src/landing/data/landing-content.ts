@@ -73,7 +73,7 @@ export const HERO = {
   headlineLines: ["Don't Let One Small Mistake", 'Cost You a Whole Year.'],
   lead: 'Good WAEC. Decent JAMB. Yet, students still lose admissions to wrong subject combinations, shifting cut-offs, or unaffordable fees. AlignTraits matches your scores and budget against current admission rules, giving you a realistic path before you submit another form.',
   cta: { label: 'Verify My Admission Chances', href: ROUTES.checkChances } satisfies LinkItem,
-  microcopy: 'Takes less than 5 minutes.',
+  microcopy: 'Takes about 7 minutes.',
   trustItems: [
     'Built on current admission rules',
     'Every match explained',
@@ -315,7 +315,7 @@ export const FINAL_CTA = {
   headingHighlight: 'Already Wrong.',
   intro: 'See your real chances before you spend another naira, or another year, on a guess.',
   cta: { label: 'See My Real Chances', href: ROUTES.checkChances } satisfies LinkItem,
-  microcopy: 'Takes less than 5 minutes.',
+  microcopy: 'Takes about 7 minutes.',
 } as const;
 
 /* ------------------------------------------------------------------ Footer */

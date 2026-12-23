@@ -9,7 +9,6 @@ import Switch from "./Switch";
     - the Ally on reports card, with a switch for each part.
 */
 
-const NEW = <span className="ml-2 rounded-full bg-[#FEF6DD] px-2 py-0.5 align-middle text-[11px] font-bold text-[#6B4E00]">NEW</span>;
 const when = (iso: string) =>
   new Date(iso)
     .toLocaleString("en-GB", { weekday: "long", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Africa/Lagos" })
@@ -37,7 +36,7 @@ export function DataCheckCard({ f, enabled, busy, onToggle, onRun }: { f: Automa
       <div className="flex items-start justify-between gap-4 px-4 py-5 sm:px-5">
         <div className="flex min-w-0 flex-col gap-1.5">
           <h3 id="data-check-title" className="text-[18px] font-bold text-[#002650]">
-            Course and university data check{NEW}
+            Course and university data check
           </h3>
           <p className="text-[14px] leading-[21px] text-[#33669D]">
             Checks every university twice a year and looks for courses and universities we don't have yet. It reads the university's own site first. When that has nothing, it uses JAMB, NUC and
@@ -153,7 +152,7 @@ export function AllyReportsCard({
       <div className="flex items-start justify-between gap-4 px-4 py-5 sm:px-5">
         <div className="flex min-w-0 flex-col gap-1.5">
           <h3 id="ally-reports-title" className="text-[18px] font-bold text-[#002650]">
-            Ally on reports{NEW}
+            Ally on reports
           </h3>
           <p className="text-[14px] leading-[21px] text-[#33669D]">
             Ally writes each new student's personality report and picks their careers and courses. It only picks courses the student qualifies for or is within reach of. The admission check, cost and

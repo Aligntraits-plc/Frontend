@@ -33,7 +33,7 @@ function TabBar({ tab, onChange, waiting }: { tab: Tab; onChange: (t: Tab) => vo
   return (
     <div role="tablist" className="flex gap-6 overflow-x-auto border-b border-[#DBE4EE] sm:gap-7">
       {item("sections", "Website sections")}
-      {item("automate", "Automate", <span className="rounded-full bg-[#FEF6DD] px-2 py-0.5 text-[11px] font-bold text-[#6B4E00]">NEW</span>)}
+      {item("automate", "Automate")}
       {item("review", "Review queue", waiting ? <span className="min-w-[22px] rounded-full bg-[#F6C648] px-1.5 text-center text-[12px] font-bold text-[#002650]">{waiting}</span> : null)}
     </div>
   );

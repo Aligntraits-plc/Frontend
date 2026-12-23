@@ -74,7 +74,7 @@ export default function Survey() {
             <h2 className="text-[18px] font-bold text-[#002650]">Run the career survey</h2>
             <p className="mt-1 text-[14px] leading-[22px] text-[#475467]">
               Start a survey link and use it on any device: your phone, the school's computers or students' phones. Nobody needs to sign in. Each student
-              enters their name and email, answers 14 quick questions, and gets an email to set up their account and see their results.
+              enters their name and email, answers 30 quick questions, and gets an email to set up their account and see their results.
             </p>
           </div>
           <Btn onClick={() => setModal(true)}>

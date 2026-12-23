@@ -2,10 +2,11 @@ import { useCallback, useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Clock, Printer, RotateCcw, Share2 } from "lucide-react";
 import { toast } from "react-toastify";
-import { chooseCareer, getPastReport, getSavedCourses, longDate, shortDate, type CareerReport, type MyReport, type SavedCourses } from "../../../services/careerReport";
+import { addCareer, chooseCareer, getPastReport, getSavedCourses, longDate, removeCareer, shortDate, type AddedCareer, type CareerReport, type MyReport, type SavedCourses } from "../../../services/careerReport";
 import { getParentLink } from "../../../services/roles";
 import ReportView from "../../../components/careerReport/ReportView";
 import FeedbackModal from "../../../components/careerReport/FeedbackModal";
+import AddCareerSheet from "../../../components/careerReport/AddCareerSheet";
 import PastReportsPopover from "../../../components/careerReport/PastReports";
 import { AdmissionReport, CoursesQr } from "../../../components/careerReport/AdmissionReport";
 import { ui } from "../../../components/careerReport/ui";
@@ -15,7 +16,8 @@ import { useFeedbackPrompt } from "./useFeedbackPrompt";
 /*
   The student's personality report, with its actions:
     Past reports (pop-over), Print, Retake (locked for 7 days) and Share with a parent.
-  Tapping a career opens its courses (?career=IT). The feedback pop-up opens on its own
+  Tapping a career opens its courses (?career=IT). "Add a career" lists the ones not suggested;
+  tapping one keeps it on the report and opens its courses. The feedback pop-up opens on its own
   (see useFeedbackPrompt).
 
   Print: the career report plus the course recommendation. With results and a
@@ -25,7 +27,7 @@ import { useFeedbackPrompt } from "./useFeedbackPrompt";
 
 type PrintJob = { saved: SavedCourses; link: string | null };
 
-export default function ReportScreen({ mine, onFeedbackDone }: { mine: MyReport; onFeedbackDone: () => void }) {
+export default function ReportScreen({ mine, onFeedbackDone, onReport }: { mine: MyReport; onFeedbackDone: () => void; onReport: (r: CareerReport) => void }) {
   const [params, setParams] = useSearchParams();
   const pastId = params.get("report");
   const current = mine.report!;
@@ -33,6 +35,7 @@ export default function ReportScreen({ mine, onFeedbackDone }: { mine: MyReport;
   const [past, setPast] = useState<CareerReport | null>(null);
   const [pastOpen, setPastOpen] = useState(false);
   const [shareOpen, setShareOpen] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const [printJob, setPrintJob] = useState<PrintJob | null>(null);
   const [printing, setPrinting] = useState(false); // waiting for data or the QR image
   const feedback = useFeedbackPrompt(past ? null : current.id, current.feedbackDue, "#careers-title");
@@ -56,6 +59,22 @@ export default function ReportScreen({ mine, onFeedbackDone }: { mine: MyReport;
     setParams({ career: key });
     window.scrollTo({ top: 0 });
   };
+
+  const add = async (c: AddedCareer) => {
+    try {
+      onReport(await addCareer(c.key));
+      setAddOpen(false);
+      openCareer(c.key);
+      return true;
+    } catch {
+      toast.error("We could not add that career. Please try again.");
+      return false;
+    }
+  };
+  const remove = (key: string) =>
+    removeCareer(key)
+      .then(onReport)
+      .catch(() => toast.error("We could not remove that career. Please try again."));
 
   /* ---------- Print ---------- */
   const startPrint = async () => {
@@ -153,9 +172,16 @@ export default function ReportScreen({ mine, onFeedbackDone }: { mine: MyReport;
         </div>
       )}
 
-      <ReportView report={shown} student={student} onCareer={past ? undefined : openCareer} printExtra={printExtra} />
+      <ReportView
+        report={shown}
+        student={student}
+        onCareer={past ? undefined : openCareer}
+        onAddCareer={past ? undefined : () => setAddOpen(true)}
+        onRemoveCareer={past ? undefined : remove}
+        printExtra={printExtra}
+      />
 
-      {feedback.open && (
+      {feedback.open && !addOpen && (
         <FeedbackModal
           firstname={mine.student.firstname}
           onSent={onFeedbackDone}
@@ -165,6 +191,7 @@ export default function ReportScreen({ mine, onFeedbackDone }: { mine: MyReport;
           }}
         />
       )}
+      {addOpen && <AddCareerSheet onPick={add} onClose={() => setAddOpen(false)} />}
       {shareOpen && <ShareDialog onClose={() => setShareOpen(false)} />}
     </main>
   );

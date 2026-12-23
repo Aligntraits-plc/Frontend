@@ -14,7 +14,7 @@ import { useAuth } from "../contexts/useAuth";
 
 /* The career survey, in two parts:
      Part 1, About you: 15 personality statements (1 to 5).
-     Part 2, What you enjoy: the 14 career questions.
+     Part 2, What you enjoy: the 15 career questions.
    Signed-in students save to their own account (one retake every 7 days).
    Visitors coming from the landing page keep the old route: the answers are
    sent with the email they gave, then they set a password to see the results. */
@@ -187,7 +187,7 @@ export default function Questionaire() {
         )}
         {step === PERSONALITY_ITEMS.length && (
           <p className="mt-6 mb-0 p-4 rounded-xl bg-[#F2F5F9] text-[15px] leading-relaxed text-[#002650]">
-            Part 2: 14 questions about the work you enjoy.
+            Part 2: 15 questions about the work you enjoy.
           </p>
         )}
 

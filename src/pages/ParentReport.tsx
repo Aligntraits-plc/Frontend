@@ -9,7 +9,7 @@ import CoursesView, { PredictedBanner } from "../components/careerReport/Courses
 import { scoreLine } from "../components/careerReport/shared";
 import { AdmissionReport, CoursesQr } from "../components/careerReport/AdmissionReport";
 import { errorCode, errorMessage, getParentReport, type ParentReport as Report } from "../services/roles";
-import { getParentCourses, startParentUnlock, type CourseMatches, type SavedCourses } from "../services/careerReport";
+import { careerName, getParentCourses, startParentUnlock, type CourseMatches, type SavedCourses } from "../services/careerReport";
 
 /*
   The report a student shares with their parents (/report/<token>). No sign-in: the link is
@@ -226,7 +226,7 @@ function ParentCourses({ token, career, report, first, unlocked, onBack }: { tok
   const [state, setState] = useState<"loading" | "ready" | "noResults" | "error">("loading");
   const [error, setError] = useState("");
   const [checks, setChecks] = useState(0);
-  const label = report.personality?.writing.careers.find((c) => c.key === career)?.label || courses?.careerLabel || "this career";
+  const label = careerName(report.personality, career) || courses?.careerLabel || "this career";
 
   const load = () =>
     getParentCourses(token, career)

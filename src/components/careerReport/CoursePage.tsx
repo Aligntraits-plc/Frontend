@@ -80,8 +80,6 @@ const errorText = (err: unknown, fallback: string) =>
   (err as { response?: { data?: { message?: string } } })?.response?.data
     ?.message || fallback;
 
-const NEW =
-  "ml-2 rounded-full bg-[#FEF6DD] px-2 py-0.5 align-middle text-[11px] font-bold text-[#6B4E00]";
 const chip =
   "rounded-full bg-[#EAF0F7] px-[11px] py-[5px] text-[13px] font-semibold text-[#004085]";
 const outlineBtn =
@@ -723,18 +721,15 @@ function Row({
   label,
   value,
   sub,
-  isNew,
 }: {
   label: string;
   value: React.ReactNode;
   sub?: string | null;
-  isNew?: boolean;
 }) {
   return (
     <div className="grid grid-cols-1 gap-1 border-b border-[#EEF2F7] py-3.5 sm:grid-cols-[200px_1fr] sm:gap-4">
       <span className="text-sm text-[#33669D]">
         {label}
-        {isNew && <span className={NEW}>NEW</span>}
       </span>
       <span className="flex flex-col gap-[3px]">
         <strong className="text-[15px] font-semibold">{value}</strong>
@@ -752,7 +747,6 @@ function SchoolTab({ p }: { p: Page }) {
       {p.school.ranking && (
         <Row
           label="Ranking"
-          isNew
           value={p.school.ranking.label}
           sub={`${p.school.ranking.source}. Times Higher Education first where the school is ranked there, otherwise uniRank.`}
         />
@@ -779,7 +773,6 @@ function SchoolTab({ p }: { p: Page }) {
       {p.partner && (
         <Row
           label="Partner university"
-          isNew
           value="Yes, you can apply here with Easy apply"
           sub="Partner universities pay to be listed. They only show you a course when your score, subjects and budget fit."
         />
@@ -862,7 +855,7 @@ function CourseTab({ p }: { p: Page }) {
         {j && (
           <section className="flex flex-col gap-1.5 rounded-[14px] border border-[#DBE4EE] p-[18px]">
             <h3 className="m-0 mb-1 text-base font-bold">
-              JAMB UTME<span className={NEW}>NEW</span>
+              JAMB UTME
             </h3>
             <span className="text-[13px] text-[#33669D]">
               {j.subjects.length} subjects
@@ -973,7 +966,7 @@ function FundingTab({ p, onChange }: { p: Page; onChange: () => void }) {
     <div className="flex flex-col gap-4 pt-[18px]">
       <div className="flex flex-col gap-1">
         <strong className="text-[17px]">
-          Ways to pay for this course<span className={NEW}>NEW</span>
+          Ways to pay for this course
         </strong>
         <span className="text-sm leading-normal text-[#33669D]">
           {p.course.yearOneCost
@@ -1058,7 +1051,7 @@ function GetReady({ p }: { p: Page }) {
         id="cp-ready"
         className="m-0 font-['Fira_Sans',sans-serif] text-[22px] font-extrabold"
       >
-        Get ready for this course<span className={NEW}>NEW</span>
+        Get ready for this course
       </h2>
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
         {subjects.length > 0 && (
@@ -1124,7 +1117,7 @@ function OtherSchools({ p }: { p: Page }) {
         id="cp-others"
         className="m-0 font-['Fira_Sans',sans-serif] text-[22px] font-extrabold"
       >
-        {p.course.title} at other schools<span className={NEW}>NEW</span>
+        {p.course.title} at other schools
       </h2>
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
         {p.others.map((o) => (

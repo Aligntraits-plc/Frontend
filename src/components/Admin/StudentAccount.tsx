@@ -148,7 +148,7 @@ export default function StudentAccount({ userId, name, email, onDeleted }: { use
   return (
     <section aria-labelledby="acc-title" className="mt-6 flex w-full flex-col gap-4 rounded-xl border border-[#EAECF0] bg-white p-5 shadow-md">
       <h2 id="acc-title" className="m-0 flex items-center gap-2 text-[18px] font-bold text-[#212529]">
-        Account <span className="rounded-full bg-[#FEF6DD] px-2 py-0.5 text-[11px] font-bold text-[#6B4E00]">NEW</span>
+        Account
       </h2>
       {failed ? (
         <p className="m-0 text-[14px] text-[#B42318]">

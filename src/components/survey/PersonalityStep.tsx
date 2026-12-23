@@ -54,7 +54,7 @@ export function SurveyProgress({ part, index, total }: { part: 1 | 2; index: num
           {index + 1} of {total}
         </p>
       </div>
-      <div className="grid grid-cols-[15fr_14fr] gap-1.5">
+      <div className="grid grid-cols-2 gap-1.5">
         <div className="flex flex-col gap-1.5">
           <div className="h-1.5 rounded bg-[#E6ECF3]">
             <div className="h-1.5 rounded bg-[#004085]" style={{ width: part === 1 ? `${pct}%` : "100%" }} />

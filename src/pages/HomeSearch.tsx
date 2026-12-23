@@ -302,7 +302,7 @@ export default function HomeSearch() {
         <div className="md:bg-[#FCFCFD] md:mx-0 flex justify-between p-3 border-b border-b-[#DDDDDD] bg-white shadow-md mx-2 sm:rounded-md">
           <div>
             <h1 className="text-[12px] font-semibold text-[#101828] md:text-[20px]">
-              Welcome to Aligntraits
+              Welcome to AlignTraits
             </h1>
             <p className="text-[8px] font-normal text-[#999999] md:text-[12px]">
               Find your career path today!

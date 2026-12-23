@@ -57,5 +57,11 @@ export default function CareerPathPage() {
     );
   if (!mine.report) return <StartScreen firstname={mine.student.firstname} oldResult={mine.hasOldResult} />;
   if (career) return <CoursesScreen career={career} mine={mine} />;
-  return <ReportScreen mine={mine} onFeedbackDone={() => setMine((m) => (m?.report ? { ...m, report: { ...m.report, feedbackDue: false } } : m))} />;
+  return (
+    <ReportScreen
+      mine={mine}
+      onReport={(report) => setMine((m) => (m?.report ? { ...m, report: { ...report, feedbackDue: m.report.feedbackDue } } : m))}
+      onFeedbackDone={() => setMine((m) => (m?.report ? { ...m, report: { ...m.report, feedbackDue: false } } : m))}
+    />
+  );
 }

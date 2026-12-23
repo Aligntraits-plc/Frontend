@@ -43,7 +43,7 @@ function TeamTabs({ tab, onChange }: { tab: TeamTab; onChange: (t: TeamTab) => v
   return (
     <div role="tablist" className="flex gap-7 overflow-x-auto border-b border-[#DBE4EE]">
       {item("staff", "Staff")}
-      {item("activity", "Activity", <span className="rounded-full bg-[#FEF6DD] px-2 py-0.5 text-[11px] font-bold text-[#6B4E00]">NEW</span>)}
+      {item("activity", "Activity")}
     </div>
   );
 }

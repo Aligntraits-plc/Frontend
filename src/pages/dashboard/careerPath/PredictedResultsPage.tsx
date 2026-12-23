@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useAuth } from "../../../contexts/useAuth";
 import { SUBJECTS } from "../../../data/generateYears";
-import { getMyReport, getPredicted, savePredicted, waecGrade } from "../../../services/careerReport";
+import { careerName, getMyReport, getPredicted, savePredicted, waecGrade } from "../../../services/careerReport";
 import { errorMessage } from "../../../services/roles";
 import { ui } from "../../../components/careerReport/ui";
 
@@ -36,6 +36,8 @@ const SUGGESTED: Record<string, string[]> = {
   "Data Science": ["Physics", "Further Mathematics", "Economics"],
   Research: ["Biology", "Chemistry", "Physics"],
   Medicine: ["Biology", "Chemistry", "Physics"],
+  Nursing: ["Biology", "Chemistry", "Physics"],
+  Pharmacy: ["Biology", "Chemistry", "Physics"],
   Healthcare: ["Biology", "Chemistry", "Physics"],
   Psychology: ["Biology", "Economics", "Government"],
   Counseling: ["Biology", "Government", "Economics"],
@@ -111,7 +113,7 @@ export default function PredictedResultsPage() {
     // The career's name for the "Suggested for ..." hints.
     getMyReport()
       .then((r) => {
-        const label = r.report?.writing.careers.find((c) => c.key === career)?.label;
+        const label = careerName(r.report, career);
         if (label) setCareerLabel(label);
       })
       .catch(() => undefined);

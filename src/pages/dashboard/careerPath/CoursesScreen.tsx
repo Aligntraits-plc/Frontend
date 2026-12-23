@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { ClipLoader } from "react-spinners";
 import { toast } from "react-toastify";
 import { getCourseDetails } from "../../../services/schools";
-import { getCourseMatches, type CourseMatch, type CourseMatches, type MyReport } from "../../../services/careerReport";
+import { careerName, getCourseMatches, type CourseMatch, type CourseMatches, type MyReport } from "../../../services/careerReport";
 import CoursesView, { PredictedBanner, SubscribePanel } from "../../../components/careerReport/CoursesView";
 import PartnerCards from "../../../components/careerReport/PartnerCards";
 import { scoreLine } from "../../../components/careerReport/shared";
@@ -32,7 +32,7 @@ const PREDICTED_PATH = "/dashboard/career-pathway/predicted";
 
 export default function CoursesScreen({ career, mine }: { career: string; mine: MyReport }) {
   const navigate = useNavigate();
-  const label = mine.report?.writing.careers.find((c) => c.key === career)?.label || "this career";
+  const label = careerName(mine.report, career) || "this career";
   const withCareer = (path: string) => `${path}?career=${encodeURIComponent(career)}`;
 
   const [state, setState] = useState<State>("loading");

@@ -171,7 +171,7 @@ export default function SurveySession() {
   }
 
   if (stage === "questions") {
-    // Steps 0 to 14 are part 1 (personality); 15 to 28 are part 2 (the career questions).
+    // Steps 0 to 14 are part 1 (personality); 15 to 29 are part 2 (the career questions).
     const P = PERSONALITY_ITEMS.length;
     const TOTAL = P + questions.length;
     const inPart1 = step < P;
@@ -287,7 +287,7 @@ export default function SurveySession() {
         Career survey
       </h1>
       <p className="mt-2 text-[15px] leading-[24px] text-[#475467]">
-        Answer 29 quick questions in two parts: 15 about you, then 14 about the work you enjoy. It takes about 7 minutes. Your results are sent to your email.
+        Answer 30 quick questions in two parts: 15 about you, then 15 about the work you enjoy. It takes about 7 minutes. Your results are sent to your email.
       </p>
       <form onSubmit={start} noValidate className="mt-6 grid gap-4 sm:grid-cols-2">
         <Field label="First name">

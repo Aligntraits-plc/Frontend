@@ -13,6 +13,9 @@ export type ReportWriting = {
   careers: { key: string; label: string; tag: string; reason: string }[];
 };
 
+/** A career the student added themselves with "Add a career" (23 December 2026). */
+export type AddedCareer = { key: string; label: string };
+
 export type CareerReport = {
   id: string;
   createdAt: number;
@@ -20,6 +23,8 @@ export type CareerReport = {
   ranked: { key: TraitKey; name: string; formal: string; score: number }[];
   strongest: TraitKey[];
   writing: ReportWriting;
+  /** Careers the student added, oldest first. Empty on past reports. */
+  added?: AddedCareer[];
   chosenCareer: string | null;
   feedbackDue: boolean;
 };
@@ -45,6 +50,14 @@ export const getMyReport = () => data<MyReport>(api.get("/career/report"));
 export const getMyReports = () => data<PastReport[]>(api.get("/career/reports"));
 export const getPastReport = (id: string) => data<CareerReport>(api.get(`/career/reports/${id}`));
 export const chooseCareer = (career: string) => data<{ career: string; label: string }>(api.post("/career/report/choose", { career }));
+/** Careers the student can still add, A to Z. */
+export const getCareersToAdd = () => data<AddedCareer[]>(api.get("/career/report/careers"));
+/** Both answer with the updated report. */
+export const addCareer = (career: string) => data<CareerReport>(api.post("/career/report/careers", { career }));
+export const removeCareer = (career: string) => data<CareerReport>(api.delete("/career/report/careers", { params: { career } }));
+/** The name of a career on the report, suggested or added. */
+export const careerName = (report: CareerReport | null | undefined, key: string | null) =>
+  report?.writing.careers.find((c) => c.key === key)?.label || report?.added?.find((c) => c.key === key)?.label;
 /** Feedback answers: rating 1 to 4, the part that helped most, and an optional note. */
 export const sendReportFeedback = (body: { rating: number; part: string | null; wrong: string }) => api.post("/career/report/feedback", body).then((r) => r.data);
 /** The feedback pop-up opened on this visit. The server stops asking after 3 visits. */
