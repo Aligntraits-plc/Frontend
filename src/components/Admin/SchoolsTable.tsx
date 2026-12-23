@@ -45,10 +45,10 @@ export default function SchoolsTable({
   };
 
   const renderType = (schoolType:string) => {
-    if (schoolType === "PUBLIC_UNIVERSITY") {
+    if (schoolType === "PUBLIC_UNIVERSITY" || schoolType === "FEDERAL_UNIVERSITY") {
       return (
         <p className="text-[#175CD3] text-[12px] font-medium 
-        border border-[#B2DDFF] rounded-lg bg-[#EFF8FF] size-max px-[8px] py-[2px]">Public</p>
+        border border-[#B2DDFF] rounded-lg bg-[#EFF8FF] size-max px-[8px] py-[2px]">{schoolType === "FEDERAL_UNIVERSITY" ? "Federal" : "Public"}</p>
       )
     } else {
       return (

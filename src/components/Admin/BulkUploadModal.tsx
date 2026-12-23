@@ -6,6 +6,7 @@ import api from "../../api/axios";
 import { useAuth } from "../../contexts/useAuth";
 import {toast} from 'react-toastify'
 import { BeatLoader } from "react-spinners";
+import { showUploadError, showUploadResult, toCsv } from "./bulkUpload";
 
 
 interface ModalProps {
@@ -34,14 +35,14 @@ export default function BulkUploadModal({setShowModal, getSchools, setBulkUpload
   const generateCSV = () => {
     const csvData = [
       ["name", "schoolType", "country", "websiteUrl", "logo", "region"],
-      ["Unilag", "PRIVATE_UNIVERSITY",	"Nigeria",	"example.com",	"https://res.cloudinary.com/dlq1y7tql/image/upload/v1743433536/school_logos/file_h85voq.jpg", "Abia"],
-      ["Futo", "PUBLIC_UNIVERSITY",	"Nigeria",	"example.com", 	"https://res.cloudinary.com/dlq1y7tql/image/upload/v1743433536/school_logos/file_h85voq.jpg", "Lagos"],
-      ["Muoau", "PRIVATE_UNIVERSITY",	"Nigeria",	"example.com",	"https://res.cloudinary.com/dlq1y7tql/image/upload/v1743433536/school_logos/file_h85voq.jpg", "Imo"],
-      ["Lasu", "PUBLIC_UNIVERSITY",	"Nigeria",	"example.com", 	"https://res.cloudinary.com/dlq1y7tql/image/upload/v1743433536/school_logos/file_h85voq.jpg", "Ogun"],
+      // One of each type. All three are on the site already, so this file never adds a wrong school.
+      ["University of Lagos", "FEDERAL_UNIVERSITY", "Nigeria", "https://unilag.edu.ng", "", "Lagos"],
+      ["Lagos State University, Ojo", "PUBLIC_UNIVERSITY", "Nigeria", "https://lasu.edu.ng", "", "Lagos"],
+      ["Covenant University", "PRIVATE_UNIVERSITY", "Nigeria", "https://covenantuniversity.edu.ng", "", "Ogun"],
     ];
   
     // Convert to CSV format
-    const csvContent = csvData.map(row => row.join(",")).join("\n");
+    const csvContent = toCsv(csvData);
     const blob = new Blob([csvContent], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
   
@@ -79,13 +80,13 @@ export default function BulkUploadModal({setShowModal, getSchools, setBulkUpload
       });
 
       if (response.status === 201) {
-        toast.success('Schools Uploaded Successfully')
+        showUploadResult(response.data)
       } else {
         toast.error(response.data.message)
       }
     } catch (error) {
       console.error("Error uploading file:", error);
-      toast.error("Error uploading file")
+      showUploadError(error)
     } finally {
       setUploading(false);
       setShowModal(false);
@@ -105,7 +106,7 @@ export default function BulkUploadModal({setShowModal, getSchools, setBulkUpload
 
         <div className="mt-[60px] p-[20px] border-b-[0.8px] border-[#EAECF0] ">
           <p className="text-[#1E1E1E] text-[20px] font-semibold">Upload CSV</p>
-          <p className="text-[#737373] text-[16px] font-normal">Upload a CSV to quickly import more courses.</p>
+          <p className="text-[#737373] text-[16px] font-normal">Upload a CSV to quickly import more schools.</p>
         </div>
 
         <div className="p-4 bg-[#F9FAFB] m-[15px] mx-[20px] 

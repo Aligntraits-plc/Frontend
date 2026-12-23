@@ -7,6 +7,7 @@ import api from "../../api/axios";
 import { useAuth } from "../../contexts/useAuth";
 import {toast} from 'react-toastify'
 import { BeatLoader } from "react-spinners";
+import { showUploadError, showUploadResult } from "./bulkUpload";
 import { Course } from "../../types/course.types";
 
 
@@ -23,8 +24,6 @@ export default function BulkUpdateCourseModal({setShowModal, getSchools, courseL
   // const [activeTab, setActiveTab] = useState("tab1");
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
-
-  console.log("courseList: ", courseList)
 
   const handleClose = () => {
     setShowModal(false);
@@ -139,13 +138,13 @@ export default function BulkUpdateCourseModal({setShowModal, getSchools, courseL
       });
 
       if (response.status === 200) {
-        toast.success('Schools Uploaded Successfully')
+        showUploadResult(response.data)
       } else {
-        toast.success(response.data.message)
+        toast.error(response.data.message)
       }
     } catch (error) {
       console.error("Error uploading file:", error);
-      toast.error("Error uploading file")
+      showUploadError(error)
     } finally {
       setUploading(false);
       handleClose()

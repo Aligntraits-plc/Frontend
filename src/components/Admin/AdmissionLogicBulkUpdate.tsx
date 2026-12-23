@@ -7,6 +7,7 @@ import api from "../../api/axios";
 import { useAuth } from "../../contexts/useAuth";
 import {toast} from 'react-toastify'
 import { BeatLoader } from "react-spinners";
+import { showUploadError, showUploadResult } from "./bulkUpload";
 import { Course } from "../../types/course.types";
 
 
@@ -50,7 +51,8 @@ export default function AdmissionLogicBulkUpdate({setShowModal, getSchools, cour
     "ExamType3Subjects",
     "ExamType3SubGrades",
     "Adminrule1",
-    "Adminrule2"
+    "Adminrule2",
+    "jambCutOffMark"
   ];
   
   
@@ -59,18 +61,20 @@ export default function AdmissionLogicBulkUpdate({setShowModal, getSchools, cour
       course.id,
       "Nigeria",
       "JAMB",
-      `["Chemistry", "Physics"]`,
-      `[80, 50]`,
+      // One comma between subjects. A slash means "or". "0" means the school gives no mark for it.
+      "English,Mathematics,Physics,Chemistry/Biology",
+      "0,0,0,0",
       "Nigeria",
       "WAEC",
-      `["Math", "English", "Biology"]`,
-      `["A1", "B2", "C4"]`,
-      "Ghana",
+      "English,Mathematics,Physics,Chemistry,Biology/Agricultural Science",
+      "C6,C6,C6,C6,C6",
+      "Nigeria",
       "NECO",
-      `["Math", "English", "Biology"]`,
-      `["A1", "B2", "B2"]`,
-      "JAMB",
-      "WAEC + JAMB or NECO"
+      "English,Mathematics,Physics,Chemistry,Biology/Agricultural Science",
+      "C6,C6,C6,C6,C6",
+      "",
+      "",
+      ""
     ])
   ];
 
@@ -135,13 +139,13 @@ export default function AdmissionLogicBulkUpdate({setShowModal, getSchools, cour
       });
 
       if (response.status === 200) {
-        toast.success('Schools Uploaded Successfully')
+        showUploadResult(response.data)
       } else {
-        toast.success(response.data.message)
+        toast.error(response.data.message)
       }
     } catch (error) {
       console.error("Error uploading file:", error);
-      toast.error("Error uploading file")
+      showUploadError(error)
     } finally {
       setUploading(false);
       handleClose()

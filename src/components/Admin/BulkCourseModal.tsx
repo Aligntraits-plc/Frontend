@@ -7,6 +7,7 @@ import api from "../../api/axios";
 import { useAuth } from "../../contexts/useAuth";
 import {toast} from 'react-toastify'
 import { BeatLoader } from "react-spinners";
+import { showUploadError, showUploadResult } from "./bulkUpload";
 
 
 interface ModalProps {
@@ -38,77 +39,31 @@ export default function BulkCourseModal({setShowModal, getSchools, setBulkUpload
     const headers: string[] = [
       "title", "image", "schoolId", "scholarship", "duration", "durationPeriod", "price", "currency",
       "acceptanceFee", "acceptanceFeeCurrency", "objectives", "programLevel", "loanInformation",
-      "scholarshipInformation", "courseWebsiteUrl"
+      "scholarshipInformation", "courseWebsiteUrl", "categoryId",
+      // Admission rules can sit in the same row, so one file adds the course and its rules.
+      "ExamCountry1", "ExamType1", "ExamType1Subjects", "ExamType1SubGrades",
+      "ExamCountry2", "ExamType2", "ExamType2Subjects", "ExamType2SubGrades",
+      "ExamCountry3", "ExamType3", "ExamType3Subjects", "ExamType3SubGrades",
+      "Adminrule1", "jambCutOffMark"
     ];
   
+    const image = "https://res.cloudinary.com/dlq1y7tql/image/upload/v1743433536/school_logos/file_h85voq.jpg";
     const rows: (string | number)[][] = [
       [
-        "Computer Science",
-        "https://res.cloudinary.com/dlq1y7tql/image/upload/v1743433536/school_logos/file_h85voq.jpg",
-        `${schoolId}`,
-        "Full Scholarship",
-        4,
-        "YEARS",
-        20000,
-        "NGN",
-        500,
-        "NGN",
-        "Comprehensive program on CS",
-        "Undergraduate",
-        "",
-        "Minimum GPA of 3.5",
-        "https://example.com/cs"
+        "Computer Science", image, `${schoolId}`, "No Scholarship", 4, "YEARS", 20000, "NGN", 500, "NGN",
+        "Comprehensive program on CS", "Undergraduate", "", "", "https://example.com/cs", 2,
+        "Nigeria", "JAMB", "English,Mathematics,Physics,Chemistry/Biology/Economics", "0,0,0,0",
+        "Nigeria", "WAEC", "English,Mathematics,Physics,Chemistry,Biology/Economics", "C6,C6,C6,C6,C6",
+        "Nigeria", "NECO", "English,Mathematics,Physics,Chemistry,Biology/Economics", "C6,C6,C6,C6,C6",
+        "", ""
       ],
       [
-        "Business Admin",
-        "https://res.cloudinary.com/dlq1y7tql/image/upload/v1743433536/school_logos/file_h85voq.jpg",
-        `${schoolId}`,
-        "Partial Scholarship",
-        3,
-        "YEARS",
-        15000,
-        "NGN",
-        800,
-        "NGN",
-        "In-depth business management program",
-        "Undergraduate",
-        "",
-        "Minimum GPA of 3.5",
-        "https://example.com/ba"
-      ],
-      [
-        "Engineering Data New",
-        "https://res.cloudinary.com/dlq1y7tql/image/upload/v1743433536/school_logos/file_h85voq.jpg",
-        `${schoolId}`,
-        "Partial Scholarship",
-        2,
-        "YEAR",
-        5000,
-        "NGN",
-        600,
-        "NGN",
-        "wqjhadjsh",
-        "Postgraduate",
-        "Info about loans",
-        "",
-        "example.com"
-      ],
-      [
-        "fake name New",
-        "https://res.cloudinary.com/dlq1y7tql/image/upload/v1743433536/school_logos/file_h85voq.jpg",
-        `${schoolId}`,
-        "Partial Scholarship",
-        2,
-        "YEARS",
-        5000,
-        "NGN",
-        600,
-        "NGN",
-        "wqjhadjsh",
-        "Postgraduate",
-        "Info about loans",
-        "",
-        "example.com"
+        "Business Administration", image, `${schoolId}`, "No Scholarship", 4, "YEARS", 15000, "NGN", 800, "NGN",
+        "In-depth business management program", "Undergraduate", "", "", "https://example.com/ba", 1,
+        "Nigeria", "JAMB", "English,Mathematics,Economics,Government/Commerce/Geography", "0,0,0,0",
+        "Nigeria", "WAEC", "English,Mathematics,Economics,Commerce/Government,Civic Education/Biology", "C6,C6,C6,C6,C6",
+        "Nigeria", "NECO", "English,Mathematics,Economics,Commerce/Government,Civic Education/Biology", "C6,C6,C6,C6,C6",
+        "", ""
       ]
     ];
   
@@ -173,13 +128,13 @@ export default function BulkCourseModal({setShowModal, getSchools, setBulkUpload
       });
 
       if (response.status === 201) {
-        toast.success('Schools Uploaded Successfully')
+        showUploadResult(response.data)
       } else {
         toast.error(response.data.message)
       }
     } catch (error) {
       console.error("Error uploading file:", error);
-      toast.error("Error uploading file")
+      showUploadError(error)
     } finally {
       setUploading(false);
       handleClose()

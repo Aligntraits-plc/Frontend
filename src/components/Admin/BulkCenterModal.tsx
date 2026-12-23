@@ -16,7 +16,16 @@ export default function BulkCenterModal({
     setModal(false);
   };
   const generateCSV = () => {
-    const failedItems: any = previewDetails.metadata?.failedItems ?? [];
+    // Older uploads saved this list as text, which broke the download (24 December 2026).
+    let failedItems: any = previewDetails.metadata?.failedItems ?? [];
+    if (typeof failedItems === "string") {
+      try {
+        failedItems = JSON.parse(failedItems);
+      } catch {
+        failedItems = [];
+      }
+    }
+    if (!Array.isArray(failedItems)) failedItems = [];
 
     let csvRows: string[] = [];
 
@@ -37,7 +46,7 @@ export default function BulkCenterModal({
     if (previewDetails.metadata?.failedMessages?.length) {
       csvRows.push("Error Messages");
       previewDetails.metadata.failedMessages.forEach((message: any) => {
-        csvRows.push(`"${message}"`);
+        csvRows.push(`"${String(message).replace(/"/g, '""')}"`);
       });
     }
 

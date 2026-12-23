@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "react-toastify";
 import {
@@ -781,20 +781,48 @@ function SchoolTab({ p }: { p: Page }) {
   );
 }
 
-function ReqList({ items }: { items: { name: string; grade?: string }[] }) {
+/** Long lists show a short name ("Any other subject"). The full list opens on tap (24 December 2026). */
+function ReqList({ items }: { items: { name: string; grade?: string; options?: string[] | null }[] }) {
+  const [open, setOpen] = useState<number[]>([]);
+  const id = useId();
   return (
     <ul className="m-0 list-none p-0">
-      {items.map((s, i) => (
-        <li
-          key={`${s.name}-${i}`}
-          className="flex justify-between gap-3 border-b border-[#F2F4F7] py-[9px] text-sm"
-        >
-          <span>{s.name}</span>
-          {s.grade && (
-            <strong className="whitespace-nowrap">{s.grade} or better</strong>
-          )}
-        </li>
-      ))}
+      {items.map((s, i) => {
+        const shown = open.includes(i);
+        return (
+          <li
+            key={`${s.name}-${i}`}
+            className="border-b border-[#F2F4F7] py-[9px] text-sm"
+          >
+            <div className="flex justify-between gap-3">
+              <span>{s.name}</span>
+              {s.grade && (
+                <strong className="whitespace-nowrap">{s.grade} or better</strong>
+              )}
+            </div>
+            {s.options && (
+              <>
+                <button
+                  type="button"
+                  aria-expanded={shown}
+                  aria-controls={`${id}-${i}`}
+                  onClick={() => setOpen(shown ? open.filter((x) => x !== i) : [...open, i])}
+                  className="cursor-pointer border-0 bg-transparent p-0 pt-1 text-[13px] font-semibold text-[#0071ED]"
+                >
+                  {shown ? "Hide the subjects" : "See the subjects"}
+                </button>
+                <p
+                  id={`${id}-${i}`}
+                  hidden={!shown}
+                  className="m-0 pt-1.5 text-[13px] leading-relaxed text-[#33669D]"
+                >
+                  {s.options.join(" / ")}
+                </p>
+              </>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -849,7 +877,7 @@ function CourseTab({ p }: { p: Page }) {
               {o.subjects.length}{" "}
               {o.subjects.length === 1 ? "credit" : "credits"}
             </span>
-            <ReqList items={o.subjects} />
+            <ReqList items={o.lines ?? o.subjects} />
           </section>
         )}
         {j && (
@@ -860,7 +888,7 @@ function CourseTab({ p }: { p: Page }) {
             <span className="text-[13px] text-[#33669D]">
               {j.subjects.length} subjects
             </span>
-            <ReqList items={j.subjects.map((name) => ({ name }))} />
+            <ReqList items={j.lines ?? j.subjects.map((name) => ({ name }))} />
             {j.schoolCutOff && (
               <span className="flex justify-between pb-0.5 pt-2.5 text-sm">
                 <span>

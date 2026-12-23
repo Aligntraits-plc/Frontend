@@ -118,7 +118,7 @@ export default function CreateSchoolModal({setShowModal, setSchools}: ModalProps
 
 
   const SCHOOLTYPE = [
-    "PRIVATE_UNIVERSITY", "PUBLIC_UNIVERSITY"
+    "PRIVATE_UNIVERSITY", "PUBLIC_UNIVERSITY", "FEDERAL_UNIVERSITY"
   ]
 
   const isFormValid = () => {

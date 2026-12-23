@@ -6,6 +6,7 @@ import api from "../../api/axios";
 import { useAuth } from "../../contexts/useAuth";
 import { toast } from "react-toastify";
 import { BeatLoader } from "react-spinners";
+import { showUploadError, showUploadResult, toCsv } from "./bulkUpload";
 import { School } from "../../services/schools";
 
 interface ModalProps {
@@ -56,7 +57,7 @@ export default function BulkUpdateSchoolModal({
     });
 
     // Convert to CSV format
-    const csvContent = csvData.map((row) => row.join(",")).join("\n");
+    const csvContent = toCsv(csvData);
     const blob = new Blob([csvContent], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
 
@@ -92,13 +93,13 @@ export default function BulkUpdateSchoolModal({
       });
 
       if (response.status === 200) {
-        toast.success("Schools Updated Successfully");
+        showUploadResult(response.data);
       } else {
         toast.error(response.data.message);
       }
     } catch (error) {
       console.error("Error uploading file:", error);
-      toast.error("Error uploading file");
+      showUploadError(error);
     } finally {
       setUploading(false);
       handleClose();
@@ -125,7 +126,7 @@ export default function BulkUpdateSchoolModal({
         <div className="mt-[60px] p-[20px] border-b-[0.8px] border-[#EAECF0] ">
           <p className="text-[#1E1E1E] text-[20px] font-semibold">Upload CSV</p>
           <p className="text-[#737373] text-[16px] font-normal">
-            Upload a CSV to quickly import more courses.
+            Upload a CSV to quickly update your schools.
           </p>
         </div>
 

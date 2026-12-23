@@ -223,6 +223,8 @@ export type CoursePageChance =
   | { state: "locked" | "noResults" }
   | { state: "notEligible"; reason: string }
   | { state: "ready"; chance: number; chanceLabel: string; tier: Tier | null; tierLabel: string | null; sentence: string; outOfReach: boolean };
+/** One line of the subject list. `options` is the full list behind a short name such as "Any other subject". */
+export type SubjectLine = { name: string; count: number; grade?: string; options: string[] | null };
 export type CoursePage = {
   /** When a university changed this course since the student saved it or it was suggested (22 Dec 2026). */
   changedAt?: string | null;
@@ -232,6 +234,7 @@ export type CoursePage = {
   requirements: {
     jamb: {
       subjects: string[];
+      lines?: SubjectLine[];
       schoolCutOff: number | null;
       cutOffIsMinimum: boolean;
       target: number | null;
@@ -239,7 +242,7 @@ export type CoursePage = {
       why: string | null;
       scale: { low: number; target: number; high: number } | null;
     } | null;
-    olevel: { examType: string; subjects: { name: string; grade: string }[] }[];
+    olevel: { examType: string; subjects: { name: string; grade: string }[]; lines?: SubjectLine[] }[];
   };
   access: { subscribed: boolean; results: "real" | "predicted" | null };
   chance: CoursePageChance;

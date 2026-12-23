@@ -171,7 +171,7 @@ export default function EditSchoolModal({
   }
 
   const SCHOOLTYPE = [
-   "PRIVATE_UNIVERSITY", "PUBLIC_UNIVERSITY"
+   "PRIVATE_UNIVERSITY", "PUBLIC_UNIVERSITY", "FEDERAL_UNIVERSITY"
   ]
 
   const handleNameChange = (e: React.FormEvent<HTMLInputElement>): void => {
