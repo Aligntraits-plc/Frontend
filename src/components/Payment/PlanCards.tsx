@@ -12,6 +12,8 @@ interface PlanCardsProps {
   loadingPlanKey?: string | null;
   /** The student's active plan, if any, so it can't be bought twice. */
   currentPlanKey?: string | null;
+  /** The active plan ends soon: it can be bought again, and the new time is added (23 Dec 2026). */
+  canExtend?: boolean;
   plans?: PlanDetail[];
 }
 
@@ -22,6 +24,7 @@ export default function PlanCards({
   onProvideCode,
   loadingPlanKey = null,
   currentPlanKey = null,
+  canExtend = false,
   plans = PLAN_LIST,
 }: PlanCardsProps) {
   const covered = currentPlanKey === SCHOOL_PLAN.planKey;
@@ -60,13 +63,13 @@ export default function PlanCards({
               <button
                 type="button"
                 className={s.button}
-                disabled={isCurrent || isLoading}
+                disabled={(isCurrent && !canExtend) || isLoading}
                 onClick={() => onSelectPlan(plan.planKey)}
               >
                 {isLoading ? (
                   <BeatLoader size={8} color={plan.highlighted ? "#1C1C1C" : "#FFFFFF"} />
                 ) : isCurrent ? (
-                  "Your current plan"
+                  canExtend ? "Extend my plan" : "Your current plan"
                 ) : (
                   plan.choose || `Choose ${plan.tier}`
                 )}

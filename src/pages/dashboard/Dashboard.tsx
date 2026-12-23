@@ -19,6 +19,7 @@ import {
 import { googleCalendarUrl } from "../../components/community/eventUtils";
 import type { CommunityEvent } from "../../services/community";
 import h from "../../components/home/Home.module.css";
+import PlanEndsNote from "../../components/home/PlanEndsNote";
 import ShareDialog from "../../components/report/ShareDialog";
 import { ChangedTag, CourseChangedNote } from "../../components/careerReport/CourseChangedNote";
 import { getCourseChanges, type CourseChanges } from "../../services/careerReport";
@@ -213,6 +214,8 @@ export default function Dashboard() {
           </button>
         </div>
       )}
+
+      <PlanEndsNote user={user} />
 
       {changes && changes.count > 0 && (
         <CourseChangedNote

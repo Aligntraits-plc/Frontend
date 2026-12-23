@@ -2,6 +2,7 @@ import React from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../../../contexts/useAuth";
 import { getMe, makePayment } from "../../../services/utils";
+import { canExtendPlan } from "../../../services/planEnds";
 import { trackEvent } from "../../../services/analytics";
 import PlanCards from "../../Payment/PlanCards";
 import SchoolCodeDialog from "../../Payment/SchoolCodeDialog";
@@ -76,6 +77,7 @@ const AvailablePlans: React.FC = () => {
         onProvideCode={() => setCodeOpen(true)}
         loadingPlanKey={loadingPlanKey}
         currentPlanKey={currentPlanKey}
+        canExtend={canExtendPlan(user)}
       />
 
       <SchoolCodeDialog

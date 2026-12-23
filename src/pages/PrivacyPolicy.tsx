@@ -109,6 +109,7 @@ export default function PrivacyPolicy() {
               <ul className="space-y-2 text-sm sm:text-base leading-relaxed list-disc pl-6 mb-4">
                 <li><strong>Service Providers:</strong> Payment processors, cloud hosting, analytics, customer support tools, AI service providers.</li>
                 <li><strong>Educational/Training Partners:</strong> To recommend or enroll you in third-party courses (only with your consent).</li>
+                <li><strong>Profile Photo:</strong> If you add a profile photo, other students can see it in Community. You can turn this off or remove the photo in Settings at any time.</li>
                 <li><strong>Legal Authorities:</strong> When required to comply with law or enforce our Terms.</li>
                 <li><strong>Business Transfers:</strong> In the event of a merger, acquisition, or sale of assets.</li>
               </ul>

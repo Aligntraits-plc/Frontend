@@ -350,6 +350,8 @@ export type ParentReport = StudentReport & {
   personality?: import("./careerReport").CareerReport | null;
   /** Whether the student's course matches are unlocked. */
   subscribed?: boolean;
+  /** Set when a paid plan ends within 14 days, so it can be extended (23 Dec 2026). */
+  planEndsAt?: string | null;
   /** The Admission report: the three saved courses, or why they can't be shown yet. */
   admission?: import("./careerReport").SavedCourses | null;
 };

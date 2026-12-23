@@ -12,4 +12,11 @@ Disallow: /payment/
 Disallow: /setup-password
 Disallow: /reset-password
 
+# Apps that show a preview when someone shares a link may read shared reports' preview (no name, no results).
+User-agent: facebookexternalhit
+User-agent: WhatsApp
+User-agent: Twitterbot
+User-agent: TelegramBot
+Allow: /
+
 Sitemap: https://aligntraits.com/sitemap.xml

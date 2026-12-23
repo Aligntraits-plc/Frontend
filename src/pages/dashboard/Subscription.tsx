@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { FaArrowLeftLong } from "react-icons/fa6";
 import { useAuth } from "../../contexts/useAuth";
 import PlanOverview from "../../components/dashboard/Subscription/PlanOverview";
@@ -16,7 +16,9 @@ interface NavItem {
 export default function Subscription({ framed = false }: { framed?: boolean } = {}) {
   const { setPageDesc } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<string>("plan-overview");
+  // ?tab=plans opens the plans straight away: the plan reminder email and dashboard notice (23 Dec 2026).
+  const [params] = useSearchParams();
+  const [activeTab, setActiveTab] = useState<string>(params.get("tab") === "plans" ? "available-plans" : "plan-overview");
 
   const navItems: NavItem[] = [
     { id: "plan-overview", label: "Overview" },

@@ -10,6 +10,7 @@ import CoursesView, { PredictedBanner } from "../components/careerReport/Courses
 import { scoreLine } from "../components/careerReport/shared";
 import { AdmissionReport, CoursesQr } from "../components/careerReport/AdmissionReport";
 import { errorCode, errorMessage, getParentReport, type ParentReport as Report } from "../services/roles";
+import { endsDay } from "../services/planEnds";
 import { careerName, getParentCourses, startParentUnlock, type CourseMatches, type SavedCourses } from "../services/careerReport";
 
 /*
@@ -22,6 +23,7 @@ import { careerName, getParentCourses, startParentUnlock, type CourseMatches, ty
                     nothing saved yet  -> tap a career to see the courses
                     ready              -> the three saved courses
     ?career=IT    that career's courses; locked ones show "Unlock for <name>" floating on top
+    ?extend=1     from the reminder email to a parent who paid: "Extend <name>'s plan" comes first
     ?unlocked=1   back from Paystack: thank you, and keep checking until the unlock arrives
 
   Print: the career report plus the Admission report, or a QR code back to this link.
@@ -33,6 +35,7 @@ export default function ParentReport() {
   const [params, setParams] = useSearchParams();
   const career = params.get("career");
   const unlocked = params.get("unlocked") === "1";
+  const extend = params.get("extend") === "1";
   // What Paystack really did with the payment (23 Dec 2026).
   const checked = usePaymentCheck(unlocked ? paymentReference(window.location.search) : "");
   const [report, setReport] = useState<Report | null>(null);
@@ -114,9 +117,9 @@ export default function ParentReport() {
                 .
               </>
             ) : paid ? (
-              <>Thank you. {first}'s course matches are unlocked.</>
+              <>{extend ? `Thank you. ${first}'s plan is extended.` : `Thank you. ${first}'s course matches are unlocked.`}</>
             ) : (
-              <>We are confirming your payment. {first}'s course matches unlock by themselves, usually within a minute.</>
+              <>{extend ? `We are confirming your payment. The new time is added to ${first}'s plan by itself, usually within a minute.` : `We are confirming your payment. ${first}'s course matches unlock by themselves, usually within a minute.`}</>
             )}
           </div>
         )}
@@ -137,6 +140,7 @@ export default function ParentReport() {
               Print keeps the full report as before (the hidden copy below).
             */}
             {report.admission?.status === "locked" && <UnlockForm token={token} first={first} saved={report.admission} top />}
+            {extend && report.planEndsAt && (!unlocked || failed) && <UnlockForm token={token} first={first} endsAt={report.planEndsAt} />}
             <div className="flex flex-col gap-6 print:hidden">
               {report.personality && (
                 <ReportView
@@ -339,6 +343,7 @@ function UnlockForm({
   saved,
   floating = false,
   top = false,
+  endsAt,
   onAlready,
 }: {
   token: string;
@@ -349,6 +354,8 @@ function UnlockForm({
   floating?: boolean;
   /** First thing on the parent link when not paid (20 Dec 2026). */
   top?: boolean;
+  /** Extending a plan that ends on this day (23 Dec 2026). */
+  endsAt?: string;
   onAlready?: () => void;
 }) {
   const [email, setEmail] = useState("");
@@ -363,7 +370,7 @@ function UnlockForm({
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return setError("Enter your email address for the receipt.");
     setBusy(true);
     try {
-      const r = await startParentUnlock(token, email.trim(), career, plan);
+      const r = await startParentUnlock(token, email.trim(), career, plan, !!endsAt);
       window.location.href = r.authorization_url;
     } catch (err) {
       if (errorCode(err) === "ALREADY_UNLOCKED") {
@@ -374,7 +381,9 @@ function UnlockForm({
     }
   };
 
-  const headline = top
+  const headline = endsAt
+    ? `Extend ${first}'s plan`
+    : top
     ? `See the universities ${first} can realistically get into`
     : counts
     ? `We found ${counts.top} top ${counts.top === 1 ? "match" : "matches"}${counts.others ? ` and ${counts.others} more` : ""} for ${first}`
@@ -385,7 +394,7 @@ function UnlockForm({
   return (
     <form
       onSubmit={submit}
-      aria-label={`Unlock for ${first}`}
+      aria-label={endsAt ? `Extend ${first}'s plan` : `Unlock for ${first}`}
       className={`bg-white border border-[#DBE4EE] border-t-4 border-t-[#F6C648] rounded-2xl px-5 py-6 sm:px-8 sm:py-7 flex flex-col gap-3.5 text-[#002650] print:hidden ${
         floating ? "shadow-[0_20px_48px_rgba(0,38,80,0.22)]" : ""
       }`}
@@ -393,7 +402,9 @@ function UnlockForm({
       {top && <span className="self-start rounded-full bg-[#FEF6DD] px-2.5 py-1 text-xs font-bold tracking-[0.04em] text-[#6B4E00]">READY TO UNLOCK</span>}
       <h2 className={`m-0 font-['Fira_Sans',sans-serif] ${top ? "text-[24px] sm:text-[28px]" : "text-[22px]"} leading-tight font-bold`}>{headline}</h2>
       <p className="m-0 text-[15px] leading-relaxed text-[#33669D]">
-        Unlock to see which universities they are, {first}'s estimated chance at each and the year one cost, so you can plan the choice and the budget together.
+        {endsAt
+          ? `${first}'s plan ends on ${endsDay(endsAt)}. Extend it to keep the chances of admission, full course matches and practice exams. The new time is added to what is left.`
+          : `Unlock to see which universities they are, ${first}'s estimated chance at each and the year one cost, so you can plan the choice and the budget together.`}
       </p>
       <div className="flex gap-2.5" role="radiogroup" aria-label="Choose a plan">
         {PARENT_PLANS.map((o) => {
@@ -430,7 +441,7 @@ function UnlockForm({
         </p>
       )}
       <button type="submit" disabled={busy} className="h-[52px] rounded-xl bg-[#F6C648] text-[#002650] text-base font-bold disabled:opacity-60">
-        {busy ? "Opening Paystack..." : `Unlock for ${first}`}
+        {busy ? "Opening Paystack..." : endsAt ? "Extend the plan" : `Unlock for ${first}`}
       </button>
       <p className="m-0 text-[13px] leading-normal text-[#33669D] text-center">Pay by card or bank transfer with Paystack. One payment, no automatic renewal. The receipt goes to your email.</p>
       {top && (

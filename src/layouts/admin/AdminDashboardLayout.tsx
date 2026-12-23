@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/useAuth";
 import Sidebar from "../../components/Admin/Sidebar";
 import Header from "../../components/Admin/Header";
+import SystemNotice from "../../components/Admin/SystemNotice";
 import { getStaffDetails } from "../../services/roles";
 import { PANEL } from "../../services/roles";
 import ConnectionTrouble from "../../components/ConnectionTrouble";
@@ -64,6 +65,7 @@ export default function AdminDashboardLayout() {
       <Sidebar open={open} setOpen={setOpen} />
       <div className="flex-1 min-w-0 relative">
         <Header setOpen={setOpen} />
+        {role === "SUPER_ADMIN" && <SystemNotice />}
         <Outlet />
       </div>
     </div>

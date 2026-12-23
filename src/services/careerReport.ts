@@ -164,8 +164,8 @@ export const waecGrade = (avg: number) =>
 
 export const getParentCourses = (token: string, career: string) =>
   withCode<CourseMatches>(api.get(`/reports/parent/${encodeURIComponent(token)}/courses`, { params: { career } }));
-export const startParentUnlock = (token: string, email: string, career?: string | null, plan: "QUARTERLY" | "YEARLY" = "QUARTERLY") =>
-  data<{ authorization_url: string; reference: string }>(api.post(`/reports/parent/${encodeURIComponent(token)}/unlock`, { email, career: career || undefined, plan }));
+export const startParentUnlock = (token: string, email: string, career?: string | null, plan: "QUARTERLY" | "YEARLY" = "QUARTERLY", extend = false) =>
+  data<{ authorization_url: string; reference: string }>(api.post(`/reports/parent/${encodeURIComponent(token)}/unlock`, { email, career: career || undefined, plan, extend: extend || undefined }));
 
 /* ---------------- Admin: admission data ---------------- */
 
