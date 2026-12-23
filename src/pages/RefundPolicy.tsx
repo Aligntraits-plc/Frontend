@@ -19,7 +19,7 @@ export default function RefundPolicy() {
             </h1>
             <div className="space-y-2 text-sm sm:text-base text-gray-600">
               <p><span className="font-semibold">Effective Date:</span> 17/09/2025</p>
-              <p><span className="font-semibold">Last Updated:</span> 22/12/2026</p>
+              <p><span className="font-semibold">Last Updated:</span> 23/12/2026</p>
             </div>
           </div>
 
@@ -27,6 +27,9 @@ export default function RefundPolicy() {
           <div className="mb-8 p-4 sm:p-6 bg-blue-50/50 rounded-lg border border-blue-200/30">
             <p className="text-gray-700 leading-relaxed text-sm sm:text-base">
               At AlignTraits, we are committed to providing valuable career assessments, recommendations, and training resources. This Refund Policy outlines when you may be eligible for a refund on payments made for our Services.
+            </p>
+            <p className="text-gray-700 leading-relaxed text-sm sm:text-base mt-3">
+              AlignTraits is run by ALIGNTRAITS LIMITED.
             </p>
           </div>
 

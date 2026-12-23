@@ -113,7 +113,7 @@ export type ActivityPerson = {
 };
 export type ActivityFilters = { person?: string; area?: string; when?: string; search?: string };
 
-export const ACTIVITY_AREAS = ["Students", "Courses", "Review queue", "Community", "Team", "Automate", "Sign in", "Partners", "Content", "Website", "Requests"];
+export const ACTIVITY_AREAS = ["Students", "Courses", "Review queue", "Community", "Team", "Automate", "Sign in", "Partners", "Content", "Website", "Requests", "Finance"];
 export const ACTIVITY_WHEN = [
   { value: "today", label: "Today" },
   { value: "7d", label: "Last 7 days" },

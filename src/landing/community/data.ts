@@ -97,12 +97,10 @@ export const WHY = {
 export const INSIDE = {
   title: 'What is inside',
   olympics: {
-    pill: 'Opens',
+    pill: 'Entries opening soon',
     title: 'The AlignTraits Interschool Olympics',
-    bodyStart: 'Our yearly competition for schools, academic and otherwise. Teams compete, win and get seen. Entries open on',
-    /* CONFIRM BEFORE LAUNCH: the entry date. */
-    date: '[Date]',
-    bodyEnd: '. Bring your team.',
+    /* No entry date yet (23 Dec 2026). Add the sentence back once there is one. */
+    body: 'Our yearly competition for schools, academic and otherwise. Teams compete, win and get seen. Bring your team.',
     imageAlt: 'A school team in matching shirts in a huddle on a sports field',
   },
   board: {
@@ -145,8 +143,7 @@ export const AMBASSADORS = {
   body: 'We are recruiting young minds from schools across Nigeria to work with us as ambassadors. As an ambassador, you represent AlignTraits among the students around you.',
   strong: 'For secondary school students who want to lead.',
   cta: 'Apply to be an ambassador',
-  /* CONFIRM BEFORE LAUNCH: the date applications open. */
-  helper: 'Under 18? A parent or guardian must agree. Applications open [Date].',
+  helper: 'Under 18? A parent or guardian must agree. Applications open 4 January 2027.',
   points: ['Open to many schools', 'Consent first for students under 18', 'Honest about what AlignTraits does and does not do'],
   imageAlt: 'Secondary school students in white shirts talking in a school courtyard, one holding a phone',
 };

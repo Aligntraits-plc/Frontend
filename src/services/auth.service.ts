@@ -3,6 +3,7 @@ import Cookies from 'js-cookie'
 import { AuthResponse, LoginCredentials, SignUpCredentials} from '../types/auth.types'
 import { User} from '../types/auth.types'
 import {toast} from "react-toastify";
+import { isSignedOut } from './session'
 
 
 
@@ -189,10 +190,13 @@ export const getUserDetails = async ( token: string) => {
      }
      return response.data;
    } catch (err) {
-     if (err) {
+     // Only when the sign in is really over. A lost connection or a problem on our side keeps the
+     // student signed in, and the page says what happened (23 Dec 2026).
+     if (isSignedOut(err)) {
        await logout();
        window.location.href = "/login";
      }
+     throw err;
    }
 }
 

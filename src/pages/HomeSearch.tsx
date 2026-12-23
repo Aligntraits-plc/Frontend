@@ -222,9 +222,7 @@ export default function HomeSearch() {
     const fetchCourses = async () => {
       try {
         setIsLoading(true);
-        const response = await getCoursesWithoutToken();
-        console.log("what did the API send back?", response);
-
+        const response = await getCoursesWithoutToken(true); // just what a card shows; visitors sign in to open a course
         setCourses(Array.isArray(response) ? response : response?.data ?? []);
       } catch (err) {
         // setError(err instanceof Error ? err.message : 'An error occurred');

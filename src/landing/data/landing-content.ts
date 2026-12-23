@@ -359,5 +359,5 @@ export const FOOTER = {
     { platform: 'tiktok', label: 'AlignTraits on TikTok', href: 'https://www.tiktok.com/@aligntraits' },
     { platform: 'facebook', label: 'AlignTraits on Facebook', href: '#' },
   ] satisfies readonly SocialLink[],
-  bottomLine: 'Matches are never ranked by who pays us.',
+  bottomLine: 'Matches are never ranked by who pays us. © 2026 ALIGNTRAITS LIMITED. All rights reserved.',
 } as const;

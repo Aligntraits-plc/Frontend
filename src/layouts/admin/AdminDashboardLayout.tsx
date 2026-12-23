@@ -5,6 +5,8 @@ import Sidebar from "../../components/Admin/Sidebar";
 import Header from "../../components/Admin/Header";
 import { getStaffDetails } from "../../services/roles";
 import { PANEL } from "../../services/roles";
+import ConnectionTrouble from "../../components/ConnectionTrouble";
+import { isRefused, troubleOf, type Trouble } from "../../services/session";
 
 /* The admin panel frame. It loads the signed-in account fresh on every visit, so a
    role change shows straight away, and sends people who are not admin panel staff
@@ -13,6 +15,9 @@ export default function AdminDashboardLayout() {
   const { token, isAuthenticated, admin, setAdmin } = useAuth();
   const [open, setOpen] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Not reachable: they stay signed in and see why (23 Dec 2026).
+  const [trouble, setTrouble] = useState<Trouble | null>(null);
+  const [again, setAgain] = useState<{ done: () => void } | null>(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -28,6 +33,7 @@ export default function AdminDashboardLayout() {
     getStaffDetails()
       .then((d) => {
         if (!alive) return;
+        setTrouble(null);
         const next = { ...d, username: d.username || [d.firstname, d.lastname].filter(Boolean).join(" "), image: null };
         setAdmin(next as any);
         try {
@@ -36,14 +42,16 @@ export default function AdminDashboardLayout() {
           /* storage can be unavailable */
         }
       })
-      .catch(() => alive && setFailed(true));
+      .catch((err) => alive && (isRefused(err) ? setFailed(true) : setTrouble(troubleOf(err))))
+      .finally(() => again?.done());
     return () => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [token]);
+  }, [token, again]);
 
   if (!(isAuthenticated && token)) return <Navigate to="/admin/login" state={{ from: location }} replace />;
+  if (trouble && !admin) return <ConnectionTrouble kind={trouble} retry={() => new Promise<void>((done) => setAgain({ done }))} />;
   if (failed && !admin) return <Navigate to="/dashboard" replace />; // a student account, or the login ran out
   const role = (admin as any)?.role as string | undefined;
   // A counsellor's session doesn't open the admin panel, and doesn't send them to the school

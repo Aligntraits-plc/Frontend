@@ -194,7 +194,7 @@ export default function Index() {
 
   const getAllCourses = async () => {
     try {
-      let response: { createdAt: string }[] = await getCourses(token || "")
+      let response: { createdAt: string }[] = await getCourses(token || "", true)
       if (response.length > 0) {
         let tempStartDate = new Date(startDate);
         let tempEndDate = new Date(endDate);

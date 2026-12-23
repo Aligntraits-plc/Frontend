@@ -21,7 +21,6 @@ const readJSON = (key: string) => {
 export default function SelectPayment() {
   const navigate = useNavigate();
   const { token, user, setUser } = useAuth();
-  const [timeLeft, setTimeLeft] = useState(30 * 60); // 30 minutes in seconds
   const [loadingPlanKey, setLoadingPlanKey] = useState<string | null>(null);
   const [codeOpen, setCodeOpen] = useState(false);
 
@@ -34,17 +33,11 @@ export default function SelectPayment() {
     schoolLocation: form?.schoolLocation || user?.region || "Nigeria",
   };
 
+  // Back from Paystack to try again: the profile is not loaded yet, so read it.
   useEffect(() => {
-    if (timeLeft <= 0) return;
-    const interval = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
-    return () => clearInterval(interval);
-  }, [timeLeft]);
-
-  const formatTime = (seconds: number): string => {
-    const mins = Math.floor(seconds / 60);
-    const secs = seconds % 60;
-    return `${String(mins).padStart(2, "0")} : ${String(secs).padStart(2, "0")}`;
-  };
+    if (token && !user) getMe().then((me) => me?.data && setUser(me.data)).catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token]);
 
   const startPayment = async (planKey: string) => {
     if (!details.email) {
@@ -90,11 +83,6 @@ export default function SelectPayment() {
       <Header />
 
       <main className="mx-auto w-full max-w-[1120px] px-4 pb-16 sm:px-6">
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#004085] px-4 py-3 text-white">
-          <p className="text-[15px] font-semibold sm:text-[18px]">Result expires in:</p>
-          <p className="text-[15px] font-semibold tabular-nums sm:text-[18px]">{formatTime(timeLeft)}</p>
-        </div>
-
         <h1 className="mt-8 text-center text-[22px] font-bold leading-tight text-[#101828] sm:text-[28px]">
           See your chance at every course
         </h1>

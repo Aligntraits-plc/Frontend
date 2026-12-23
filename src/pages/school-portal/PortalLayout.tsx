@@ -8,6 +8,8 @@ import { useAuth } from "../../contexts/useAuth";
 import { errorMessage, getStaffDetails, portalOverview, type PortalOverview } from "../../services/roles";
 import { PortalContext } from "./PortalContext";
 import { Loading } from "../../components/Admin/kit";
+import ConnectionTrouble from "../../components/ConnectionTrouble";
+import { isRefused, troubleOf, type Trouble } from "../../services/session";
 
 const TABS = [
   { to: "/school-portal", label: "Students", end: true, icon: FiUsers, hint: "Your students and their matches" },
@@ -36,15 +38,22 @@ export default function PortalLayout() {
       .catch((err) => setError(errorMessage(err, "We could not load your school.")));
   }, []);
 
+  // Not reachable: they stay signed in and see why (23 Dec 2026). Any other refusal: sign in page.
+  const [trouble, setTrouble] = useState<Trouble | null>(null);
+  const loadRole = useCallback(
+    () =>
+      getStaffDetails()
+        .then((d) => {
+          setTrouble(null);
+          setRole(d.role);
+          if (d.role === "COUNSELLOR") refresh();
+        })
+        .catch((err) => (isRefused(err) ? setRole("NONE") : setTrouble(troubleOf(err)))),
+    [refresh],
+  );
   useEffect(() => {
-    if (!token) return;
-    getStaffDetails()
-      .then((d) => {
-        setRole(d.role);
-        if (d.role === "COUNSELLOR") refresh();
-      })
-      .catch(() => setRole("NONE"));
-  }, [token, refresh]);
+    if (token) loadRole();
+  }, [token, loadRole]);
 
   useEffect(() => {
     if (!menu) return;
@@ -76,6 +85,7 @@ export default function PortalLayout() {
   if (!(isAuthenticated && token)) return <Navigate to="/school-portal/login" state={{ from: location }} replace />;
   // Only counsellors use the portal. Anyone else signed in (admin staff or a student) sees the
   // portal sign-in page instead of being sent to another area (agreed 1 December 2026).
+  if (trouble && !role) return <ConnectionTrouble kind={trouble} retry={loadRole} />;
   if (role && role !== "COUNSELLOR") return <Navigate to="/school-portal/login" replace />;
 
   const onLogout = async () => {

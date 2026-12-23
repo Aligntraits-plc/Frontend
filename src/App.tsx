@@ -50,6 +50,7 @@ const ProfileManagement = lazy(() => import("./pages/admin/ProfileManagement"));
 const SchoolCodes = lazy(() => import("./pages/admin/SchoolCodes"));
 const CommunityAdmin = lazy(() => import("./pages/admin/CommunityAdmin"));
 const Team = lazy(() => import("./pages/admin/Team"));
+const Finance = lazy(() => import("./pages/admin/Finance"));
 const PartnerSchools = lazy(() => import("./pages/admin/PartnerSchools"));
 const PartnerUniversities = lazy(() => import("./pages/admin/PartnerUniversities"));
 const UniLayout = lazy(() => import("./pages/university/UniLayout"));
@@ -304,6 +305,7 @@ const router = createBrowserRouter([
           { path: "accounts", element: <RequireRole roles={PANEL}><ProfileManagement /></RequireRole> },
           { path: "requests", element: <RequireRole roles={ADMINS}><Requests /></RequireRole> },
           { path: "team", element: <RequireRole roles={["SUPER_ADMIN"]}><Team /></RequireRole> },
+          { path: "finance", element: <RequireRole roles={["SUPER_ADMIN"]}><Finance /></RequireRole> },
           { path: "partner-schools", element: <RequireRole roles={ADMINS}><PartnerSchools /></RequireRole> },
           { path: "partner-schools/:id/insights", element: <RequireRole roles={ADMINS}><PartnerSchoolInsights /></RequireRole> },
           { path: "partner-universities", element: <RequireRole roles={ADMINS}><PartnerUniversities /></RequireRole> },

@@ -126,8 +126,7 @@ export function CommunityPage() {
                 <span className={styles.darkTag}>{INSIDE.olympics.pill}</span>
                 <h3 className={styles.olympicsTitle}>{INSIDE.olympics.title}</h3>
                 <p className={styles.olympicsText}>
-                  {INSIDE.olympics.bodyStart} <strong>{INSIDE.olympics.date}</strong>
-                  {INSIDE.olympics.bodyEnd}
+                  {INSIDE.olympics.body}
                 </p>
               </div>
             </article>

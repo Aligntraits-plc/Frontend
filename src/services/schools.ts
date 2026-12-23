@@ -311,9 +311,10 @@ export const createCourse = async (
   }
 };
 
-export const getCourses = async (token: string) => {
+/** `short` leaves out everything but what a card shows (23 Dec 2026). */
+export const getCourses = async (token: string, short = false) => {
   try {
-    const response = await api.get(`/school/courses`, {
+    const response = await api.get(short ? `/school/courses?short=1` : `/school/courses`, {
       headers: {
         Authorization: `Bearer ${token}`,
       },
@@ -345,9 +346,9 @@ export const getCourses = async (token: string) => {
   }
 };
 
-export const getCoursesWithoutToken = async () => {
+export const getCoursesWithoutToken = async (short = false) => {
   try {
-    const response = await api.get(`/school/courses`);
+    const response = await api.get(short ? `/school/courses?short=1` : `/school/courses`);
 
     return response.data;
   } catch (err: any) {

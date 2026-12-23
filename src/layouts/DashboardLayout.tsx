@@ -15,6 +15,8 @@ import {
 import { RequirementList, SubjectGrade } from "../types/course.types";
 import "../styles/dashboard-brand.css";
 import { DeletionBanner } from "../components/account/DeleteAccount";
+import ConnectionTrouble from "../components/ConnectionTrouble";
+import { isSignedOut, troubleOf, type Trouble } from "../services/session";
 import { claimPendingPartner, claimPendingReferral, pendingSchoolId } from "../services/pendingJoin";
 
 export default function DashboardLayout() {
@@ -35,6 +37,8 @@ export default function DashboardLayout() {
   const [showFirstTimeUser, setShowFirstTimeUser] = useState(false);
 
   const navigate = useNavigate();
+  // The account could not be loaded, and the student is still signed in (23 Dec 2026).
+  const [trouble, setTrouble] = useState<Trouble | null>(null);
 
   const getRecord = async () => {
     try {
@@ -88,14 +92,13 @@ export default function DashboardLayout() {
     setAcademicRecord(parsedRequirements);
   };
 
-  useEffect(() => {
-    if (token) {
-      async function getData() {
+  async function getData(quiet = false) {
         let response;
         let pendingDone = false;
-        setIsloading(true);
+        if (!quiet) setIsloading(true);
         try {
           response = await getUserDetails(token as string);
+          setTrouble(null);
           // School counsellors and admin staff have their own areas.
           if (response?.data?.role === "COUNSELLOR") {
             window.location.replace("/school-portal");
@@ -118,6 +121,7 @@ export default function DashboardLayout() {
           }
         } catch (error) {
           console.error("Error fetching user details:", error);
+          if (!response && !isSignedOut(error)) setTrouble(troubleOf(error));
         } finally {
           setIsloading(false);
 
@@ -158,13 +162,27 @@ export default function DashboardLayout() {
             if (!seen) return setShowModal(true);
           }
         }
-      }
+  }
 
+  useEffect(() => {
+    if (token) {
       getRecord();
 
       getData();
     }
   }, [token]);
+
+  if (isAuthenticated && token && trouble && !isLoading) {
+    return (
+      <ConnectionTrouble
+        kind={trouble}
+        retry={async () => {
+          await getData(true);
+          getRecord();
+        }}
+      />
+    );
+  }
 
   if (isAuthenticated && token) {
     return (

@@ -21,7 +21,7 @@ export default function TermsAndCondtion() {
             </h1>
             <div className="space-y-2 text-sm sm:text-base text-gray-600">
               <p><span className="font-semibold">Effective Date:</span> 17/09/2025</p>
-              <p><span className="font-semibold">Last Updated:</span> 17/09/2025</p>
+              <p><span className="font-semibold">Last Updated:</span> 23/12/2026</p>
             </div>
           </div>
 
@@ -39,7 +39,7 @@ export default function TermsAndCondtion() {
             <section>
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">1. Definitions</h2>
               <div className="space-y-2 text-sm sm:text-base leading-relaxed">
-                <p><strong>"AlignTraits," "we," "our," or "us"</strong> refers to AlignTraits and its affiliates.</p>
+                <p><strong>"AlignTraits," "we," "our," or "us"</strong> refers to ALIGNTRAITS LIMITED and its affiliates.</p>
                 <p><strong>"User," "you," or "your"</strong> refers to the individual or entity accessing or using the Services.</p>
                 <p><strong>"Platform"</strong> means the AlignTraits website, mobile application, and associated services.</p>
                 <p><strong>"Content"</strong> means all text, graphics, data, recommendations, assessments, courses, and materials available through the Services.</p>

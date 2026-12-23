@@ -7,6 +7,8 @@ import { errorMessage, getStaffDetails } from "../../services/roles";
 import { getUniMe, type UniMe } from "../../services/university";
 import { Loading } from "../../components/Admin/kit";
 import { UniContext } from "./UniContext";
+import ConnectionTrouble from "../../components/ConnectionTrouble";
+import { isRefused, troubleOf, type Trouble } from "../../services/session";
 
 /* The university portal (designs 4 to 6, built 5 December 2026): a white side menu with the
    page in navy, the university's own data only. Phones get a menu button. */
@@ -32,18 +34,26 @@ export default function UniLayout() {
       .then(setMe)
       .catch((err) => setError(errorMessage(err, "We could not load your university.")));
   }, []);
+  // Not reachable: they stay signed in and see why (23 Dec 2026). Any other refusal: sign in page.
+  const [trouble, setTrouble] = useState<Trouble | null>(null);
+  const loadRole = useCallback(
+    () =>
+      getStaffDetails()
+        .then((d) => {
+          setTrouble(null);
+          setRole(d.role);
+          if (d.role === "UNIVERSITY") refresh();
+        })
+        .catch((err) => (isRefused(err) ? setRole("NONE") : setTrouble(troubleOf(err)))),
+    [refresh],
+  );
   useEffect(() => {
-    if (!token) return;
-    getStaffDetails()
-      .then((d) => {
-        setRole(d.role);
-        if (d.role === "UNIVERSITY") refresh();
-      })
-      .catch(() => setRole("NONE"));
-  }, [token, refresh]);
+    if (token) loadRole();
+  }, [token, loadRole]);
   useEffect(() => setDrawer(false), [location.pathname]);
 
   if (!(isAuthenticated && token)) return <Navigate to="/university/login" state={{ from: location }} replace />;
+  if (trouble && !role) return <ConnectionTrouble kind={trouble} retry={loadRole} />;
   if (role && role !== "UNIVERSITY") return <Navigate to="/university/login" replace />;
 
   const onLogout = async () => {

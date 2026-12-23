@@ -19,7 +19,7 @@ export default function PrivacyPolicy() {
             </h1>
             <div className="space-y-2 text-sm sm:text-base text-gray-600">
               <p><span className="font-semibold">Effective Date:</span> 17/09/2025</p>
-              <p><span className="font-semibold">Last Updated:</span> 22/12/2026</p>
+              <p><span className="font-semibold">Last Updated:</span> 23/12/2026</p>
             </div>
           </div>
 
@@ -30,6 +30,9 @@ export default function PrivacyPolicy() {
             </p>
             <p className="text-gray-700 leading-relaxed text-sm sm:text-base mt-3 font-semibold">
               By using AlignTraits, you consent to the practices described in this Privacy Policy.
+            </p>
+            <p className="text-gray-700 leading-relaxed text-sm sm:text-base mt-3">
+              AlignTraits is run by ALIGNTRAITS LIMITED.
             </p>
           </div>
 

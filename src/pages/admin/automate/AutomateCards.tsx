@@ -158,7 +158,7 @@ export function AllyReportsCard({
             Ally writes each new student's personality report and picks their careers and courses. It only picks courses the student qualifies for or is within reach of. The admission check, cost and
             the reach, realistic and safety net labels still come from AlignTraits' rules. Each report is written once and kept, so the page, the parent link and the printout match.
           </p>
-          <span className="text-[13px] text-[#667085]">When off, out of credit, or Ally takes longer than 8 seconds: the report and picks come from the current rules</span>
+          <span className="text-[13px] text-[#667085]">When off, out of credit, or Ally takes longer than 20 seconds: the report and picks come from the current rules</span>
         </div>
         <Switch on={f.on} busy={busy} onChange={onToggle} label="Ally on reports on or off" />
       </div>

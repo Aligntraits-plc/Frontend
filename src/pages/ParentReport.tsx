@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { FiLock, FiPrinter } from "react-icons/fi";
 import { ClipLoader } from "react-spinners";
+import { paymentReference, usePaymentCheck } from "../hooks/usePaymentCheck";
 import "../styles/dashboard-brand.css";
 import Logo from "../assets/logo.svg";
 import ReportView from "../components/careerReport/ReportView";
@@ -32,6 +33,8 @@ export default function ParentReport() {
   const [params, setParams] = useSearchParams();
   const career = params.get("career");
   const unlocked = params.get("unlocked") === "1";
+  // What Paystack really did with the payment (23 Dec 2026).
+  const checked = usePaymentCheck(unlocked ? paymentReference(window.location.search) : "");
   const [report, setReport] = useState<Report | null>(null);
   const [loadError, setLoadError] = useState("");
 
@@ -46,17 +49,24 @@ export default function ParentReport() {
       });
   }, [token, navigate]);
 
+  // An older link has no reference: the report itself then says whether it is unlocked.
+  const paid = checked === "paid" || (checked === "unknown" && !!report?.admission && report.admission.status !== "locked");
+  const failed = checked === "failed";
+  useEffect(() => {
+    if (checked === "paid") getParentReport(token).then(setReport).catch(() => undefined);
+  }, [checked, token]);
+
   // Back from Paystack on the report itself: refresh every 8 seconds (up to 10 times) until the
   // Admission report unlocks.
   const [checks, setChecks] = useState(0);
   useEffect(() => {
-    if (!unlocked || career || report?.admission?.status !== "locked" || checks >= 10) return;
+    if (!unlocked || failed || career || report?.admission?.status !== "locked" || checks >= 10) return;
     const t = setTimeout(() => {
       setChecks((n) => n + 1);
       getParentReport(token).then(setReport).catch(() => undefined);
     }, 8000);
     return () => clearTimeout(t);
-  }, [unlocked, career, report, checks, token]);
+  }, [unlocked, failed, career, report, checks, token]);
 
   const first = report?.student.firstname || report?.student.name.split(" ")[0] || "your child";
   const reportLink = `${window.location.origin}/report/${token}`;
@@ -91,8 +101,23 @@ export default function ParentReport() {
 
       <main className="mx-auto max-w-[960px] px-4 py-6 flex flex-col gap-6">
         {unlocked && (
-          <div role="status" className="px-[18px] py-3.5 rounded-xl bg-[#E8F5EE] text-[#1B7F4D] text-[15px] font-semibold print:hidden">
-            Thank you. {first}'s course matches unlock as soon as Paystack confirms the payment, usually within a minute.
+          <div
+            role="status"
+            className={`px-[18px] py-3.5 rounded-xl text-[15px] font-semibold leading-[1.45] print:hidden ${failed ? "bg-[#FEF3F2] text-[#B42318]" : paid ? "bg-[#E8F5EE] text-[#1B7F4D]" : "bg-[#EAF0F7] text-[#004085]"}`}
+          >
+            {failed ? (
+              <>
+                Your payment did not go through. You can try again below. Did money leave your account? Email{" "}
+                <a href="mailto:support@aligntraits.com" className="underline" style={{ color: "inherit" }}>
+                  support@aligntraits.com
+                </a>
+                .
+              </>
+            ) : paid ? (
+              <>Thank you. {first}'s course matches are unlocked.</>
+            ) : (
+              <>We are confirming your payment. {first}'s course matches unlock by themselves, usually within a minute.</>
+            )}
           </div>
         )}
 
@@ -103,7 +128,7 @@ export default function ParentReport() {
             <ClipLoader color="#004085" />
           </div>
         ) : career ? (
-          <ParentCourses token={token} career={career} report={report} first={first} unlocked={unlocked} onBack={() => setCareer(null)} />
+          <ParentCourses token={token} career={career} report={report} first={first} unlocked={unlocked && !failed} paid={checked === "paid"} onBack={() => setCareer(null)} />
         ) : (
           <>
             {/*
@@ -221,7 +246,7 @@ function AdmissionSection({ saved, token: _token, first }: { saved: SavedCourses
 }
 
 /** The courses for one career on the parent link. Locked: "Unlock for <name>" floats over the blur. */
-function ParentCourses({ token, career, report, first, unlocked, onBack }: { token: string; career: string; report: Report; first: string; unlocked: boolean; onBack: () => void }) {
+function ParentCourses({ token, career, report, first, unlocked, paid, onBack }: { token: string; career: string; report: Report; first: string; unlocked: boolean; paid: boolean; onBack: () => void }) {
   const [courses, setCourses] = useState<CourseMatches | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "noResults" | "error">("loading");
   const [error, setError] = useState("");
@@ -251,6 +276,11 @@ function ParentCourses({ token, career, report, first, unlocked, onBack }: { tok
     // Reload when the career changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token, career]);
+  // Paystack confirmed it: show the courses straight away.
+  useEffect(() => {
+    if (paid) load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paid]);
 
   // Back from Paystack: the plan switches on when Paystack confirms, usually within a minute.
   // Check every 8 seconds, up to 10 times, while the courses are still locked.

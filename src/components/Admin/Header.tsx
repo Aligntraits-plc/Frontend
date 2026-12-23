@@ -10,6 +10,7 @@ const TITLES: [string, string, string][] = [
   ["/admin/requests", "Requests", "School partnerships, ambassador applications, loan interest and anything waiting for you."],
   ["/admin/partner-schools", "Partner schools", "Schools that work with AlignTraits, their counsellors and their codes."],
   ["/admin/ambassadors", "Ambassadors", "Students who help bring others to AlignTraits."],
+  ["/admin/finance", "Finance", "Money in, money out and payments that need you. Super admins only."],
   ["/admin/team", "Team", "Invite staff and choose what each person can do."],
   ["/admin/school-codes", "School codes", "Codes that cover a partner school's students."],
   ["/admin/community", "Community", "Events, channels, reports and messages to the team."],
