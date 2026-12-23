@@ -76,7 +76,7 @@ export default function TeamChat() {
       body,
       createdAt: new Date().toISOString(),
       fromStaff: false,
-      author: { name: me?.name || "You", initials: me?.initials || "" },
+      author: { name: me?.name || "You", initials: me?.initials || "", photo: me?.photo },
       pending: true,
     };
     stick.atBottom.current = true;
@@ -186,7 +186,7 @@ export default function TeamChat() {
                           <AllyMark size={24} />
                         </span>
                       ) : (
-                        <Avatar initials={m.author.initials} staff={m.fromStaff} extraClass={m.fromStaff ? avatarClassFor(null, true) : ""} />
+                        <Avatar initials={m.author.initials} photo={m.author.photo} staff={m.fromStaff} extraClass={m.fromStaff ? avatarClassFor(null, true) : ""} />
                       )}
                     </div>
                     <div className={c.msgBody}>

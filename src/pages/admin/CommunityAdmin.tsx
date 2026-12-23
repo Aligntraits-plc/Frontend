@@ -1,3 +1,4 @@
+import { Face } from "../../components/community/ChatParts";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import NewsTab from "../../components/Admin/NewsTab";
 import { getAdminNews } from "../../services/growth";
@@ -968,7 +969,7 @@ function InboxTab({ onUnread }: { onUnread: (n: number) => void }) {
         {sorted.map((t) => (
           <li key={t.id}>
             <button type="button" onClick={() => open(t.id)} className={`flex w-full items-start gap-3 px-4 py-3 text-left hover:bg-[#F9FAFB] ${active === t.id ? "bg-[#E6ECF3]" : ""}`}>
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#E6F2FF] text-[12px] font-bold text-[#0071ED]">{t.student.initials}</span>
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#E6F2FF] text-[12px] font-bold text-[#0071ED]"><Face initials={t.student.initials} photo={t.student.photo} /></span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-center justify-between gap-2">
                   <span className={`truncate text-[14px] ${t.unread ? "font-bold" : "font-semibold"} text-[#101828]`}>{t.student.name}</span>

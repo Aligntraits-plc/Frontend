@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { CalendarDays, ChevronRight, Hash, MessageCircle, School, ShieldCheck, Users, UsersRound } from "lucide-react";
+import { CalendarDays, ChevronRight, Hash, MessageCircle, School, ShieldCheck, UsersRound } from "lucide-react";
 import { useCommunity } from "./CommunityContext";
 import { useCommunitySummary } from "./summaryStore";
 import JumpTo from "./JumpTo";
 import NextUpCarousel from "./NextUpCarousel";
 import { KIND, dayNumber, placeLabel, relativeWhen, timeRange, weekdayShort } from "./eventUtils";
+import { Face } from "./ChatParts";
 import s from "./Community.module.css";
 import ui from "./ui.module.css";
 
@@ -18,7 +19,6 @@ export default function CommunityHome() {
   const navigate = useNavigate();
   const [joining, setJoining] = useState<string | null>(null);
   const next = summary?.nextEvent ?? null;
-  const joinedAny = channels.some((c) => c.joined);
   const teamUnread = summary?.unread.team ?? 0;
   const classmatesUnread = (summary?.unread.direct ?? 0) + (summary?.unread.requests ?? 0);
   const isStudent = !me?.staff && (me?.role === "USER" || !me?.role);
@@ -136,14 +136,6 @@ export default function CommunityHome() {
             Channels
           </h3>
         </div>
-        {!loading && !error && !joinedAny && channels.length > 0 && (
-          <div className={s.notice}>
-            <Users size={18} aria-hidden="true" />
-            <span>
-              <strong>Join a channel to talk with other candidates.</strong> You can read first, and join when you're ready to post.
-            </span>
-          </div>
-        )}
         {loading ? (
           <div className={ui.loading}>
             <span className={ui.spinner} aria-label="Loading channels" />
@@ -269,13 +261,15 @@ function ChannelCardBody({ c }: { c: { name: string; description: string } }) {
   );
 }
 
-function Members({ c }: { c: { memberCount: number; recentMembers: { initials: string }[] } }) {
+function Members({ c }: { c: { memberCount: number; recentMembers: { initials: string; photo?: string | null }[] } }) {
   return (
     <span className={s.members}>
       {c.recentMembers.length > 0 && (
         <span className={s.stack} aria-hidden="true">
           {c.recentMembers.map((m, i) => (
-            <span key={i}>{m.initials}</span>
+            <span key={i}>
+              <Face initials={m.initials} photo={m.photo} />
+            </span>
           ))}
         </span>
       )}

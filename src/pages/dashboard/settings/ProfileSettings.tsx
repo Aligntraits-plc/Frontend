@@ -4,6 +4,7 @@ import { useAuth } from "../../../contexts/useAuth";
 import { fieldErrors, getStudentSettings, saveStudentProfile, type ProfileInput, type StudentSettings } from "../../../services/settings";
 import { Field, Loading, Problem, SaveStatus, Section, SettingsPage, Toggle } from "../../../components/profile-settings/parts";
 import { useAutosave } from "../../../components/profile-settings/useAutosave";
+import PhotoSection from "../../../components/profile-settings/PhotoSection";
 import MySchool from "../MySchool";
 import s from "../../../components/profile-settings/Settings.module.css";
 
@@ -141,6 +142,7 @@ export default function ProfileSettings() {
       {!form && !failed && <Loading />}
       {form && data && opts && (
         <div className={s.card}>
+          <PhotoSection photo={data.photo} initials={`${form.firstname.trim()[0] || ""}${form.lastname.trim()[0] || ""}`.toUpperCase() || "A"} onChange={(photo) => setData((d) => (d ? { ...d, photo } : d))} />
           <Section title="Your name" desc="Write it exactly as on your JAMB registration, so applications match.">
             <div className={`${s.grid} ${s.cols3}`}>
               <Field id="pf-firstname" label="First name" error={errors.firstname}>

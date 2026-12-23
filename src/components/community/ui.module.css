@@ -169,8 +169,16 @@
   color: var(--at-error);
 }
 
-/* Avatars: initials only, never photos of other students */
+/* Avatars: initials, or the photo of someone who shows it in Community */
+.face {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .avatar {
+  overflow: hidden;
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;

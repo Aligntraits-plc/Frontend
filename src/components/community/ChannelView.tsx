@@ -16,7 +16,7 @@ import {
 } from "../../services/community";
 import { useCommunity } from "./CommunityContext";
 import { refreshCommunitySummary } from "./summaryStore";
-import { Avatar, Composer, DayDivider, MessageText, msgTime, sameGroup, useStickToBottom } from "./ChatParts";
+import { Avatar, Composer, DayDivider, Face, MessageText, msgTime, sameGroup, useStickToBottom } from "./ChatParts";
 import NameTag, { avatarClassFor } from "./NameTag";
 import { AllyMark } from "./AllyMark";
 import { Dialog, FlagAccountDialog, ReportDialog } from "./Dialogs";
@@ -185,7 +185,7 @@ export default function ChannelView() {
       createdAt: new Date().toISOString(),
       pinned: false,
       mine: true,
-      author: { name: me?.name || "You", initials: me?.initials || "", staff: !!me?.staff, badge: me?.badge ?? null },
+      author: { name: me?.name || "You", initials: me?.initials || "", photo: me?.photo, staff: !!me?.staff, badge: me?.badge ?? null },
       reactions: [],
       pending: true,
     };
@@ -298,7 +298,7 @@ export default function ChannelView() {
             <span className={c.memberPill} aria-label={`${channel.memberCount} members`}>
               <span className={c.stack} aria-hidden="true">
                 {channel.recentMembers.map((m, i) => (
-                  <span key={i}>{m.initials}</span>
+                  <span key={i}><Face initials={m.initials} photo={m.photo} /></span>
                 ))}
               </span>
               {channel.memberCount.toLocaleString("en-NG")}
@@ -571,7 +571,7 @@ function MessageItem({
               <AllyMark size={24} />
             </span>
           ) : (
-            <Avatar initials={m.author.initials} staff={m.author.staff} extraClass={avatarClassFor(m.author.badge, m.author.staff)} />
+            <Avatar initials={m.author.initials} photo={m.author.photo} staff={m.author.staff} extraClass={avatarClassFor(m.author.badge, m.author.staff)} />
           )
         )}
       </div>

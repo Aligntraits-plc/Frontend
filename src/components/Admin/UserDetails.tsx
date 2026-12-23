@@ -4,6 +4,8 @@ import { useAuth } from "../../contexts/useAuth";
 import { useEffect, useState } from "react";
 import { User } from "lucide-react";
 import { ClipLoader } from "react-spinners";
+import { toast } from "react-toastify";
+import { removeStudentPhoto } from "../../services/account";
 import SearchSelect from '../../components/dashboard/SearchSelect';
 import CustomSelect from '../../components/dashboard/CustomSelect';
 import "react-datepicker/dist/react-datepicker.css";
@@ -74,6 +76,22 @@ const UserDetails = ({setShowModal, userId, onDeleted}:ModalProps) => {
     }
   }
 
+  // A photo that breaks the Community rules (23 Dec 2026). It shows in Team, Activity.
+  const [removing, setRemoving] = useState(false)
+  const removePhoto = async () => {
+    if (!user || !window.confirm(`Remove ${user.firstname}'s photo? They can add another one.`)) return
+    setRemoving(true)
+    try {
+      toast.success((await removeStudentPhoto(userId)).message)
+      setUser({ ...user, image: "" })
+      setPreviewUrl(null)
+    } catch (e: any) {
+      toast.error(e?.response?.data?.message || "Could not remove the photo. Please try again.")
+    } finally {
+      setRemoving(false)
+    }
+  }
+
   useEffect(() => {
     fetchUsers()
   }, [])
@@ -107,7 +125,7 @@ const UserDetails = ({setShowModal, userId, onDeleted}:ModalProps) => {
       user.firstname && setFirstName(user.firstname);
       user.lastname && setLastName(user.lastname);
       user.email && setEmail(user.email);
-      user.region && setSelectedCountry(user.region);
+      user.region && setSelectedCountry(user.region in countryStateData ? user.region : "Nigeria"); // a state is saved for students in Nigeria
       user.gender && setGender(user.gender);
       user.dob && setStartDate(new Date(user.dob));
       user.image && setPreviewUrl(user.image);
@@ -145,6 +163,11 @@ const UserDetails = ({setShowModal, userId, onDeleted}:ModalProps) => {
               disableButton={true}
               
             />
+            {user.image && (
+              <button type="button" onClick={removePhoto} disabled={removing} className="inline-flex min-h-[44px] items-center self-start text-[14px] font-semibold text-[#B42318] disabled:opacity-60">
+                {removing ? "Removing…" : "Remove photo"}
+              </button>
+            )}
           </div>
 
           <div className='flex flex-col lg:flex-row gap-x-[20px] space-y-1'>

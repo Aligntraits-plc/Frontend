@@ -10,7 +10,7 @@ export interface ChannelMessage {
   createdAt: string;
   pinned: boolean;
   mine: boolean;
-  author: { name: string; initials: string; staff: boolean; badge?: { kind: "team" | "ambassador" | "counsellor"; label: string } | null; ally?: boolean };
+  author: { name: string; initials: string; photo?: string | null; staff: boolean; badge?: { kind: "team" | "ambassador" | "counsellor"; label: string } | null; ally?: boolean };
   reactions: Reaction[];
 }
 
@@ -24,7 +24,7 @@ export interface Channel {
   memberCount: number;
   unread: number;
   lastMessageAt: string | null;
-  recentMembers: { initials: string }[];
+  recentMembers: { initials: string; photo?: string | null }[];
   school?: boolean; // a partner school's private channel
   mySchool?: boolean;
 }
@@ -34,6 +34,7 @@ export type PostBlock = "VERIFY_EMAIL" | "MUTED" | null;
 export interface CommunityMe {
   name: string;
   initials: string;
+  photo?: string | null; // only when they show it in Community
   staff: boolean;
   role?: string;
   badge?: { kind: "team" | "ambassador" | "counsellor"; label: string } | null;
@@ -76,7 +77,7 @@ export interface TeamMessage {
   body: string;
   createdAt: string;
   fromStaff: boolean;
-  author: { name: string; initials: string; ally?: boolean };
+  author: { name: string; initials: string; photo?: string | null; ally?: boolean };
 }
 
 export interface CommunitySummaryUnread {
@@ -188,7 +189,7 @@ export interface AdminReportGroup {
 
 export interface InboxThread {
   id: string;
-  student: { id: string; name: string; email: string; region: string | null; initials: string };
+  student: { id: string; name: string; email: string; region: string | null; initials: string; photo?: string | null };
   lastMessage: { body: string; fromStaff: boolean; createdAt: string } | null;
   lastMessageAt: string;
   unread: number;

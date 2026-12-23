@@ -132,7 +132,7 @@ export default function Classmates() {
                 <ul className={k.list}>
                   {people.map((p) => (
                     <li key={p.id} className={k.row}>
-                      <Avatar initials={p.initials} />
+                      <Avatar initials={p.initials} photo={p.photo} />
                       <div className={k.rowMain}>
                         <p className={k.name}>
                           {p.name} <NameTag badge={p.badge} />
@@ -169,7 +169,7 @@ export default function Classmates() {
               <ul className={k.list}>
                 {received.map((t) => (
                   <li key={t.id} className={k.row}>
-                    <Avatar initials={t.with.initials} />
+                    <Avatar initials={t.with.initials} photo={t.with.photo} />
                     <div className={k.rowMain}>
                       <p className={k.name}>{t.with.name}</p>
                       <p className={k.meta}>Wants to chat with you</p>
@@ -207,7 +207,7 @@ export default function Classmates() {
                 {chats.map((t) => (
                   <li key={t.id}>
                     <Link to={`/dashboard/community/dm/${t.id}`} className={`${k.row} ${k.rowLink}`}>
-                      <Avatar initials={t.with.initials} />
+                      <Avatar initials={t.with.initials} photo={t.with.photo} />
                       <div className={k.rowMain}>
                         <p className={k.name}>{t.with.name}</p>
                         <p className={`${k.meta} ${t.unread ? k.unread : ""}`}>
@@ -234,7 +234,7 @@ export default function Classmates() {
               <ul className={k.list}>
                 {sent.map((t) => (
                   <li key={t.id} className={k.row}>
-                    <Avatar initials={t.with.initials} />
+                    <Avatar initials={t.with.initials} photo={t.with.photo} />
                     <div className={k.rowMain}>
                       <p className={k.name}>{t.with.name}</p>
                       <p className={k.meta}>Invitation sent</p>

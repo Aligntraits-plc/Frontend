@@ -84,6 +84,8 @@ export const DELETE_REASONS = ["Asked by the student", "Asked by a parent", "Dup
 
 export const getStudentAccount = (id: string) => data<StudentAccount>(api.get(`/admin/students/${id}/account`));
 export const cancelStudentDeletion = (id: string) => api.post(`/admin/students/${id}/deletion/cancel`).then((r) => r.data as { message: string });
+/** Takes down a photo that breaks the Community rules (23 Dec 2026). */
+export const removeStudentPhoto = (id: string) => api.delete(`/admin/students/${id}/photo`).then((r) => r.data as { message: string });
 export const deleteStudentNow = (id: string, reason: string, email: string) =>
   api.post(`/admin/students/${id}/delete`, { reason, email }).then((r) => r.data as { message: string });
 

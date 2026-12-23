@@ -124,7 +124,7 @@ export default function DirectChat() {
         <Link to="/dashboard/community/classmates" className={c.back} aria-label="Back to Classmates">
           <ArrowLeft size={22} aria-hidden="true" />
         </Link>
-        {thread && <Avatar initials={thread.with.initials} />}
+        {thread && <Avatar initials={thread.with.initials} photo={thread.with.photo} />}
         <div className={c.headMain}>
           <h2 className={c.headTitle}>
             {thread?.with.name || "Chat"} {thread && <NameTag badge={thread.with.badge} />}
@@ -203,7 +203,7 @@ export default function DirectChat() {
                   {newDay && <DayDivider iso={m.createdAt} />}
                   <div className={`${c.msg} ${grouped ? c.msgGrouped : ""} ${m.pending ? c.pending : ""}`}>
                     <div className={c.gutter}>
-                      {grouped ? <span className={c.gutterTime}>{msgTime(m.createdAt)}</span> : <Avatar initials={m.mine ? me?.initials || "" : thread?.with.initials || ""} />}
+                      {grouped ? <span className={c.gutterTime}>{msgTime(m.createdAt)}</span> : <Avatar initials={m.mine ? me?.initials || "" : thread?.with.initials || ""} photo={m.mine ? me?.photo : thread?.with.photo} />}
                     </div>
                     <div className={c.msgBody}>
                       {!grouped && (

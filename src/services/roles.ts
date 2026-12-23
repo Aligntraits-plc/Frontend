@@ -286,7 +286,7 @@ export const portalVerifyPayment = (reference: string) => api.post("/school-port
 
 /* ----------------------------- Classmate chats ----------------------------- */
 
-export type Person = { id: string; name: string; initials: string; badge?: Badge };
+export type Person = { id: string; name: string; initials: string; photo?: string | null; badge?: Badge };
 export type ClassmateResult = Person & { classLevel: string | null; status: "none" | "sent" | "received" | "accepted" | "declined" | "blocked"; threadId: string | null };
 export type ThreadSummary = {
   id: string;

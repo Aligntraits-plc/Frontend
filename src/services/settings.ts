@@ -24,6 +24,7 @@ export type SettingsProfile = {
   guardian2Phone: string;
   guardian2Email: string;
 };
+export type ProfilePhoto = { url: string | null; inCommunity: boolean };
 export type UtmeRow = { subject: string; score: number | null };
 export type GradeRow = { subject: string; grade: string };
 export type SettingsAcademics = {
@@ -43,6 +44,7 @@ export type SettingsAcademics = {
 export type StudentSettings = {
   profile: SettingsProfile;
   school: { id: string; name: string } | null;
+  photo?: ProfilePhoto;
   academics: SettingsAcademics;
   strength: { percent: number; next: { label: string; to: "profile" | "records"; reaches: number } | null };
   summary: { classLevel: string; state: string; results: string };
@@ -74,6 +76,15 @@ export const saveStudentAcademics = async (body: AcademicsInput) =>
 /** JAMB year, O'level year and Direct Entry only; the results go through the academic record. */
 export const saveAcademicDetails = async (body: { utmeYear?: number | null; olevelYear?: number | null; directEntry?: { on: boolean; type: string } }) =>
   (await api.patch("/student/settings/academic-details", body)).data.data as StudentSettings;
+
+/* Profile photo (23 Dec 2026): saved as a square, shown in Community only while the switch is on. */
+export const saveProfilePhoto = async (photo: Blob) => {
+  const form = new FormData();
+  form.append("profile", photo, "photo.jpg");
+  return (await api.patch("/users/photo", form, { headers: { "Content-Type": "multipart/form-data" } })).data.data as ProfilePhoto;
+};
+export const removeProfilePhoto = async () => (await api.delete("/users/photo")).data.data as ProfilePhoto;
+export const showPhotoInCommunity = async (show: boolean) => (await api.patch("/users/photo/community", { show })).data.data as ProfilePhoto;
 
 /** Field problems the server found, as { field: message }. */
 export const fieldErrors = (err: unknown) =>

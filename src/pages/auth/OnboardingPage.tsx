@@ -114,15 +114,12 @@ const OnboardingPage = () => {
 
   // Get the states for the selected country
   const states = selectedCountry ? countryStateData[selectedCountry] || [] : [];
+  const needsState = states.length > 0; // a few countries have no states in the list
 
   useEffect(() => {
-    if (selectedCountry.length > 0) {
-      setSelectedDefaultState({
-        value: countryStateData[selectedCountry][0],
-        label: countryStateData[selectedCountry][0]
-      })
-      setSelectedState(countryStateData[selectedCountry][0])
-    }
+    // The student picks their own state: the first one in the list (Abia) is no longer filled in for them (23 Dec 2026).
+    setSelectedDefaultState({ value: "", label: "" })
+    setSelectedState("")
   }, [selectedCountry]) 
 
   const handleGenderError = () => {
@@ -171,7 +168,7 @@ const OnboardingPage = () => {
       setErrorObj((prev) => ({...prev, country: true}))
     } 
 
-    if (selectedState.length === 0) {
+    if (needsState && selectedState.length === 0) {
       setErrorObj((prev) => ({...prev, state: true}))
     }
 
@@ -182,7 +179,7 @@ const OnboardingPage = () => {
 
   const isFormValid = () => {
     if (firstName.length > 0 && lastName.length > 0  && selectedCountry.length > 0 && 
-      selectedState.length > 0) {
+      (selectedState.length > 0 || !needsState)) {
       return true
     } else {
       return false
@@ -228,7 +225,8 @@ const OnboardingPage = () => {
       lastname: lastName,
       gender: gender,
       dob: formatted,
-      region: selectedCountry,
+      // Settings shows this as "State you live in". Outside Nigeria it is the country.
+      region: selectedCountry === "Nigeria" ? selectedState : selectedCountry,
       email: email,
       contactNumber: phone,
       // image: photo
@@ -459,7 +457,7 @@ return (
                 label: state,
               }))}
               onChange={(value) => setSelectedState(value)}
-              disabledState={selectedCountry ? false : true}
+              disabledState={!selectedCountry || !needsState}
               selectedProps={selectedDefaultState}
               handleError={handleStateError}
             />

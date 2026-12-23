@@ -90,10 +90,16 @@ export function MessageText({ body }: { body: string }) {
 
 /* ----------------------------- Small pieces ----------------------------- */
 
-export function Avatar({ initials, staff = false, extraClass = "" }: { initials: string; staff?: boolean; extraClass?: string }) {
+/** Their photo when they show it in Community, otherwise their initials (also when the photo can't load). */
+export function Face({ initials, photo }: { initials: string; photo?: string | null }) {
+  const [broken, setBroken] = useState<string | null>(null);
+  return photo && broken !== photo ? <img className={ui.face} src={photo} alt="" loading="lazy" onError={() => setBroken(photo)} /> : <>{initials}</>;
+}
+
+export function Avatar({ initials, photo, staff = false, extraClass = "" }: { initials: string; photo?: string | null; staff?: boolean; extraClass?: string }) {
   return (
     <span className={`${ui.avatar} ${staff && !extraClass ? ui.avatarStaff : ""} ${extraClass}`} aria-hidden="true">
-      {initials}
+      <Face initials={initials} photo={photo} />
     </span>
   );
 }

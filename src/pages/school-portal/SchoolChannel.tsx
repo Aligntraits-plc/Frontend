@@ -96,7 +96,7 @@ export default function SchoolChannel() {
               <li key={m.id}>
                 {(i === 0 || dayKey(messages[i - 1].createdAt) !== dayKey(m.createdAt)) && <DayDivider iso={m.createdAt} />}
                 <div className="group flex gap-3">
-                  <Avatar initials={m.author.initials} staff={m.author.staff} extraClass={avatarClassFor(m.author.badge, m.author.staff)} />
+                  <Avatar initials={m.author.initials} photo={m.author.photo} staff={m.author.staff} extraClass={avatarClassFor(m.author.badge, m.author.staff)} />
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="text-[14px] font-semibold text-[#101828]">{m.author.name}</span>
