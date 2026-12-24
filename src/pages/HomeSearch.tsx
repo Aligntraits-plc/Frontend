@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import Papa from "papaparse";
 import { FiSearch } from "react-icons/fi";
@@ -10,7 +10,7 @@ import { IoIosArrowDown } from "react-icons/io";
 import CourseCard from "../components/dashboard/CourseCard";
 import countriesData from "../data/countries_states.json";
 import fileIcon from "../assets/IconWrap.svg";
-import { getCoursesWithoutToken } from "../services/schools";
+import { searchPublicCourses } from "../services/schools";
 import CourseDetails from "../components/dashboard/CourseDetails";
 // import { getCoursesCategories } from "../services/schools";
 // import { toast } from "react-toastify";
@@ -52,7 +52,7 @@ export default function HomeSearch() {
       navigate("/dashboard");
     }
   }, [token]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [searchAllTerm, setSearchAllTerm] = useState("");
   const [dropdownOpen, setDropdownOpen] = useState<boolean>(false);
@@ -73,7 +73,7 @@ export default function HomeSearch() {
   const [programList, setProgramList] = useState<string[]>([]);
 
   const [currentPage, setCurrentPage] = useState(1);
-  const itemsPerPage = 12;
+  const [totalPages, setTotalPages] = useState(0);
 
   const [showDetails, setShowDetails] = useState(false);
   const [courseDetails, setCourseDetails] = useState<Course | null>(null);
@@ -218,73 +218,54 @@ export default function HomeSearch() {
     });
   }, []);
 
+  /*
+    The server does the searching and sends 12 courses at a time (24 December 2026). This page used
+    to download every course first, which took 22 seconds with 10,157 of them.
+  */
+  const [term, setTerm] = useState("");
   useEffect(() => {
-    const fetchCourses = async () => {
-      try {
-        setIsLoading(true);
-        const response = await getCoursesWithoutToken(true); // just what a card shows; visitors sign in to open a course
-        setCourses(Array.isArray(response) ? response : response?.data ?? []);
-      } catch (err) {
-        // setError(err instanceof Error ? err.message : 'An error occurred');
-        console.log("error: ", err);
-      } finally {
+    const t = setTimeout(() => setTerm(searchAllTerm.trim()), 350);
+    return () => clearTimeout(t);
+  }, [searchAllTerm]);
+
+  const filterKey = JSON.stringify([term, scholarshipOptions, fieldStudy, activeTab, selectedCountry, selectedState]);
+  const [shownKey, setShownKey] = useState(filterKey);
+  // A new search or filter starts again from page 1.
+  if (shownKey !== filterKey) {
+    setShownKey(filterKey);
+    setCurrentPage(1);
+  }
+
+  useEffect(() => {
+    if (token) return; // signed in people go to the dashboard
+    const stop = new AbortController();
+    setIsLoading(true);
+    searchPublicCourses(
+      {
+        q: term,
+        scholarship: scholarshipOptions,
+        title: fieldStudy,
+        category: activeTab,
+        country: selectedCountry,
+        state: selectedState,
+        page: currentPage,
+      },
+      stop.signal,
+    )
+      .then((r) => {
+        setCourses(r.items);
+        setTotalPages(Math.ceil(r.total / r.pageSize));
         setIsLoading(false);
-      }
-    };
-
-    fetchCourses();
-
-    // handleGetCoursesCategories();
-  }, []);
-
-  const filteredCourses = useMemo(() => {
-  const term = searchAllTerm.toLowerCase().trim();
-  const safeCourses = Array.isArray(courses) ? courses : [];
-
-  return safeCourses.filter((s) => {
-      // default to empty string if missing
-      const name = s.title.toLowerCase();
-      const schoolName = s.university?.name || "";
-      const location = s.university?.location || "";
-      const region = s.university?.region || "";
-      return (
-        (name.includes(term) ||
-          schoolName.toLowerCase().includes(term) ||
-          location.toLowerCase().includes(term) ||
-          region.toLowerCase().includes(term)) &&
-        (scholarshipOptions === "" ||
-          scholarshipOptions.toLowerCase() === s.scholarship?.toLowerCase()) &&
-        (fieldStudy === "" || fieldStudy === s.title) &&
-        (activeTab === 0 || activeTab === s.categoryId) &&
-        (selectedCountry === "" ||
-          selectedCountry.toLowerCase() ===
-            s.university?.country.toLowerCase()) &&
-        (selectedState === "" ||
-          selectedState.toLowerCase() === s.university?.region.toLowerCase())
-      );
-    });
-  }, [
-    courses,
-    searchAllTerm,
-    scholarshipOptions,
-    selectedCountry,
-    selectedState,
-    fieldStudy,
-    activeTab,
-  ]);
-
-  const totalPages = Math.ceil(filteredCourses.length / itemsPerPage);
-
-  const paginatedCourses = useMemo(() => {
-    const start = (currentPage - 1) * itemsPerPage;
-    return filteredCourses
-      .sort((a, b) => {
-        return (
-          new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-        );
       })
-      .slice(start, start + itemsPerPage);
-  }, [filteredCourses, currentPage]);
+      .catch((err) => {
+        if (stop.signal.aborted) return; // a newer search replaced this one
+        console.log("error: ", err);
+        setCourses([]);
+        setTotalPages(0);
+        setIsLoading(false);
+      });
+    return () => stop.abort();
+  }, [term, scholarshipOptions, fieldStudy, activeTab, selectedCountry, selectedState, currentPage, token]);
 
   useEffect(() => {
     if (searchTerm.length === 0) {
@@ -558,8 +539,8 @@ export default function HomeSearch() {
 
           {!isLoading && (
             <div className="px-5 flex flex-wrap justify-between gap-[10px] md:justify-start md:gap-[30px] w-[100%]">
-              {paginatedCourses.length > 0 &&
-                paginatedCourses.map((elem, i) => (
+              {courses.length > 0 &&
+                courses.map((elem, i) => (
                   <CourseCard
                     setShowDetails={setShowDetails}
                     courseItem={elem}
@@ -570,7 +551,7 @@ export default function HomeSearch() {
             </div>
           )}
 
-          {!isLoading && paginatedCourses.length === 0 && (
+          {!isLoading && courses.length === 0 && (
             <div className="flex flex-col justify-center items-center gap-y-[10px] w-full h-[400px]">
               <img src={fileIcon} alt="Not found" />
               <p className="text-[#101828] text-[16px] font-semibold">
@@ -594,7 +575,7 @@ export default function HomeSearch() {
 
             <button
               onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-              disabled={currentPage === totalPages}
+              disabled={currentPage >= totalPages}
               className="px-4 py-1 border-[1px] border-[#D0D5DD] rounded-lg disabled:opacity-50"
             >
               Next

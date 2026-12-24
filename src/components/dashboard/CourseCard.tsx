@@ -45,16 +45,16 @@ const CourseCard = ({
   }
 
   useEffect(() => {
-    if (courseItem?.schoolId) {
+    // Most lists already send the logo. Asking for the whole school, with all its courses, just for
+    // the logo made 12 heavy requests a page (24 December 2026).
+    if (courseItem?.schoolId && courseItem.university?.logo === undefined) {
       fetchSchool();
     }
   }, [courseItem?.schoolId]);
 
   // Use school logo or fallback to default
-  const schoolLogo =
-    school?.logo && school.logo.trim() !== ""
-      ? school.logo
-      : DEFAULT_SCHOOL_LOGO;
+  const logo = courseItem.university?.logo || school?.logo;
+  const schoolLogo = logo && logo.trim() !== "" ? logo : DEFAULT_SCHOOL_LOGO;
 
   const handleViewDetails = () => {
     if (!isAuthenticated) {

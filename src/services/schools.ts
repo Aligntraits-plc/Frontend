@@ -1,6 +1,7 @@
 import api from "../api/axios";
 import { toast } from "react-toastify";
 import { logout } from "./auth.service";
+import type { Course } from "../types/course.types";
 
 export interface School {
   id: string;
@@ -344,6 +345,16 @@ export const getCourses = async (token: string, short = false) => {
     }
     throw err;
   }
+};
+
+/** The public search page: 12 courses at a time (24 December 2026). */
+export const searchPublicCourses = async (
+  query: { q?: string; scholarship?: string; title?: string; category?: number; country?: string; state?: string; page?: number },
+  signal?: AbortSignal,
+): Promise<{ total: number; page: number; pageSize: number; items: Course[] }> => {
+  const params = Object.fromEntries(Object.entries(query).filter(([, v]) => v));
+  const { data } = await api.get(`/school/courses/search`, { params, signal });
+  return data;
 };
 
 export const getCoursesWithoutToken = async (short = false) => {
