@@ -115,7 +115,7 @@ export const HERO_VIDEO: HeroVideoConfig = {
   shareUrl: 'https://drive.google.com/file/d/1cQ732oMmFQHmQyYVH25RKGvXwnHPmMt4/view?usp=sharing',
 };
 
-export const LOGO_STRIP_CAPTION = 'Your gateway to 3,000+ courses at 276 universities.';
+export const LOGO_STRIP_CAPTION = 'Your gateway to 10,000+ courses at 290+ universities.';
 
 /**
  * The six logos in the design come first, in the design's order, then the rest of the supplied
