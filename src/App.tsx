@@ -128,6 +128,7 @@ const Waitlist = lazy(() => import("./pages/admin/Waitlist"));
 const TermsAndCondtion = lazy(() => import("./pages/TermsAndCondiotion"));
 const PrivacyPolicy = lazy(() => import("./pages/PrivacyPolicy"));
 const RefundPolicy = lazy(() => import("./pages/RefundPolicy"));
+const GetApp = lazy(() => import("./pages/GetApp")); // the Android app
 const LandingPage = lazy(() => import("./landing/LandingPage"));
 const LoanPage = lazy(() => import("./landing/loan/LoanPage"));
 const ScholarshipsPage = lazy(() => import("./landing/finance/scholarships/ScholarshipsPage"));
@@ -165,6 +166,7 @@ const router = createBrowserRouter([
   },
   { path: "/auth/success", element: <GoogleAuthSuccess /> },
   { path: "/search", element: <HomeSearch /> },
+  { path: "/app", element: <GetApp /> },
   // The pre-launch waitlist page is retired. Old links open the home page.
   { path: "/waitlist", element: <Navigate to="/" replace /> },
   { path: "/career-recommedation", element: <Recommendation /> },

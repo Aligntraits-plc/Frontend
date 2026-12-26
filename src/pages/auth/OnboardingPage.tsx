@@ -1,3 +1,4 @@
+import { askAboutAppNext } from "../../services/appRelease";
 import { useState, useEffect, ChangeEvent } from 'react';
 import SchoolPicker, { saveSchoolChoice, schoolChoiceProblem, type SchoolChoice } from '../../components/school/SchoolPicker';
 // import { useNavigate } from 'react-router-dom';
@@ -254,6 +255,7 @@ const OnboardingPage = () => {
             toast.error(e?.response?.data?.message || 'We could not save your school. You can add it later in Profile and settings.')
           }
         }
+        askAboutAppNext(); // the dashboard then offers the Android app, once
         toast.success("Profile updated successfully");
         setTimeout(() => {
           // navigate("/dashboard")

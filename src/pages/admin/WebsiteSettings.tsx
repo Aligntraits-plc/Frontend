@@ -6,6 +6,8 @@ import { Card, ErrorNote, Loading, Page, PageHead } from "../../components/Admin
 import { useSearchParams } from "react-router-dom";
 import Switch from "./automate/Switch";
 import AutomateTab from "./automate/AutomateTab";
+import AndroidAppTab from "./AndroidAppTab";
+import { useAuth } from "../../contexts/useAuth";
 import ReviewQueue from "./automate/ReviewQueue";
 import { getDrafts } from "../../services/automation";
 
@@ -13,10 +15,11 @@ import { getDrafts } from "../../services/automation";
   Admin, Website (20 Dec 2026): sections of the public website an admin can turn on or off.
   Today: Finances (Loans, Income-Share Plan, Scholarships and Awards, For Investors).
   21 Dec 2026: three tabs, Website sections, Automate (Claude) and Review queue.
+  26 Dec 2026: Android app, for super admins.
 */
-type Tab = "sections" | "automate" | "review";
+type Tab = "sections" | "app" | "automate" | "review";
 
-function TabBar({ tab, onChange, waiting }: { tab: Tab; onChange: (t: Tab) => void; waiting: number }) {
+function TabBar({ tab, onChange, waiting, withApp }: { tab: Tab; onChange: (t: Tab) => void; waiting: number; withApp: boolean }) {
   const item = (t: Tab, label: string, extra?: React.ReactNode) => (
     <button
       key={t}
@@ -33,6 +36,7 @@ function TabBar({ tab, onChange, waiting }: { tab: Tab; onChange: (t: Tab) => vo
   return (
     <div role="tablist" className="flex gap-6 overflow-x-auto border-b border-[#DBE4EE] sm:gap-7">
       {item("sections", "Website sections")}
+      {withApp && item("app", "Android app")}
       {item("automate", "Automate")}
       {item("review", "Review queue", waiting ? <span className="min-w-[22px] rounded-full bg-[#F6C648] px-1.5 text-center text-[12px] font-bold text-[#002650]">{waiting}</span> : null)}
     </div>
@@ -65,7 +69,9 @@ function MenuPreview({ finances }: { finances: boolean }) {
 
 export default function WebsiteSettings() {
   const [params, setParams] = useSearchParams();
-  const tab: Tab = params.get("tab") === "automate" ? "automate" : params.get("tab") === "review" ? "review" : "sections";
+  const { admin } = useAuth();
+  const superAdmin = (admin as { role?: string } | null)?.role === "SUPER_ADMIN"; // the server checks this too
+  const tab: Tab = params.get("tab") === "app" && superAdmin ? "app" : params.get("tab") === "automate" ? "automate" : params.get("tab") === "review" ? "review" : "sections";
   const setTab = (t: Tab) => setParams(t === "sections" ? {} : { tab: t }, { replace: true });
   const [waiting, setWaiting] = useState(0);
   useEffect(() => {
@@ -105,7 +111,8 @@ export default function WebsiteSettings() {
         title="Website"
         intro="Choose what shows on the public website, and what AlignTraits automates with Claude."
       />
-      <TabBar tab={tab} onChange={setTab} waiting={waiting} />
+      <TabBar tab={tab} onChange={setTab} waiting={waiting} withApp={superAdmin} />
+      {tab === "app" && <AndroidAppTab />}
       {tab === "automate" && <AutomateTab onWaiting={setWaiting} />}
       {tab === "review" && <ReviewQueue onWaiting={setWaiting} />}
       {tab === "sections" && (

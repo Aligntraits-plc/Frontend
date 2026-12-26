@@ -3,6 +3,7 @@ import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/useAuth";
 // import Sidebar from "../components/dashboard/SideBar";
 import Header from "../components/dashboard/Header";
+import { useAppOfferFirst } from "../services/appRelease";
 import { getUserDetails } from "../services/auth.service";
 // import { ClipLoader } from "react-spinners";
 import NewSidebar from "../components/dashboard/NewSidebar";
@@ -35,6 +36,7 @@ export default function DashboardLayout() {
   const [isLoading, setIsloading] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showFirstTimeUser, setShowFirstTimeUser] = useState(false);
+  const appFirst = useAppOfferFirst(); // one message at a time (26 Dec 2026)
 
   const navigate = useNavigate();
   // The account could not be loaded, and the student is still signed in (23 Dec 2026).
@@ -256,7 +258,7 @@ export default function DashboardLayout() {
           </div>
         )}
 
-        {showFirstTimeUser && (
+        {showFirstTimeUser && !(appFirst && location.pathname === "/dashboard") && (
           <div
             className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50"
             onClick={() => setShowFirstTimeUser(false)}
